@@ -1,21 +1,22 @@
 // Catálogo de las pruebas A/B: qué páginas se miden, qué secciones tienen y qué elementos se pueden probar.
 // Si añades un botón o una sección nueva a una página, añádelo aquí para que el dashboard lo muestre con su nombre.
 
-export type TextMode = 'plain' | 'heading' | 'seat' | 'states' | 'cta2' | 'textnode' | 'span';
+export type TextMode = 'plain' | 'heading' | 'cta';
 
 export interface Target {
   key: string;
   label: string;
-  /** Elemento que se mide (clics, veces visto) y al que se aplica el estilo */
+  /** Elemento que se mide y al que se aplica el cambio. Los botones se buscan por su data-cta. */
   sel: string;
-  /** Cómo se cambia el texto */
   mode: TextMode;
+  /** Sección o zona donde está (para la tabla de botones) */
+  zone: string;
   /** Admite prueba de texto */
   text?: boolean;
-  /** Admite prueba de estilo (solo botones sobre fondo claro) */
+  /** Admite prueba de estilo (solo botones morados sobre fondo claro) */
   style?: boolean;
-  /** Admite un texto corto distinto para móvil */
-  short?: boolean;
+  /** Texto de plazas: admite {n} y sustituye también los textos de «quedan pocas» y «completo» */
+  seat?: boolean;
   hint?: string;
 }
 
@@ -34,7 +35,10 @@ export interface PageDef {
   targets: Target[];
 }
 
-const seatHint = 'Usa {n} para el número de plazas libres. Si el cupo está completo, este texto también sustituye a «Entra en la lista de espera».';
+const cta = (key: string, label: string, zone: string, o: Partial<Target> = {}): Target =>
+  ({ key, label, zone, sel: `[data-cta="${key}"]`, mode: 'cta', text: true, ...o });
+const seatHint = 'Usa {n} para el número de plazas libres. Este texto se ve en todos los estados del cupo, también cuando está completo.';
+const hlHint = 'Pon entre *asteriscos* la parte en morado y usa | para un salto de línea.';
 
 export const pages: PageDef[] = [
   {
@@ -42,30 +46,34 @@ export const pages: PageDef[] = [
     label: 'Home',
     sections: [
       { key: 'top', label: 'Hero', sel: '#top' },
-      { key: 'anuncios', label: 'Anuncios (carrusel)', sel: '#anuncios', movable: true },
+      { key: 'anuncios', label: 'Anuncios', sel: '#anuncios', movable: true },
       { key: 'cifras', label: 'Cifras', sel: '#cifras', movable: true },
       { key: 'resultados', label: 'Resultados', sel: '#resultados', movable: true },
-      { key: 'herramientas', label: 'Herramientas', sel: '#herramientas', movable: true },
+      { key: 'test', label: 'Test de perfil', sel: '#test', movable: true },
+      { key: 'recursos', label: 'Recursos gratis', sel: '#recursos', movable: true },
       { key: 'jose', label: 'Hola, soy Jose', sel: '#jose', movable: true },
       { key: 'faq', label: 'Preguntas', sel: '#faq', movable: true },
       { key: 'contacto', label: '¿Listo para crecer? (final)', sel: '#contacto' },
     ],
     targets: [
-      { key: 'h1', label: 'Titular del hero', sel: '#top h1', mode: 'heading', text: true, hint: 'Pon entre *asteriscos* la parte que va subrayada.' },
-      { key: 'sub', label: 'Frase bajo el titular', sel: '#top .sub', mode: 'plain', text: true },
-      { key: 'hero-btn', label: 'Botón del hero (plazas)', sel: '#top .pz', mode: 'seat', text: true, style: true, hint: seatHint },
-      { key: 'header-cta', label: 'Botón de la cabecera', sel: '.hd-main-in .hd-cta', mode: 'cta2', text: true, style: true, short: true },
-      { key: 'strip-link', label: 'Enlace de la franja superior', sel: '.hd-strip a', mode: 'plain', text: true },
-      { key: 'resultados-btn', label: 'Botón de Resultados', sel: '#resultados .btn-wa', mode: 'textnode', text: true, style: true },
-      { key: 'tools-plaza-btn', label: 'Botón de plazas en Herramientas', sel: '#herramientas .pz', mode: 'seat', text: true, style: true, hint: seatHint },
-      { key: 'tools-ebook-btn', label: 'Botón «Descargar el ebook»', sel: '#herramientas [data-pop].btn', mode: 'textnode', text: true, style: true },
-      { key: 'tools-rediseno-btn', label: 'Botón «Pedir mi rediseño gratis»', sel: '#herramientas a[href="/rediseno-web"].btn', mode: 'textnode', text: true, style: true },
-      { key: 'jose-btn', label: 'Botón de «Hola, soy Jose»', sel: '#jose .pz', mode: 'seat', text: true, style: true, hint: seatHint },
-      { key: 'final-title', label: 'Título del bloque final', sel: '#contacto h2', mode: 'plain', text: true },
-      { key: 'final-btn', label: 'Botón final (abre WhatsApp)', sel: '#contacto .pz', mode: 'seat', text: true, hint: seatHint },
-      { key: 'bar-btn', label: 'Botón de la barra fija inferior', sel: '#deadbar .btn', mode: 'states', text: true },
-      { key: 'pop-btn', label: 'Botón del pop-up del ebook', sel: '#pop-form button', mode: 'plain', text: true, style: true },
-      { key: 'pop-title', label: 'Título del pop-up del ebook', sel: '#pop-h', mode: 'plain', text: true },
+      { key: 'h1', label: 'Titular del hero', sel: '#top h1', mode: 'heading', zone: 'top', text: true, hint: hlHint },
+      { key: 'sub', label: 'Frase bajo el titular', sel: '#top h1 + p', mode: 'plain', zone: 'top', text: true },
+      cta('cabecera-plaza', 'Botón de la cabecera', 'cabecera', { style: true }),
+      cta('hero-plaza', 'Botón del hero (plazas)', 'top', { style: true, seat: true, hint: seatHint }),
+      cta('resultados-plaza', 'Botón de Resultados', 'resultados', { style: true }),
+      cta('test-rediseno', 'Test: «Pedir mi rediseño gratis»', 'test', { style: true }),
+      cta('test-ebook', 'Test: «Descargar el ebook»', 'test', { style: true }),
+      cta('recursos-ebook', 'Recursos: «Descargar el ebook»', 'recursos', { style: true }),
+      cta('recursos-rediseno', 'Recursos: «Pedir mi rediseño gratis»', 'recursos', { style: true }),
+      cta('recursos-plaza', 'Recursos: botón de plazas', 'recursos', { style: true, seat: true, hint: seatHint }),
+      cta('jose-plaza', 'Botón de «Hola, soy Jose»', 'jose', { style: true, seat: true, hint: seatHint }),
+      cta('contacto-whatsapp', 'Botón final (abre WhatsApp)', 'contacto', { seat: true, hint: seatHint }),
+      cta('barra-plaza', 'Botón de la barra fija inferior', 'barra-fija', { seat: true, hint: seatHint }),
+      cta('popup-enviar', 'Botón del pop-up del ebook', 'popup-ebook', { style: true }),
+      cta('pie-ebook', 'Pie: «Ebook»', 'pie', { text: false }),
+      cta('pie-rediseno', 'Pie: «Rediseño web gratis»', 'pie', { text: false }),
+      { key: 'final-title', label: 'Título del bloque final', sel: '#contacto h2', mode: 'plain', zone: 'contacto', text: true },
+      { key: 'pop-title', label: 'Título del pop-up del ebook', sel: '#pop-h', mode: 'plain', zone: 'popup-ebook', text: true },
     ],
   },
   {
@@ -73,21 +81,22 @@ export const pages: PageDef[] = [
     label: 'Rediseño web gratis',
     sections: [
       { key: 'top', label: 'Hero', sel: '#top' },
+      { key: 'ejemplos', label: 'Ejemplos de páginas', sel: '#ejemplos', movable: true },
       { key: 'como', label: 'Cómo funciona', sel: '#como', movable: true },
       { key: 'quien', label: 'Es para ti si…', sel: '#quien', movable: true },
       { key: 'faq', label: 'Preguntas', sel: '#faq', movable: true },
       { key: 'pedir', label: 'Mándanos tu web hoy (final)', sel: '#pedir' },
     ],
     targets: [
-      { key: 'h1', label: 'Titular del hero', sel: '#top h1', mode: 'heading', text: true, hint: 'Pon entre *asteriscos* la parte que va subrayada.' },
-      { key: 'sub', label: 'Frase bajo el titular', sel: '#top .sub', mode: 'plain', text: true },
-      { key: 'hero-btn', label: 'Botón grande del hero', sel: '#top .hd-btn', mode: 'span', text: true, style: true },
-      { key: 'header-cta', label: 'Botón de la cabecera', sel: '.hd-main-in .hd-cta', mode: 'cta2', text: true, style: true, short: true },
-      { key: 'strip-link', label: 'Enlace de la franja superior', sel: '.hd-strip a', mode: 'plain', text: true },
-      { key: 'stick-btn', label: 'Botón de la barra fija inferior', sel: '#stick .btn', mode: 'span', text: true, style: true },
-      { key: 'final-title', label: 'Título del bloque final', sel: '#pedir h2', mode: 'plain', text: true },
-      { key: 'final-wa-btn', label: 'Botón final de WhatsApp', sel: '#pedir a.btn-light', mode: 'span', text: true },
-      { key: 'form-btn', label: 'Botón del formulario', sel: '#pform button', mode: 'plain', text: true },
+      { key: 'h1', label: 'Titular del hero', sel: '#top h1', mode: 'heading', zone: 'top', text: true, hint: hlHint },
+      { key: 'sub', label: 'Frase bajo el titular', sel: '#top h1 + p', mode: 'plain', zone: 'top', text: true },
+      cta('cabecera-pedir', 'Botón de la cabecera', 'cabecera', { style: true }),
+      cta('hero-pedir', 'Botón grande del hero', 'top', { style: true }),
+      cta('quien-pedir', 'Botón de «Es para ti si…»', 'quien', { style: true }),
+      cta('pedir-whatsapp', 'Botón final de WhatsApp', 'pedir'),
+      cta('pedir-enviar', 'Botón del formulario', 'pedir'),
+      cta('barra-pedir', 'Botón de la barra fija inferior', 'barra-fija'),
+      { key: 'final-title', label: 'Título del bloque final', sel: '#pedir h2', mode: 'plain', zone: 'pedir', text: true },
     ],
   },
 ];
@@ -101,9 +110,9 @@ export const zones: Record<string, string> = {
 };
 
 export const stylePresets: Record<string, string> = {
-  noche: 'Verde noche (más oscuro)',
-  contorno: 'Blanco con borde verde',
-  grande: 'Más grande',
+  noche: 'Oscuro (tinta)',
+  contorno: 'Blanco con borde morado',
+  grande: 'Más alto',
 };
 
 export const goals: Record<string, string> = {
@@ -140,15 +149,10 @@ export function sectionLabel(page: PageDef | undefined, key: string): string {
   return s ? s.label : zones[key] || key;
 }
 
-/** Dónde está un botón del catálogo (sección o zona), para la tabla de botones */
+/** Dónde está un botón (sección o zona), para la tabla de botones */
 export function whereIs(page: PageDef | undefined, key: string, stored?: Record<string, string>): string {
-  if (key.startsWith('auto:')) return key.split(':')[1] || stored?.[`sec@${key}`] || '';
   const t = page?.targets.find((x) => x.key === key);
-  if (!t || !page) return '';
-  const s = page.sections.find((x) => t.sel.startsWith(x.sel + ' ') || t.sel === x.sel);
-  if (s) return s.key;
-  if (t.sel.includes('hd-')) return 'cabecera';
-  if (t.sel.includes('#deadbar') || t.sel.includes('#stick')) return 'barra-fija';
-  if (t.sel.includes('#pop')) return 'popup-ebook';
-  return '';
+  if (t) return t.zone;
+  if (key.startsWith('auto:')) return key.split(':')[1] || '';
+  return stored?.[`sec@${key}`] || '';
 }

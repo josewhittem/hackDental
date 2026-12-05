@@ -13,7 +13,7 @@ const { title, nav = '' } = Astro.props;
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Onest:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
   <script is:inline>try{if(localStorage.getItem('hd_ab_ignore')===null)localStorage.setItem('hd_ab_ignore','1')}catch(e){}</script>
 </head>
 <body>
@@ -35,8 +35,8 @@ const { title, nav = '' } = Astro.props;
 </html>
 
 <style is:global>
-  :root { --green: #008060; --green-deep: #00543f; --night: #0a3a2d; --mint: #e2f3eb; --mint-2: #c9eadb; --ink: #0c2a21; --ink-2: #4b6259; --ink-3: #7d9188; --line: #d9e7e0; --paper: #f6faf8; --bad: #c2410c; --amber: #b45309;
-    --fd: "Bricolage Grotesque", system-ui, sans-serif; --fb: "Onest", system-ui, sans-serif; }
+  :root { --green: #5c17d3; --green-deep: #3c108e; --night: #131628; --mint: #f2eefb; --mint-2: #dacff2; --ink: #131628; --ink-2: #3a3f55; --ink-3: #7a7f93; --line: #e4e2ec; --paper: #f7f7f6; --bad: #c2410c; --amber: #b45309;
+    --fd: Poppins, system-ui, sans-serif; --fb: Poppins, system-ui, sans-serif; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--fb); -webkit-font-smoothing: antialiased; }
   a { color: var(--green-deep); }
@@ -69,7 +69,7 @@ const { title, nav = '' } = Astro.props;
   .tw { overflow-x: auto; margin: 0 -22px; padding: 0 22px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th { text-align: left; font-weight: 600; color: var(--ink-3); font-size: 12.5px; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  td { padding: 11px 10px; border-bottom: 1px solid #edf3f0; vertical-align: middle; }
+  td { padding: 11px 10px; border-bottom: 1px solid #efeef3; vertical-align: middle; }
   tr:last-child td { border-bottom: 0; }
   td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   td .muted, .muted { color: var(--ink-3); }
@@ -89,7 +89,7 @@ const { title, nav = '' } = Astro.props;
   .empty { color: var(--ink-3); padding: 18px 0 6px; }
   label.f { display: block; margin-bottom: 18px; } label.f > span { display: block; font-weight: 700; margin-bottom: 6px; } label.f small { display: block; color: var(--ink-3); margin-top: 5px; }
   input[type=text], input[type=password], select, textarea { width: 100%; font: 15px var(--fb); color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 12px; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,128,96,.15); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(92,23,211,.15); }
   .chart { display: flex; align-items: flex-end; gap: 2px; height: 120px; padding-top: 8px; border-bottom: 1px solid var(--line); }
   .chart div { flex: 1; background: var(--green); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
   .chart div:hover { background: var(--green-deep); }

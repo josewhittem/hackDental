@@ -1,9 +1,8 @@
 ---
-// Layout de la home y de la landing de rediseño (nuevo diseño, sin Tailwind).
-import '../styles/site.css';
-import IconSprite from '../components/site/IconSprite.astro';
-import AbApply from '../components/site/ab/AbApply.astro';
+// Layout de la home y de la landing de rediseño (diseño morado, sin Tailwind).
+// Cada página trae dos vistas completas, escritorio (desde 960 px) y móvil; el script del final deja solo una en el documento.
 import { site } from '../data/site';
+import AbApply from '../components/site/ab/AbApply.astro';
 
 interface Props {
   title: string;
@@ -19,13 +18,18 @@ const { title, description } = Astro.props;
   <title>{title}</title>
   <meta name="description" content={description}>
   <meta name="author" content="Jose Whittembury">
-  <meta name="theme-color" content="#0a3a2d">
+  <meta name="theme-color" content="#131628">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap">
   <!-- Pruebas A/B: versiones activas (lo gestiona el dashboard /ab) -->
   <script is:inline src="/api/ab/config.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Patrick+Hand+SC&display=swap">
+  <style is:global>
+    /* Antes de que el script retire la vista que no toca, se oculta con CSS para que no parpadee */
+    @media (min-width: 960px) { [data-view="mob"] { display: none !important; } }
+    @media (max-width: 959.98px) { [data-view="desk"] { display: none !important; } }
+  </style>
   <!-- Meta Pixel Code (el mismo que en el resto del sitio) -->
   <script is:inline>
     !function(f,b,e,v,n,t,s)
@@ -44,9 +48,28 @@ const { title, description } = Astro.props;
 </head>
 <body>
   <div class="site" id="site" data-cap={site.cap} data-taken={site.taken} data-deadline={site.deadline} data-next-group={site.nextGroup}>
-    <IconSprite />
     <slot />
   </div>
+  <!-- Deja en el documento solo la vista que toca (así los ids y las anclas son únicos) y la cambia si la ventana cruza los 960 px.
+       Al cambiar avisa con el evento «hd:view» para que los scripts de la página vuelvan a leer el HTML. -->
+  <script is:inline>
+    (function () {
+      var mq = window.matchMedia('(min-width: 960px)');
+      var site = document.getElementById('site');
+      var desk = site.querySelector('[data-view="desk"]');
+      var mob = site.querySelector('[data-view="mob"]');
+      if (!desk || !mob) return;
+      function sync(first) {
+        var on = mq.matches ? desk : mob;
+        var off = mq.matches ? mob : desk;
+        if (off.parentNode) off.parentNode.removeChild(off);
+        if (!on.parentNode) site.appendChild(on);
+        if (!first) document.dispatchEvent(new CustomEvent('hd:view', { detail: { view: mq.matches ? 'desk' : 'mob' } }));
+      }
+      sync(true);
+      mq.addEventListener('change', function () { sync(false); });
+    })();
+  </script>
   <AbApply />
   <script>
     import '../scripts/ab-track.js';

@@ -16,7 +16,7 @@ export const GET: APIRoute = async () => {
       page?.sections.forEach((s) => { if (s.movable) secs[s.key] = s.sel; });
       return {
         id: t.id, p: t.page, type: t.type, st: t.status, w: t.winner, tg: t.target,
-        sel: t.type === 'hide' ? secs[t.target || ''] : target?.sel, mode: target?.mode, secs: t.type === 'order' || t.type === 'hide' ? secs : undefined,
+        sel: t.type === 'hide' ? secs[t.target || ''] : target?.sel, mode: target?.mode, seat: target?.seat ? 1 : undefined, secs: t.type === 'order' || t.type === 'hide' ? secs : undefined,
         v: t.variants.map((v) => ({ id: v.id, text: v.text, short: v.short, style: v.style, order: v.order })),
       };
     }).filter((t) => t.sel || t.type === 'order');

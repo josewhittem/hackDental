@@ -33,6 +33,17 @@ Landing page de alta conversión para clínicas dentales que buscan potenciar su
 └── README.md
 ```
 
+## 🟣 Home y landing «Rediseño web gratis» (diseño morado)
+
+Las páginas `/` y `/rediseno-web` no usan Tailwind. Cada una tiene dos vistas completas, escritorio (desde 960 px) y móvil, y solo una queda en el documento a la vez.
+
+- `src/data/site.ts`: plazas del grupo, plazas ocupadas, fecha de cierre y teléfono. Es lo único que hay que tocar para cambiar el cupo.
+- `src/views/home/` y `src/views/rediseno/`: una sección por archivo (`escritorio/` y `movil/`), con los estilos en línea. `index.js` fija el orden de las secciones.
+- `src/scripts/home-logica.js` y `rediseno-logica.js`: textos y estados que cambian (cuenta atrás, test de perfil, lista «Es para ti si…»). Se usan al construir la página y en el navegador.
+- `src/lib/vistas/render.js` y `src/scripts/vistas.js`: pintan esos valores en el HTML y los mantienen al día.
+- Los formularios (ebook y «déjanos tu web») envían al webhook de n8n de `src/api/api.routes.js`.
+- Botones principales marcados con `data-cta="sección-destino"` y secciones con `id`, para medición y pruebas A/B.
+
 ## 🚀 Instalación
 
 ### Prerequisitos

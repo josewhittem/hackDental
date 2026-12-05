@@ -88,7 +88,7 @@ const cat = { pages, stylePresets, goals, testTypes };
     const type = el('type').value, t = target();
     if (type === 'text') {
       return `<label class="f"><span>Texto nuevo</span><input type="text" data-v="text" maxlength="160" placeholder="Escribe el texto de esta versión"></label>` +
-        (t && t.short ? `<label class="f"><span>Texto corto para móvil (opcional)</span><input type="text" data-v="short" maxlength="60" placeholder="Si lo dejas vacío se usa el mismo"></label>` : '');
+        `<label class="f"><span>Texto en móvil (opcional)</span><input type="text" data-v="short" maxlength="60" placeholder="Si lo dejas vacío se usa el mismo"></label>`;
     }
     if (type === 'style') {
       return `<label class="f"><span>Estilo</span><select data-v="style">${Object.entries(cat.stylePresets).map(([k, v], j) => `<option value="${k}" ${j === (i - 1) % 3 ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;

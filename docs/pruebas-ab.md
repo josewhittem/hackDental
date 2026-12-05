@@ -21,7 +21,7 @@ No se cuentan robots, las visitas de vista previa (`?ab=…`) ni el navegador do
 
 ## Pruebas
 
-Tipos: texto de un botón o titular, estilo de un botón (verde noche, blanco con borde, más grande), orden de las secciones y quitar una sección. La versión A es siempre la original; las visitas se reparten a partes iguales y cada visitante ve siempre la misma versión.
+Tipos: texto de un botón o titular, estilo de un botón (oscuro, blanco con borde morado, más alto), orden de las secciones y quitar una sección. La versión A es siempre la original; las visitas se reparten a partes iguales y cada visitante ve siempre la misma versión.
 
 Estados: borrador → en marcha → pausada → terminada (quedándose con la original o dejando la ganadora para todos). Los cambios tardan hasta 30 s en verse (caché).
 
@@ -29,7 +29,8 @@ Para dar una versión por ganadora: cada versión necesita al menos 100 visitant
 
 ## Para programadores
 
-- Catálogo de páginas, secciones y elementos que se pueden probar: `src/lib/ab/catalog.ts` (si añades un botón o una sección, añádelo aquí).
+- Catálogo de páginas, secciones y elementos que se pueden probar: `src/lib/ab/catalog.ts`. Los botones se identifican por su `data-cta`; si añades uno o una sección, añádelo aquí.
+- Cada página tiene vista de escritorio y de móvil (solo una en el DOM). Las versiones se vuelven a aplicar con el evento `hd:view`, y los textos con `data-t` pierden esa marca al cambiarlos para que el cupo no los pise.
 - Aplicación de versiones antes de pintar: `src/components/site/ab/AbApply.astro` + `/api/ab/config.js` en el `<head>`.
 - Medición: `src/scripts/ab-track.js` → `/api/ab/collect`. Los formularios lanzan el evento `hd:lead`.
 - Datos en Redis: `src/lib/ab/store.ts`. Dashboard: `src/pages/ab/`.
