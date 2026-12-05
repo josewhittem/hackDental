@@ -1,37 +1,27 @@
 ---
-// Home de HackDental (diseño v3): hero con VSL, carrusel de anuncios, resultados, herramientas, Jose, preguntas y contacto.
+// Home (diseño morado). Las secciones están en src/views/home, una por archivo y por vista (escritorio / móvil).
+// Plazas, fecha de cierre y teléfono se cambian en src/data/site.ts.
 import SiteLayout from '../layouts/SiteLayout.astro';
-import TopBar from '../components/site/TopBar.astro';
-import Hero from '../components/site/home/Hero.astro';
-import Reel from '../components/site/home/Reel.astro';
-import Facts from '../components/site/home/Facts.astro';
-import Results from '../components/site/home/Results.astro';
-import Tools from '../components/site/home/Tools.astro';
-import Founder from '../components/site/home/Founder.astro';
-import Faq from '../components/site/home/Faq.astro';
-import FinalCta from '../components/site/home/FinalCta.astro';
-import FooterSite from '../components/site/FooterSite.astro';
-import EbookPopup from '../components/site/home/EbookPopup.astro';
-import BottomBar from '../components/site/home/BottomBar.astro';
+import '../views/home/home.css';
+import { escritorio, movil } from '../views/home/index.js';
+import { imageConsts, renderView } from '../lib/vistas/render.js';
+import { homeVals } from '../scripts/home-logica.js';
+import { site, wa } from '../data/site';
+
+const vals = homeVals({}, { now: Date.now(), cap: site.cap, taken: site.taken, deadline: site.deadline, barOn: false });
+const fijos = {
+  ...imageConsts(),
+  phone: site.phone,
+  waPlaza: wa('Hola Jose, quiero solicitar una plaza para mi clínica'),
+};
 ---
 <SiteLayout
   title="HackDental · Marketing dental para clínicas en España"
   description="Más implantes y ortodoncia para clínicas dentales de +500.000 €. Un anuncio por tratamiento, en tu zona y con el WhatsApp contestado. Solo 10 clínicas por grupo, solo en España."
 >
-  <TopBar variant="home" />
-  <Hero />
-  <Reel />
-  <Facts />
-  <Results />
-  <Tools />
-  <Founder />
-  <Faq />
-  <FinalCta />
-  <FooterSite variant="home" />
-  <EbookPopup />
-  <BottomBar />
+  <div data-view="desk" style={escritorio.estilo} set:html={renderView(escritorio, vals, fijos)} />
+  <div data-view="mob" style={movil.estilo} set:html={renderView(movil, vals, fijos)} />
+  <script>
+    import '../scripts/home.js';
+  </script>
 </SiteLayout>
-
-<script>
-  import '../scripts/home.js';
-</script>
