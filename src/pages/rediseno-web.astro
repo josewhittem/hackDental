@@ -1,0 +1,27 @@
+---
+// Landing «Rediseño web gratis» (diseño morado). Las secciones están en src/views/rediseno, una por archivo y por vista.
+// Su única salida es el logo, que vuelve a la home.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../views/rediseno/rediseno.css';
+import { escritorio, movil } from '../views/rediseno/index.js';
+import { imageConsts, renderView } from '../lib/vistas/render.js';
+import { redisenoVals } from '../scripts/rediseno-logica.js';
+import { site, wa } from '../data/site';
+
+const vals = redisenoVals({}, { vw: 1440 });
+const fijos = {
+  ...imageConsts(),
+  phone: site.phone,
+  waWeb: wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi web es: '),
+};
+---
+<SiteLayout
+  title="HackDental · Rediseño web gratis para clínicas dentales"
+  description="Renovamos el sitio web de tu clínica dental para atraer pacientes. Gratis, listo en 7 días y sin compromiso. Solo para clínicas en España."
+>
+  <div data-view="desk" style={escritorio.estilo} set:html={renderView(escritorio, vals, fijos)} />
+  <div data-view="mob" style={movil.estilo} set:html={renderView(movil, vals, fijos)} />
+  <script>
+    import '../scripts/rediseno.js';
+  </script>
+</SiteLayout>

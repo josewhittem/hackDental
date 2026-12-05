@@ -1,0 +1,71 @@
+---
+// Layout de la home y de la landing de rediseño (diseño morado, sin Tailwind).
+// Cada página trae dos vistas completas, escritorio (desde 960 px) y móvil; el script del final deja solo una en el documento.
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta name="author" content="Jose Whittembury">
+  <meta name="theme-color" content="#131628">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Patrick+Hand+SC&display=swap">
+  <style is:global>
+    /* Antes de que el script retire la vista que no toca, se oculta con CSS para que no parpadee */
+    @media (min-width: 960px) { [data-view="mob"] { display: none !important; } }
+    @media (max-width: 959.98px) { [data-view="desk"] { display: none !important; } }
+  </style>
+  <!-- Meta Pixel Code (el mismo que en el resto del sitio) -->
+  <script is:inline>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1940026369882958');
+    fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1940026369882958&ev=PageView&noscript=1"/></noscript>
+  <!-- End Meta Pixel Code -->
+</head>
+<body>
+  <div class="site" id="site" data-cap={site.cap} data-taken={site.taken} data-deadline={site.deadline} data-next-group={site.nextGroup}>
+    <slot />
+  </div>
+  <!-- Deja en el documento solo la vista que toca (así los ids y las anclas son únicos) y la cambia si la ventana cruza los 960 px.
+       Al cambiar avisa con el evento «hd:view» para que los scripts de la página vuelvan a leer el HTML. -->
+  <script is:inline>
+    (function () {
+      var mq = window.matchMedia('(min-width: 960px)');
+      var site = document.getElementById('site');
+      var desk = site.querySelector('[data-view="desk"]');
+      var mob = site.querySelector('[data-view="mob"]');
+      if (!desk || !mob) return;
+      function sync(first) {
+        var on = mq.matches ? desk : mob;
+        var off = mq.matches ? mob : desk;
+        if (off.parentNode) off.parentNode.removeChild(off);
+        if (!on.parentNode) site.appendChild(on);
+        if (!first) document.dispatchEvent(new CustomEvent('hd:view', { detail: { view: mq.matches ? 'desk' : 'mob' } }));
+      }
+      sync(true);
+      mq.addEventListener('change', function () { sync(false); });
+    })();
+  </script>
+</body>
+</html>
