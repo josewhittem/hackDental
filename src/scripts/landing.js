@@ -51,6 +51,7 @@ requestAnimationFrame(() => { $('#h1hl')?.classList.add('on'); paint(); });
       // PENDIENTE: confirmar en n8n que el flujo acepta este payload (web + WhatsApp, origen «rediseno-web»).
       await ApiService.sendData({ website: form.elements.website.value.trim(), telefono: form.elements.telefono.value.trim(), from: 'rediseno-web' });
       box.classList.add('is-sent');
+      document.dispatchEvent(new CustomEvent('hd:lead', { detail: { form: '#pform' } }));
     } catch (err) {
       $('.sent', box).textContent = 'No se ha podido enviar. Escríbenos por WhatsApp.';
       box.classList.add('is-sent');

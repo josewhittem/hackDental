@@ -1,0 +1,170 @@
+---
+// Crear una prueba: página → qué probar → elemento → versiones → objetivo. Se guarda como borrador.
+import AbLayout from '../../layouts/AbLayout.astro';
+import { isAuthed } from '../../lib/ab/auth';
+import { redisReady } from '../../lib/ab/redis';
+import { pages, stylePresets, goals, testTypes } from '../../lib/ab/catalog';
+export const prerender = false;
+if (!(await isAuthed(Astro.cookies))) return Astro.redirect('/ab/login');
+const cat = { pages, stylePresets, goals, testTypes };
+---
+<AbLayout title="Nueva prueba" nav="nueva">
+  {!redisReady() && <p class="note warn">Falta conectar Upstash Redis en Vercel: no se podrá guardar la prueba.</p>}
+  <div class="head"><div><h1>Nueva prueba</h1><p>La original siempre es la versión A. Las visitas se reparten a partes iguales entre todas las versiones.</p></div></div>
+  <form id="f" class="card form" novalidate>
+    <label class="f"><span>Nombre</span><input type="text" name="name" maxlength="80" placeholder="Ej.: Texto del botón del hero" required></label>
+    <div class="two">
+      <label class="f"><span>Página</span><select name="page">{pages.map((p) => <option value={p.path}>{p.label}</option>)}</select></label>
+      <label class="f"><span>Qué quieres probar</span><select name="type">{Object.entries(testTypes).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
+    </div>
+    <label class="f" id="target-f"><span id="target-l">Elemento</span><select name="target"></select><small id="hint"></small></label>
+
+    <div id="variants"></div>
+    <button type="button" class="btn ghost" id="add">+ Añadir otra versión</button>
+
+    <label class="f" style="margin-top:22px"><span>¿Qué cuenta como éxito?</span><select name="goal"></select>
+      <small>Se compara el porcentaje de visitantes de cada versión que lo consigue.</small></label>
+    <p class="note warn" id="err" hidden></p>
+    <div class="actions"><button class="btn" type="submit">Guardar como borrador</button><a class="btn ghost" href="/ab">Cancelar</a></div>
+  </form>
+  <script type="application/json" id="cat" set:html={JSON.stringify(cat)}></script>
+</AbLayout>
+<style>
+  .form { max-width: 720px; padding: 26px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  @media (max-width: 640px) { .two { grid-template-columns: 1fr; gap: 0; } .form { padding: 18px; } .actions .btn { flex: 1; justify-content: center; } }
+</style>
+<style is:global>
+  .vcard { border: 1.5px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .vcard.orig { background: var(--paper); color: var(--ink-2); }
+  .vcard header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .vcard header b { font-family: var(--fd); font-size: 16px; color: var(--ink); }
+  .vcard .f { margin-bottom: 10px; } .vcard .f:last-child { margin-bottom: 0; }
+  .ord { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .ord li { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 7px 8px 7px 12px; }
+  .ord li span { flex: 1; } .ord li em { font-style: normal; color: var(--ink-3); font-variant-numeric: tabular-nums; width: 18px; }
+  .ord button { border: 1px solid var(--line); background: #fff; border-radius: 7px; width: 34px; height: 30px; cursor: pointer; font-size: 15px; color: var(--ink-2); }
+  .ord button:disabled { opacity: .35; cursor: default; }
+</style>
+<script>
+  type Cat = { pages: any[]; stylePresets: Record<string, string>; goals: Record<string, string>; testTypes: Record<string, string> };
+  const cat: Cat = JSON.parse(document.getElementById('cat')!.textContent!);
+  const f = document.getElementById('f') as HTMLFormElement;
+  const el = (n: string) => f.elements.namedItem(n) as HTMLSelectElement;
+  const box = document.getElementById('variants')!;
+  const add = document.getElementById('add') as HTMLButtonElement;
+  const hint = document.getElementById('hint')!;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  let count = 1;
+
+  const page = () => cat.pages.find((p) => p.path === el('page').value);
+  const movable = () => page().sections.filter((s: any) => s.movable);
+  const target = () => page().targets.find((t: any) => t.key === el('target').value);
+
+  function fillTargets() {
+    const type = el('type').value, p = page();
+    const tf = document.getElementById('target-f')!;
+    tf.hidden = type === 'order';
+    document.getElementById('target-l')!.textContent = type === 'hide' ? 'Sección que se quita en la versión B' : type === 'style' ? 'Botón' : 'Texto o botón';
+    const opts = type === 'hide' ? movable() : p.targets.filter((t: any) => (type === 'style' ? t.style : t.text));
+    el('target').innerHTML = opts.map((o: any) => `<option value="${o.key}">${esc(o.label)}</option>`).join('');
+    const g = el('goal').value;
+    const goalOpts = Object.entries(cat.goals).filter(([k]) => !(k === 'click' && (type === 'order' || type === 'hide')));
+    el('goal').innerHTML = goalOpts.map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+    if (goalOpts.some(([k]) => k === g)) el('goal').value = g;
+    count = 1; render();
+  }
+
+  function orderList(order: string[]) {
+    const secs = movable();
+    return `<ol class="ord">${order.map((k, i) => {
+      const s = secs.find((x: any) => x.key === k);
+      return `<li data-k="${k}"><em>${i + 1}</em><span>${esc(s.label)}</span><button type="button" data-mv="-1" aria-label="Subir" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" data-mv="1" aria-label="Bajar" ${i === order.length - 1 ? 'disabled' : ''}>↓</button></li>`;
+    }).join('')}</ol>`;
+  }
+
+  function variantBody(i: number) {
+    const type = el('type').value, t = target();
+    if (type === 'text') {
+      return `<label class="f"><span>Texto nuevo</span><input type="text" data-v="text" maxlength="160" placeholder="Escribe el texto de esta versión"></label>` +
+        (t && t.short ? `<label class="f"><span>Texto corto para móvil (opcional)</span><input type="text" data-v="short" maxlength="60" placeholder="Si lo dejas vacío se usa el mismo"></label>` : '');
+    }
+    if (type === 'style') {
+      return `<label class="f"><span>Estilo</span><select data-v="style">${Object.entries(cat.stylePresets).map(([k, v], j) => `<option value="${k}" ${j === (i - 1) % 3 ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
+    }
+    if (type === 'order') {
+      const o = movable().map((s: any) => s.key);
+      if (o.length > 1) [o[0], o[1]] = [o[1], o[0]];
+      return `<div class="f"><span style="display:block;font-weight:700;margin-bottom:6px">Nuevo orden</span>${orderList(o)}<small>El hero y el bloque final no se mueven.</small></div>`;
+    }
+    return `<p class="muted" style="margin:0">Igual que la original, pero sin la sección elegida arriba.</p>`;
+  }
+
+  function render() {
+    const type = el('type').value, t = target();
+    hint.textContent = (type === 'text' && t && t.hint) || '';
+    const ids = ['B', 'C', 'D'];
+    let html = `<div class="vcard orig"><header><b>Versión A · Original</b></header>Lo que hay hoy en la web, sin cambios.</div>`;
+    for (let i = 1; i <= count; i++) {
+      html += `<div class="vcard" data-i="${i}"><header><b>Versión ${ids[i - 1]}</b>${i > 1 ? '<button type="button" class="link" data-rm>Quitar</button>' : ''}</header>${variantBody(i)}</div>`;
+    }
+    box.innerHTML = html;
+    add.hidden = type === 'hide' || count >= 3;
+  }
+
+  box.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-rm')) { count--; render(); return; }
+    const mv = b.getAttribute('data-mv');
+    if (mv) {
+      const ol = b.closest('ol')!;
+      const order = [...ol.querySelectorAll('li')].map((li) => li.dataset.k!);
+      const i = order.indexOf(b.closest('li')!.dataset.k!), j = i + +mv;
+      [order[i], order[j]] = [order[j], order[i]];
+      ol.outerHTML = orderList(order);
+    }
+  });
+  add.addEventListener('click', () => { count = Math.min(3, count + 1); const vals = collect(); render(); restore(vals); });
+  el('page').addEventListener('change', fillTargets);
+  el('type').addEventListener('change', fillTargets);
+  el('target').addEventListener('change', () => { const vals = collect(); render(); restore(vals); });
+
+  function collect() {
+    return [...box.querySelectorAll<HTMLElement>('.vcard[data-i]')].map((c) => {
+      const v: Record<string, unknown> = {};
+      c.querySelectorAll<HTMLInputElement>('[data-v]').forEach((i) => { v[i.dataset.v!] = i.value; });
+      const ol = c.querySelector('ol');
+      if (ol) v.order = [...ol.querySelectorAll('li')].map((li) => li.dataset.k);
+      return v;
+    });
+  }
+  function restore(vals: Record<string, any>[]) {
+    box.querySelectorAll<HTMLElement>('.vcard[data-i]').forEach((c, i) => {
+      const v = vals[i]; if (!v) return;
+      c.querySelectorAll<HTMLInputElement>('[data-v]').forEach((inp) => { if (v[inp.dataset.v!] != null) inp.value = v[inp.dataset.v!]; });
+      const ol = c.querySelector('ol'); if (ol && v.order) ol.outerHTML = orderList(v.order);
+    });
+  }
+
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('err')!;
+    err.hidden = true;
+    const btn = f.querySelector('button[type=submit]') as HTMLButtonElement;
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/ab/tests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        action: 'create', name: (f.elements.namedItem('name') as HTMLInputElement).value, page: el('page').value, type: el('type').value,
+        target: el('target').value, goal: el('goal').value, variants: collect(),
+      }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'No se ha podido guardar.');
+      location.href = `/ab/prueba/${data.id}`;
+    } catch (x) {
+      err.textContent = (x as Error).message; err.hidden = false; btn.disabled = false;
+    }
+  });
+  fillTargets();
+</script>

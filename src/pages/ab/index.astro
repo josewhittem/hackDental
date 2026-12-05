@@ -1,0 +1,163 @@
+---
+// Dashboard: resumen de cada landing (visitas, botones, secciones) y lista de pruebas.
+import AbLayout from '../../layouts/AbLayout.astro';
+import { isAuthed } from '../../lib/ab/auth';
+import { redisReady } from '../../lib/ab/redis';
+import { pages, pageByPath, labelFor, sectionLabel, whereIs, testTypes, zones } from '../../lib/ab/catalog';
+import { pageStats, listTests, testStats, probBetter, MIN_VISITORS, MIN_CONV } from '../../lib/ab/store';
+export const prerender = false;
+if (!(await isAuthed(Astro.cookies))) return Astro.redirect('/ab/login');
+
+const q = Astro.url.searchParams;
+const path = pageByPath(q.get('p') || '/') ? q.get('p') || '/' : '/';
+const page = pageByPath(path)!;
+const days = [7, 30, 90].includes(+(q.get('d') || 0)) ? +(q.get('d') as string) : 30;
+const ready = redisReady();
+
+let st = null as Awaited<ReturnType<typeof pageStats>> | null;
+let tests = [] as Awaited<ReturnType<typeof listTests>>;
+let err = '';
+try {
+  [st, tests] = await Promise.all([pageStats(path, days), listTests(true)]);
+} catch (e) { err = 'No se ha podido leer Redis. Revisa la conexión de Upstash en Vercel.'; console.error(e); }
+
+const F = st?.fields || {};
+const pct = (a: number, b: number) => (b ? (100 * a) / b : 0);
+const fmtP = (x: number) => (x >= 10 ? x.toFixed(0) : x.toFixed(1)).replace('.', ',') + ' %';
+const nf = new Intl.NumberFormat('es-ES');
+
+// Botones
+const keys = new Set<string>();
+for (const k of Object.keys(F)) { const m = k.match(/^(bi|clk|cvb|cvo):(.+)$/); if (m) keys.add(m[2]); }
+const buttons = [...keys].map((k) => ({
+  k, label: labelFor(page, k, st?.labels), where: sectionLabel(page, whereIs(page, k, st?.labels)),
+  seen: F[`bi:${k}`] || 0, clicks: F[`clk:${k}`] || 0, direct: F[`cvb:${k}`] || 0, origin: F[`cvo:${k}`] || 0,
+})).sort((a, b) => b.origin - a.origin || b.clicks - a.clicks || b.seen - a.seen);
+const maxOrigin = Math.max(1, ...buttons.map((b) => b.origin));
+
+// Secciones (en el orden de la página, y después las zonas fijas)
+const sections = [...page.sections.map((s) => s.key), ...Object.keys(zones)].map((k) => ({
+  k, label: sectionLabel(page, k), seen: F[`sec:${k}`] || 0, clicks: F[`cs:${k}`] || 0, conv: F[`cvos:${k}`] || 0, isZone: Boolean(zones[k]),
+})).filter((s) => !s.isZone || s.clicks || s.conv);
+const pv = st?.pv || 0;
+
+const maxDay = Math.max(1, ...(st?.daily || []).map((d) => d.pv));
+const dfmt = (d: string) => { const [, m, dd] = d.split('-'); return `${+dd}/${+m}`; };
+
+// Pruebas con su resumen
+const statusLabel: Record<string, string> = { draft: 'Borrador', running: 'En marcha', paused: 'En pausa', done: 'Terminada', winner: 'Terminada · ganadora para todos' };
+const rows = await Promise.all(tests.map(async (t) => {
+  let summary = '';
+  if (t.status !== 'draft' && ready) {
+    try {
+      const vs = await testStats(t);
+      const total = vs.reduce((a, v) => a + v.visitors, 0);
+      const a = vs[0];
+      let best = { name: '', p: 0 };
+      vs.slice(1).forEach((v, i) => {
+        const p = probBetter(a.conv[t.goal], a.visitors, v.conv[t.goal], v.visitors);
+        if (p != null && p > best.p) best = { name: t.variants[i + 1].name, p };
+      });
+      const enough = vs.every((v) => v.visitors >= MIN_VISITORS) && vs.reduce((acc, v) => acc + v.conv[t.goal], 0) >= MIN_CONV * vs.length;
+      summary = `${nf.format(total)} visitantes` + (!enough ? ' · aún faltan datos' : best.name ? ` · ${best.name}: ${Math.round(best.p * 100)} % de ser mejor` : '');
+    } catch { summary = ''; }
+  }
+  return { t, summary };
+}));
+const qs = (o: Record<string, string | number>) => '?' + new URLSearchParams({ p: path, d: String(days), ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, String(v)])) }).toString();
+---
+<AbLayout title="Resumen" nav="resumen">
+  {!ready && <p class="note warn"><b>Falta conectar la base de datos.</b> En Vercel: proyecto → Storage → Create Database → Upstash (Redis) → conéctala a este proyecto y vuelve a desplegar. Mientras tanto no se guarda nada.</p>}
+  {err && <p class="note warn">{err}</p>}
+
+  <div class="head">
+    <div>
+      <h1>{page.label}</h1>
+      <p>Visitas, botones y secciones de <a href={path} target="_blank" rel="noopener">{path === '/' ? 'la home' : path}</a> en los últimos {days} días.</p>
+    </div>
+    <div class="filters">
+      <div class="seg">{pages.map((pg) => <a class:list={{ on: pg.path === path }} href={'?' + new URLSearchParams({ p: pg.path, d: String(days) })}>{pg.label}</a>)}</div>
+      <div class="seg">{[7, 30, 90].map((d) => <a class:list={{ on: d === days }} href={qs({ d })}>{d} días</a>)}</div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><small>Visitas</small><b>{nf.format(pv)}</b></div>
+    <div class="kpi"><small>Visitantes</small><b>{nf.format(st?.uv || 0)}</b></div>
+    <div class="kpi"><small>Clics en WhatsApp</small><b>{nf.format(F['cv:wa'] || 0)}</b></div>
+    <div class="kpi"><small>Formularios enviados</small><b>{nf.format(F['cv:form'] || 0)}</b></div>
+    <div class="kpi main"><small>Tasa de conversión</small><b>{fmtP(pct(st?.conv || 0, st?.uv || 0))}</b></div>
+  </div>
+
+  <section class="card">
+    <h2>Visitas por día</h2>
+    <p class="sub">Pasa el ratón por una barra para ver el día, las visitas y las conversiones.</p>
+    <div class="chart" role="img" aria-label={`Visitas por día, últimos ${days} días`}>
+      {(st?.daily || []).map((d) => <div style={`height:${(100 * d.pv) / maxDay}%`} title={`${dfmt(d.d)}: ${d.pv} visitas · ${d.cv} conversiones`}></div>)}
+    </div>
+    <div class="chart-x"><span>{st?.daily[0] && dfmt(st.daily[0].d)}</span><span>hoy</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Botones</h2>
+    <p class="sub">Qué botones se ven, se pulsan y terminan en conversión. «Empezó la conversión» cuenta el botón que pulsó la persona antes de escribir por WhatsApp o enviar el formulario (por ejemplo, el del hero que baja al bloque final).</p>
+    {buttons.length ? (
+      <div class="tw"><table>
+        <thead><tr><th>Botón</th><th>Dónde</th><th class="n">Lo vieron</th><th class="n">Clics</th><th class="n">% de clic</th><th class="n">Conversión directa</th><th>Empezó la conversión</th></tr></thead>
+        <tbody>{buttons.map((b) => (
+          <tr>
+            <td>{b.label}</td><td class="muted">{b.where}</td>
+            <td class="n">{nf.format(b.seen)}</td><td class="n">{nf.format(b.clicks)}</td>
+            <td class="n">{b.seen ? fmtP(pct(b.clicks, b.seen)) : '—'}</td><td class="n">{nf.format(b.direct)}</td>
+            <td><div class="bar">{b.origin > 0 && <i style={`width:${(100 * b.origin) / maxOrigin}px`}></i>}<span>{nf.format(b.origin)}</span></div></td>
+          </tr>
+        ))}</tbody>
+      </table></div>
+    ) : <p class="empty">Todavía no hay datos de botones para este periodo.</p>}
+  </section>
+
+  <section class="card">
+    <h2>Secciones</h2>
+    <p class="sub">En el orden de la página. «Llegan» es el porcentaje de visitas que ven la sección; así se ve dónde se va la gente.</p>
+    <div class="tw"><table>
+      <thead><tr><th>Sección</th><th>Llegan</th><th class="n">Clics en sus botones</th><th class="n">Conversiones que empezaron aquí</th></tr></thead>
+      <tbody>{sections.map((s) => (
+        <tr>
+          <td>{s.label}</td>
+          <td>{s.isZone ? <span class="muted">siempre visible</span> : <div class="bar">{s.seen > 0 && <i style={`width:${Math.round(pct(s.seen, pv) * 1.4)}px`}></i>}<span>{pv ? fmtP(pct(s.seen, pv)) : '—'}</span></div>}</td>
+          <td class="n">{nf.format(s.clicks)}</td><td class="n">{nf.format(s.conv)}</td>
+        </tr>
+      ))}</tbody>
+    </table></div>
+  </section>
+
+  <section class="card" id="pruebas">
+    <div class="head" style="margin-bottom:12px"><div><h2>Pruebas A/B</h2><p>De las dos páginas.</p></div><a class="btn" href="/ab/nueva">+ Nueva prueba</a></div>
+    {rows.length ? (
+      <ul class="tests">{rows.map(({ t, summary }) => (
+        <li>
+          <a href={`/ab/prueba/${t.id}`}><b>{t.name}</b></a>
+          <span class={`pill st-${t.status}`}>{statusLabel[t.status]}</span>
+          <small>{pageByPath(t.page)?.label} · {testTypes[t.type]}{t.target ? ` · ${labelFor(pageByPath(t.page), t.target)}` : ''}</small>
+          <small class="res">{summary || 'Sin datos todavía'}</small>
+        </li>
+      ))}</ul>
+    ) : <p class="empty">Aún no has creado ninguna prueba. Empieza por el texto del botón principal: es lo que más rápido da resultados.</p>}
+  </section>
+
+  <label class="toggle"><input type="checkbox" id="ignore"> No contar mis visitas desde este navegador</label>
+</AbLayout>
+<style>
+  .tests { list-style: none; margin: 0; padding: 0; }
+  .tests li { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; padding: 14px 0; border-bottom: 1px solid #edf3f0; }
+  .tests li:last-child { border-bottom: 0; }
+  .tests a { text-decoration: none; font-size: 15.5px; } .tests a:hover { text-decoration: underline; }
+  .tests .pill { grid-row: span 3; align-self: center; }
+  .tests small { color: var(--ink-3); font-size: 13.5px; } .tests small.res { color: var(--ink-2); }
+  @media (max-width: 640px) { .tests li { grid-template-columns: 1fr; } .tests .pill { grid-row: auto; justify-self: start; margin: 4px 0; order: 2; } .tests small { order: 3; } }
+</style>
+<script>
+  const box = document.getElementById('ignore') as HTMLInputElement;
+  box.checked = localStorage.getItem('hd_ab_ignore') === '1';
+  box.addEventListener('change', () => localStorage.setItem('hd_ab_ignore', box.checked ? '1' : '0'));
+</script>

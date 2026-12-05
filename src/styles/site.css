@@ -651,3 +651,24 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 /* landing: ajustes que en la propuesta iban en línea */
 .faq-tight { padding-top: 0; }
 .eyebrow-marker { color: var(--marker); position: relative; }
+
+/* ---------- Pruebas A/B: estilos alternativos de botón (los aplica el dashboard /ab, nunca por defecto) ---------- */
+.ab-st-noche.btn-wa, .ab-st-noche.hd-cta, .ab-st-noche .pz-btn, .ab-st-noche.hd-btn { --g: var(--green-night); --g-edge: #021a13; background: var(--green-night); }
+.ab-st-noche .pz-btn, .stick .ab-st-noche.btn { box-shadow: 0 6px 0 #021a13; }
+.ab-st-noche.btn-wa:hover, .ab-st-noche.hd-cta:hover, .ab-st-noche:hover .pz-btn, .ab-st-noche.hd-btn:hover { background: #0f4a3a; }
+.ab-st-noche.btn-wa, .ab-st-noche.hd-cta { box-shadow: 0 10px 22px -10px rgba(10,58,45,.7); }
+.ab-st-contorno.btn-wa, .ab-st-contorno.hd-cta, .ab-st-contorno .pz-btn, .ab-st-contorno.hd-btn { --g: #fff; --ink: var(--green-deep); --ink-main: var(--green-deep); --pill: var(--mint); background: #fff; color: var(--green-deep); }
+.ab-st-contorno.btn-wa, .ab-st-contorno.hd-cta { box-shadow: inset 0 0 0 2px var(--green), 0 10px 22px -12px rgba(0,128,96,.45); }
+.ab-st-contorno .pz-btn { box-shadow: inset 0 0 0 2px var(--green), 0 6px 0 var(--green); }
+.ab-st-contorno.hd-btn { box-shadow: inset 0 0 0 2px var(--green), 0 6px 0 var(--green), 0 14px 26px -10px rgba(0,128,96,.4); }
+.ab-st-contorno.btn-wa:hover, .ab-st-contorno.hd-cta:hover, .ab-st-contorno:hover .pz-btn, .ab-st-contorno.hd-btn:hover { background: var(--mint); }
+.ab-st-grande.btn-wa, .ab-st-grande.hd-cta { padding: 1.1em 1.8em; }
+.ab-st-grande .pz-btn { padding: 22px 22px; }
+.ab-st-grande.hd-btn { padding: 21px 28px 19px; }
+/* en móvil «más grande» solo añade altura, para que el texto no salte de línea */
+@container site (min-width: 700px) {
+  .ab-st-grande.btn-wa, .ab-st-grande.hd-cta { font-size: 1.12em; }
+  .ab-st-grande .pz-btn { font-size: clamp(18px, 6cqi, 25px); padding: 22px 26px; }
+  .ab-st-grande.hd-btn { max-width: 500px; padding: 21px 30px 18px; }
+  .ab-st-grande.hd-btn .hd-btn-main { font-size: 24px; }
+}

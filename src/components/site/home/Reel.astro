@@ -31,7 +31,7 @@ const cards: Card[] = [
 ];
 const sets = [cards, cards]; // dos copias para que el bucle sea continuo
 ---
-<section class="reel" aria-label="Anuncios de ejemplo en movimiento">
+<section class="reel" id="anuncios" aria-label="Anuncios de ejemplo en movimiento">
   <div class="reel-track" id="reel">
     {sets.map((set, s) => set.map((c) => (
       <figure class={`reel-card ${c.k}`} aria-hidden={s === 1 ? 'true' : undefined}>

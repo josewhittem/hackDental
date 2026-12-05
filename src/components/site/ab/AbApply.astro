@@ -1,0 +1,70 @@
+---
+// Aplica las versiones de las pruebas A/B antes de que se pinte la página (va al final del <body>).
+// Cada visitante cae siempre en la misma versión (según su identificador guardado en el navegador).
+// Vista previa de una versión: añade ?ab=IDPRUEBA:b a la dirección (esa visita no se cuenta).
+---
+<script is:inline>
+(function () {
+  var C = window.__AB, p = location.pathname.replace(/\/+$/, '') || '/', X = [];
+  window.__ABX = X;
+  var force = {};
+  try { new URLSearchParams(location.search).getAll('ab').forEach(function (s) { var a = s.split(':'); force[a[0]] = a[1]; }); } catch (e) {}
+  var vid;
+  try {
+    vid = localStorage.getItem('hd_vid');
+    if (!vid) { vid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem('hd_vid', vid); }
+  } catch (e) { vid = 'tmp' + Math.random().toString(36).slice(2); }
+  window.__ABV = vid;
+  if (Object.keys(force).length) window.__ABN = 1;
+  function hash(s) { var x = 2166136261; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function lastText(el) { var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, last = null; while ((n = w.nextNode())) { if (n.nodeValue.trim()) last = n; } return last; }
+  function setText(t, v, el) {
+    var m = t.mode, x = v.text, n;
+    if (m === 'heading') {
+      var hl = el.querySelector('.hl'), id = hl && hl.id, cls = hl ? hl.className : 'hl';
+      el.innerHTML = esc(x).replace(/\*([^*]+)\*/g, '<span class="' + cls + '"' + (id ? ' id="' + id + '"' : '') + '>$1</span>');
+    } else if (m === 'seat' || m === 'states') {
+      var s = el.querySelector('[data-open]');
+      if (s) { s.setAttribute('data-open', x); s.setAttribute('data-full', x); if (s.hasAttribute('data-urg')) s.setAttribute('data-urg', x); s.textContent = x.replace('{n}', ''); }
+    } else if (m === 'cta2') {
+      var l = el.querySelector('.l'), sh = el.querySelector('.s');
+      if (l) l.textContent = x; if (sh) sh.textContent = v.short || x;
+    } else if (m === 'textnode') {
+      n = lastText(el); if (n) n.nodeValue = x;
+    } else if (m === 'span') {
+      var sp = el.querySelector('span'); n = sp && lastText(sp);
+      if (n) { var old = n.nodeValue.trim(), al = el.getAttribute('aria-label'); n.nodeValue = x; if (al && old) el.setAttribute('aria-label', al.replace(old, x)); }
+    } else el.textContent = x;
+  }
+  function reorder(secs, order) {
+    var keys = Object.keys(secs), cur = keys.map(function (k) { return document.querySelector(secs[k]); });
+    var els = order.map(function (k) { return document.querySelector(secs[k]); });
+    if (cur.some(function (e) { return !e; }) || els.some(function (e) { return !e; })) return;
+    var marks = cur.map(function (e) { var m = document.createComment('ab'); e.parentNode.insertBefore(m, e); return m; });
+    els.forEach(function (e, i) { marks[i].parentNode.insertBefore(e, marks[i]); });
+    marks.forEach(function (m) { m.remove(); });
+  }
+  ((C && C.t) || []).forEach(function (t) {
+    if (t.p !== p) return;
+    var find = function (id) { for (var i = 0; i < t.v.length; i++) if (t.v[i].id === id) return t.v[i]; return null; };
+    var v;
+    if (force[t.id]) v = find(force[t.id]);
+    else if (t.st === 'winner') v = find(t.w);
+    else if (t.st !== 'running') return;
+    else {
+      v = t.v[hash(vid + ':' + t.id) % t.v.length];
+      if (v) X.push({ t: t.id, v: v.id });
+    }
+    if (!v || v.id === 'a') return;
+    var el = t.sel ? document.querySelector(t.sel) : null;
+    try {
+      if (t.type === 'text' && el && v.text) setText(t, v, el);
+      else if (t.type === 'style' && el && v.style) el.classList.add('ab-st-' + v.style);
+      else if (t.type === 'hide' && el) el.style.display = 'none';
+      else if (t.type === 'order' && v.order) reorder(t.secs, v.order);
+    } catch (e) {}
+  });
+  var h = document.getElementById('ab-hide'); if (h) h.remove();
+})();
+</script>

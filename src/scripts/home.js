@@ -118,6 +118,7 @@ initCupo();
       // PENDIENTE: confirmar en n8n que el flujo acepta este payload (solo correo, origen «ebook-home»).
       await ApiService.sendData({ email: input.value.trim(), from: 'ebook-home' });
       pop.classList.add('sent');
+      document.dispatchEvent(new CustomEvent('hd:lead', { detail: { form: '#pop-form' } }));
       setTimeout(closePop, 1800);
     } catch (err) {
       done.textContent = 'No se ha podido enviar. Escríbeme por WhatsApp y te lo mando.';

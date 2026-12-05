@@ -1,0 +1,104 @@
+---
+// Layout del dashboard de pruebas A/B (/ab). Privado: no se indexa.
+interface Props { title: string; nav?: 'resumen' | 'pruebas' | 'nueva' | ''; }
+const { title, nav = '' } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{title} · Pruebas A/B · HackDental</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Onest:wght@400;500;600;700&display=swap">
+  <script is:inline>try{if(localStorage.getItem('hd_ab_ignore')===null)localStorage.setItem('hd_ab_ignore','1')}catch(e){}</script>
+</head>
+<body>
+  {nav !== '' || title !== 'Entrar' ? (
+    <header class="top">
+      <div class="in">
+        <a class="brand" href="/ab"><b>HackDental</b><span>Pruebas A/B</span></a>
+        <nav>
+          <a href="/ab" class:list={{ on: nav === 'resumen' }}>Resumen</a>
+          <a href="/ab#pruebas" class:list={['opt', { on: nav === 'pruebas' }]}>Pruebas</a>
+          <a href="/ab/nueva" class:list={['new', { on: nav === 'nueva' }]}>+ Nueva<span class="lg"> prueba</span></a>
+        </nav>
+        <form method="post" action="/api/ab/logout"><button type="submit" class="link">Salir</button></form>
+      </div>
+    </header>
+  ) : null}
+  <main class="in"><slot /></main>
+</body>
+</html>
+
+<style is:global>
+  :root { --green: #008060; --green-deep: #00543f; --night: #0a3a2d; --mint: #e2f3eb; --mint-2: #c9eadb; --ink: #0c2a21; --ink-2: #4b6259; --ink-3: #7d9188; --line: #d9e7e0; --paper: #f6faf8; --bad: #c2410c; --amber: #b45309;
+    --fd: "Bricolage Grotesque", system-ui, sans-serif; --fb: "Onest", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--fb); -webkit-font-smoothing: antialiased; }
+  a { color: var(--green-deep); }
+  h1, h2, h3 { font-family: var(--fd); letter-spacing: -.02em; line-height: 1.1; margin: 0; }
+  h1 { font-size: 30px; font-weight: 800; } h2 { font-size: 21px; font-weight: 800; } h3 { font-size: 16px; font-weight: 600; }
+  .in { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  main.in { padding-top: 32px; padding-bottom: 72px; }
+  .top { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  .top .in { display: flex; align-items: center; gap: 24px; height: 60px; }
+  .brand { display: flex; align-items: baseline; gap: 8px; text-decoration: none; color: var(--ink); white-space: nowrap; }
+  .brand b { font-family: var(--fd); font-weight: 800; font-size: 18px; color: var(--green-deep); } .brand span { color: var(--ink-3); font-weight: 600; font-size: 13.5px; }
+  .top nav { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
+  .top nav a { text-decoration: none; color: var(--ink-2); font-weight: 600; padding: 8px 12px; border-radius: 9px; white-space: nowrap; }
+  .top nav a.on { background: var(--mint); color: var(--green-deep); }
+  .top nav a.new { color: var(--green); }
+  .link { background: none; border: 0; color: var(--ink-3); font: 600 14px var(--fb); cursor: pointer; padding: 8px 0; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .head p { margin: 6px 0 0; color: var(--ink-2); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin-bottom: 20px; }
+  .card > h2 { margin-bottom: 4px; } .card > .sub { margin: 0 0 16px; color: var(--ink-2); font-size: 14px; }
+  .seg { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 3px; gap: 2px; }
+  .seg a { text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 14px; padding: 7px 12px; border-radius: 8px; white-space: nowrap; }
+  .seg a.on { background: var(--green); color: #fff; }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .kpi small { display: block; color: var(--ink-2); font-weight: 600; font-size: 13px; }
+  .kpi b { display: block; font-family: var(--fd); font-weight: 800; font-size: 30px; letter-spacing: -.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi.main b { color: var(--green-deep); }
+  .tw { overflow-x: auto; margin: 0 -22px; padding: 0 22px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-weight: 600; color: var(--ink-3); font-size: 12.5px; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 11px 10px; border-bottom: 1px solid #edf3f0; vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td .muted, .muted { color: var(--ink-3); }
+  .bar { display: flex; align-items: center; gap: 10px; min-width: 150px; }
+  .bar i { display: block; height: 10px; border-radius: 0 4px 4px 0; background: var(--green); min-width: 2px; }
+  .bar span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+  .st-running { background: var(--mint); color: var(--green-deep); } .st-draft { background: #eef1f0; color: var(--ink-2); }
+  .st-paused { background: #fff4e0; color: var(--amber); } .st-done, .st-winner { background: #e8eef9; color: #2b4c8c; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 11px; padding: 11px 18px; background: var(--green); color: #fff; font: 700 14.5px var(--fb); text-decoration: none; cursor: pointer; }
+  .btn:hover { background: var(--green-deep); }
+  .btn.ghost { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); } .btn.ghost:hover { box-shadow: inset 0 0 0 1.5px var(--green); }
+  .btn.danger { background: #fff; color: var(--bad); box-shadow: inset 0 0 0 1.5px #f1d3c4; }
+  .btn[disabled] { opacity: .5; cursor: default; }
+  .note { background: var(--mint); border-radius: 12px; padding: 14px 16px; color: var(--green-deep); font-size: 14px; margin-bottom: 20px; }
+  .note.warn { background: #fff4e0; color: #7c3f00; }
+  .empty { color: var(--ink-3); padding: 18px 0 6px; }
+  label.f { display: block; margin-bottom: 18px; } label.f > span { display: block; font-weight: 700; margin-bottom: 6px; } label.f small { display: block; color: var(--ink-3); margin-top: 5px; }
+  input[type=text], input[type=password], select, textarea { width: 100%; font: 15px var(--fb); color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 12px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,128,96,.15); }
+  .chart { display: flex; align-items: flex-end; gap: 2px; height: 120px; padding-top: 8px; border-bottom: 1px solid var(--line); }
+  .chart div { flex: 1; background: var(--green); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
+  .chart div:hover { background: var(--green-deep); }
+  .chart-x { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; margin-top: 6px; }
+  .toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13.5px; cursor: pointer; }
+  @media (max-width: 860px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); } .kpi.main { grid-column: span 2; }
+    h1 { font-size: 25px; } .card { padding: 18px; } .tw { margin: 0 -18px; padding: 0 18px; }
+    .in { padding: 0 16px; } main.in { padding-top: 22px; }
+    .top .in { gap: 6px; } .brand span, .top nav .lg, .top nav .opt { display: none; } td:first-child { min-width: 150px; } .top nav a { padding: 8px 8px; } .brand b { font-size: 16px; }
+  }
+</style>
