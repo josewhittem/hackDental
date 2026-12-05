@@ -2,6 +2,7 @@
 // Layout de la home y de la landing de rediseño (diseño morado, sin Tailwind).
 // Cada página trae dos vistas completas, escritorio (desde 960 px) y móvil; el script del final deja solo una en el documento.
 import { site } from '../data/site';
+import AbApply from '../components/site/ab/AbApply.astro';
 
 interface Props {
   title: string;
@@ -21,6 +22,8 @@ const { title, description } = Astro.props;
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Pruebas A/B: versiones activas (lo gestiona el dashboard /ab) -->
+  <script is:inline src="/api/ab/config.js"></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Patrick+Hand+SC&display=swap">
   <style is:global>
     /* Antes de que el script retire la vista que no toca, se oculta con CSS para que no parpadee */
@@ -66,6 +69,10 @@ const { title, description } = Astro.props;
       sync(true);
       mq.addEventListener('change', function () { sync(false); });
     })();
+  </script>
+  <AbApply />
+  <script>
+    import '../scripts/ab-track.js';
   </script>
 </body>
 </html>

@@ -1,0 +1,29 @@
+---
+import AbLayout from '../../layouts/AbLayout.astro';
+import { passwordSet, isAuthed } from '../../lib/ab/auth';
+export const prerender = false;
+if (await isAuthed(Astro.cookies)) return Astro.redirect('/ab');
+const e = Astro.url.searchParams.get('e');
+---
+<AbLayout title="Entrar">
+  <div class="login card">
+    <p class="brand"><b>HackDental</b> <span>Pruebas A/B</span></p>
+    <h1>Entrar al dashboard</h1>
+    {!passwordSet() ? (
+      <p class="note warn">Falta crear la contraseña. En Vercel, ve a Settings → Environment Variables y añade <b>AB_PASSWORD</b> con la contraseña que quieras. Después vuelve a desplegar.</p>
+    ) : (
+      <form method="post" action="/api/ab/login">
+        {e === '1' && <p class="note warn">Contraseña incorrecta.</p>}
+        {e === 'intentos' && <p class="note warn">Demasiados intentos. Prueba otra vez en 15 minutos.</p>}
+        <label class="f"><span>Contraseña</span><input type="password" name="password" required autofocus autocomplete="current-password"></label>
+        <button class="btn" type="submit">Entrar</button>
+      </form>
+    )}
+  </div>
+</AbLayout>
+<style>
+  .login { max-width: 400px; margin: 10vh auto 0; padding: 30px; }
+  .login h1 { font-size: 24px; margin: 6px 0 22px; }
+  .login .btn { width: 100%; justify-content: center; }
+  .brand { margin: 0; } .brand b { font-family: var(--fd); font-weight: 800; color: var(--green-deep); } .brand span { color: var(--ink-3); font-weight: 600; font-size: 13.5px; }
+</style>

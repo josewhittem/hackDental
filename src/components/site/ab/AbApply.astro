@@ -1,0 +1,90 @@
+---
+// Aplica las versiones de las pruebas A/B antes de que se pinte la página (va al final del <body>, después del script
+// que deja solo la vista de escritorio o la de móvil). Si la ventana cruza los 960 px y cambia la vista, se vuelven a aplicar.
+// Cada visitante cae siempre en la misma versión (según su identificador guardado en el navegador).
+// Vista previa de una versión: añade ?ab=IDPRUEBA:b a la dirección (esa visita no se cuenta).
+---
+<script is:inline>
+(function () {
+  var C = window.__AB, p = location.pathname.replace(/\/+$/, '') || '/', X = [], picks = [];
+  window.__ABX = X;
+  var force = {};
+  try { new URLSearchParams(location.search).getAll('ab').forEach(function (s) { var a = s.split(':'); force[a[0]] = a[1]; }); } catch (e) {}
+  var vid;
+  try {
+    vid = localStorage.getItem('hd_vid');
+    if (!vid) { vid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem('hd_vid', vid); }
+  } catch (e) { vid = 'tmp' + Math.random().toString(36).slice(2); }
+  window.__ABV = vid;
+  if (Object.keys(force).length) window.__ABN = 1;
+
+  var CSS = '.ab-st-noche{background:linear-gradient(180deg,#2c3150 0%,#131628 58%,#0b0d1a 100%)!important;color:#fff!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 2px rgba(0,0,0,.5),0 2px 4px rgba(12,14,24,.3),0 14px 30px -10px rgba(19,22,40,.7)!important}' +
+    '.ab-st-contorno{background:#fff!important;color:#3c108e!important;box-shadow:inset 0 0 0 2px #5c17d3,0 2px 4px rgba(60,16,142,.12),0 12px 26px -12px rgba(92,23,211,.55)!important}' +
+    '.ab-st-grande{min-height:80px!important;padding-top:18px!important;padding-bottom:18px!important}';
+
+  function hash(s) { var x = 2166136261; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function lastText(el) { var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, last = null; while ((n = w.nextNode())) { if (n.nodeValue.trim()) last = n; } return last; }
+  function free() {
+    var d = (document.getElementById('site') || {}).dataset || {};
+    var cap = +d.cap || 10, left = Math.max(0, cap - (+d.taken || 0));
+    return new Date(d.deadline) > Date.now() ? left : 0;
+  }
+  function isMob() { return !window.matchMedia('(min-width: 960px)').matches; }
+  function setText(t, v, el) {
+    var x = (isMob() && v.short) ? v.short : v.text;
+    if (t.seat) x = x.replace(/\{n\}/g, free());
+    if (t.mode === 'heading') {
+      var hl = el.querySelector('span[style]'), st = hl ? hl.getAttribute('style') : 'color:#5c17d3';
+      el.innerHTML = esc(x).replace(/\|/g, '<br>').replace(/\*([^*]+)\*/g, '<span style="' + esc(st) + '">$1</span>');
+    } else if (t.mode === 'cta') {
+      // Los textos que cambian con el cupo llevan data-t; se quita para que no vuelvan al original
+      var b = el.hasAttribute('data-t') ? el : el.querySelector('[data-t]');
+      if (b) { b.removeAttribute('data-t'); b.textContent = x; }
+      else { var n = lastText(el); if (n) n.nodeValue = x; else el.appendChild(document.createTextNode(x)); }
+    } else el.textContent = x;
+  }
+  function reorder(secs, order) {
+    var keys = Object.keys(secs), cur = keys.map(function (k) { return document.querySelector(secs[k]); });
+    var els = order.map(function (k) { return document.querySelector(secs[k]); });
+    if (cur.some(function (e) { return !e; }) || els.some(function (e) { return !e; })) return;
+    // Huecos en el orden en que están ahora en la página (así aplicarlo dos veces da lo mismo)
+    cur.sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; });
+    var marks = cur.map(function (e) { var m = document.createComment('ab'); e.parentNode.insertBefore(m, e); return m; });
+    els.forEach(function (e, i) { marks[i].parentNode.insertBefore(e, marks[i]); });
+    marks.forEach(function (m) { m.remove(); });
+  }
+  var styled = false;
+  function apply() {
+    picks.forEach(function (pk) {
+      var t = pk.t, v = pk.v, el = t.sel ? document.querySelector(t.sel) : null;
+      if (!el && t.type !== 'order') return;
+      try {
+        if (t.type === 'text' && v.text) setText(t, v, el);
+        else if (t.type === 'style' && v.style) {
+          if (!styled) { var s = document.createElement('style'); s.id = 'ab-styles'; s.textContent = CSS; document.head.appendChild(s); styled = true; }
+          el.classList.add('ab-st-' + v.style);
+        }
+        else if (t.type === 'hide') el.style.setProperty('display', 'none', 'important');
+        else if (t.type === 'order' && v.order) reorder(t.secs, v.order);
+      } catch (e) {}
+    });
+  }
+  ((C && C.t) || []).forEach(function (t) {
+    if (t.p !== p) return;
+    var find = function (id) { for (var i = 0; i < t.v.length; i++) if (t.v[i].id === id) return t.v[i]; return null; };
+    var v;
+    if (force[t.id]) v = find(force[t.id]);
+    else if (t.st === 'winner') v = find(t.w);
+    else if (t.st !== 'running') return;
+    else {
+      v = t.v[hash(vid + ':' + t.id) % t.v.length];
+      if (v) X.push({ t: t.id, v: v.id });
+    }
+    if (v && v.id !== 'a') picks.push({ t: t, v: v });
+  });
+  apply();
+  document.addEventListener('hd:view', apply);
+  var h = document.getElementById('ab-hide'); if (h) h.remove();
+})();
+</script>
