@@ -99,6 +99,22 @@ export const pages: PageDef[] = [
       { key: 'final-title', label: 'Título del bloque final', sel: '#pedir h2', mode: 'plain', zone: 'pedir', text: true },
     ],
   },
+  {
+    path: '/rediseno-formulario',
+    label: 'Rediseño con formulario',
+    sections: [
+      { key: 'top', label: 'Hero con formulario', sel: '#top' },
+      { key: 'datos', label: 'Cifras y ejemplos', sel: '#datos', movable: true },
+      { key: 'jose', label: 'Hola, soy Jose', sel: '#jose', movable: true },
+    ],
+    targets: [
+      { key: 'h1', label: 'Titular del hero', sel: '#top h1', mode: 'heading', zone: 'top', text: true, hint: hlHint },
+      cta('cabecera-formulario', 'Botón de la cabecera', 'cabecera', { style: true }),
+      cta('hero-enviar', 'Botón de enviar del formulario', 'top', { style: true }),
+      cta('jose-formulario', 'Botón de «Hola, soy Jose»', 'jose', { style: true }),
+    ],
+  },
+
 ];
 
 /** Zonas fuera de las secciones, para saber dónde se hizo clic */

@@ -1,6 +1,6 @@
 # Pruebas A/B y métricas de las landings
 
-Dashboard privado en **/ab** (por ejemplo `https://tudominio.com/ab`).
+Dashboard privado en **/ab** (por ejemplo `https://tudominio.com/ab`). Mide la home, `/rediseno-web` y `/rediseno-formulario`.
 
 ## Puesta en marcha (una sola vez, en Vercel)
 
