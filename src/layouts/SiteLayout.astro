@@ -6,8 +6,10 @@ import { site } from '../data/site';
 interface Props {
   title: string;
   description: string;
+  /** Páginas de prueba que no deben salir en Google */
+  noindex?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="es">
@@ -16,6 +18,7 @@ const { title, description } = Astro.props;
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{title}</title>
   <meta name="description" content={description}>
+  {noindex && <meta name="robots" content="noindex">}
   <meta name="author" content="Jose Whittembury">
   <meta name="theme-color" content="#131628">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
