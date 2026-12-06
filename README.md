@@ -43,6 +43,7 @@ Las páginas `/` y `/rediseno-web` no usan Tailwind. Cada una tiene dos vistas c
 - `src/lib/vistas/render.js` y `src/scripts/vistas.js`: pintan esos valores en el HTML y los mantienen al día.
 - Los formularios (ebook y «déjanos tu web») envían al webhook de n8n de `src/api/api.routes.js`.
 - Botones principales marcados con `data-cta="sección-destino"` y secciones con `id`, para medición y pruebas A/B.
+- `/rediseno-formulario`: landing corta con formulario (nombre, WhatsApp y web), alternativa para probar contra `/rediseno-web`. Secciones en `src/views/formulario/`, lógica en `src/scripts/formulario.js`. Envía `{ nombre, telefono, website, from: 'rediseno-formulario' }` al mismo webhook y lleva `noindex`.
 
 ## 🚀 Instalación
 
