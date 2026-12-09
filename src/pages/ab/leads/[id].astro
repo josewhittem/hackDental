@@ -1,0 +1,104 @@
+---
+// Ficha de un lead: datos, origen, test, puntuación y botones de estado (que avisan a Meta).
+import AbLayout from '../../../layouts/AbLayout.astro';
+import { isAuthed } from '../../../lib/ab/auth';
+import { getLead, getVisitor, STATES } from '../../../lib/backend/leads';
+import { fromLabel, qaText } from '../../../lib/backend/process';
+export const prerender = false;
+if (!(await isAuthed(Astro.cookies))) return Astro.redirect('/ab/login');
+const l = await getLead(Astro.params.id || '');
+if (!l) return Astro.redirect('/ab/leads');
+const v = l.vid ? await getVisitor(l.vid) : {};
+const df = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', dateStyle: 'medium', timeStyle: 'short' });
+const first = l.name ? l.name.split(' ')[0] : '';
+const waMsg = `Hola${first ? ' ' + first : ''}, soy Jose, de HackDental. He visto que ${l.from.startsWith('rediseno') ? 'has pedido el rediseño gratis de la web de tu clínica' : l.from === 'whatsapp' ? 'me has escrito' : 'has descargado el ebook'}. ¿Te viene bien que hablemos?`;
+const wa = l.phone ? `https://wa.me/${l.phone.replace(/\D/g, '')}?text=${encodeURIComponent(waMsg)}` : '';
+const rows: [string, string][] = [
+  ['Origen', `${fromLabel[l.from] || l.from} · página ${l.page || '/'}`],
+  ['Campaña', [l.utm_source && `${l.utm_source}${l.utm_medium ? '/' + l.utm_medium : ''}`, l.utm_campaign, l.utm_content, l.utm_term].filter(Boolean).join(' · ') || (l.fbclid ? 'Clic en un anuncio de Meta' : l.gclid ? 'Clic en un anuncio de Google' : 'Directo o sin etiquetar')],
+  ['Llegó por', l.landing || '—'],
+  ['Test de perfil', l.qa ? qaText(l.qa) : 'No lo hizo'],
+  ['Visitas / clics a WhatsApp', `${Math.max(l.visits, Number(v.visits) || 0)} / ${Math.max(l.waClicks, Number(v.waClicks) || 0)}`],
+  ['Desde', [l.city, l.country].filter(Boolean).join(', ') || '—'],
+  ['Cookies', l.consent === 'all' ? 'Aceptadas (Meta recibe sus eventos)' : l.consent === 'none' ? 'Rechazadas (no se envía nada a Meta)' : 'Sin decidir'],
+  ['Consentimiento', l.consentText || '—'],
+  ['Código WhatsApp', l.ref || '—'],
+  ['Meta (API de conversiones)', l.capi || 'nada enviado'],
+  ['Aviso / ebook', `${l.notified ? 'avisado ' + df.format(new Date(l.notified)) : 'sin aviso'} · ${l.ebookSent ? 'ebook enviado' : 'ebook no enviado'}${l.ebookOpened ? ' · abrió el ebook' : ''}`],
+  ['Identificador', `${l.id}${l.resubmits ? ` · envió ${l.resubmits + 1} veces` : ''}`],
+];
+---
+<AbLayout title={l.name || l.email || l.phone} nav="leads">
+  <p><a href="/ab/leads">← Leads</a></p>
+  <div class="head">
+    <div>
+      <h1>{l.name || l.email || l.phone}</h1>
+      <p class="lead-sub">{[l.phone, l.email].filter(Boolean).join(' · ')}{l.website && <> · <a href={l.website} target="_blank" rel="noopener">{l.website.replace(/^https?:\/\//, '')}</a></>} · {df.format(new Date(l.ts))}</p>
+    </div>
+    <div class="filters">{wa && <a class="btn" href={wa} target="_blank" rel="noopener">Escribir por WhatsApp</a>}</div>
+  </div>
+
+  <div class="kpis three">
+    <div class="kpi main"><small>Puntuación</small><b><span class={`pill g-${l.grade}`} style="font-size:18px">{l.grade}</span> {l.total}</b></div>
+    <div class="kpi"><small>Encaje (máx. 60)</small><b>{l.fit}</b></div>
+    <div class="kpi"><small>Intención (máx. 40)</small><b>{l.intent}</b></div>
+  </div>
+  <p class="sub" style="margin:-8px 0 20px;color:var(--ink-2)">Por qué: {l.why || '—'}</p>
+
+  <section class="card" id="estado" data-id={l.id}>
+    <h2>Estado</h2>
+    <p class="sub">Reunión manda a Meta el evento «Schedule»; Cliente manda «Purchase» con el valor. Así los anuncios aprenden de reuniones y clientes, no de formularios.</p>
+    <div class="states">{Object.entries(STATES).map(([k, lab]) => <button type="button" class:list={['btn', { ghost: l.state !== k }]} data-state={k}>{lab}</button>)}</div>
+    <div class="row" style="margin-top:14px">
+      <label class="f" style="max-width:220px"><span>Valor del cliente (€)</span><input type="text" name="value" inputmode="decimal" value={l.value || ''} placeholder="Ej.: 3000"></label>
+      <button type="button" class:list={['btn', 'ghost']} id="qualify" disabled={Boolean(l.qualified)}>{l.qualified ? 'Cualificado (enviado a Meta)' : 'Marcar como cualificado → Meta'}</button>
+    </div>
+    <label class="f"><span>Notas</span><textarea name="notes" rows="4">{l.notes}</textarea></label>
+    <div class="row"><button type="button" class="btn" id="save">Guardar notas</button><button type="button" class="btn danger" id="del">Borrar este lead (derecho de supresión)</button></div>
+    <p class="note" id="out" hidden></p>
+  </section>
+
+  <section class="card">
+    <h2>Todo lo que se sabe</h2>
+    <div class="tw"><table class="facts"><tbody>{rows.map(([k, val]) => <tr><td class="muted k">{k}</td><td>{val}</td></tr>)}</tbody></table></div>
+  </section>
+</AbLayout>
+<style is:global>
+  .g-A { background: #e5f4e4; color: #1b6b2c; } .g-B { background: #fff4e0; color: #b45309; } .g-C { background: #eef1f0; color: #3a3f55; }
+  .kpis.three { grid-template-columns: repeat(3, 1fr); }
+  .states { display: flex; flex-wrap: wrap; gap: 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
+  /* Ficha: los correos y las direcciones largas se parten en vez de desbordar en móvil */
+  h1, .lead-sub { overflow-wrap: anywhere; }
+  .facts { table-layout: fixed; width: 100%; }
+  .facts td { overflow-wrap: anywhere; white-space: normal; }
+  .facts td.k { width: 220px; min-width: 0; }
+  @media (max-width: 860px) { .kpis.three { grid-template-columns: 1fr 1fr; } .kpis.three .kpi.main { grid-column: span 2; } .facts td.k { width: 120px; } }
+</style>
+<script>
+  const box = document.getElementById('estado') as HTMLElement;
+  const id = box.dataset.id;
+  const out = document.getElementById('out') as HTMLElement;
+  const valueEl = box.querySelector('[name=value]') as HTMLInputElement;
+  const notesEl = box.querySelector('[name=notes]') as HTMLTextAreaElement;
+  const post = async (body: Record<string, unknown>) => {
+    out.hidden = false; out.textContent = 'Guardando…';
+    const r = await fetch('/api/leads/estado', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...body }) });
+    const j = await r.json().catch(() => ({}));
+    out.textContent = j.ok ? `Guardado.${j.capi ? ' Meta: ' + j.capi : ''}` : (j.error || 'No se ha podido guardar.');
+    return j;
+  };
+  box.querySelectorAll('[data-state]').forEach((b) => b.addEventListener('click', async () => {
+    const state = (b as HTMLElement).dataset.state;
+    if (state === 'cliente' && !valueEl.value) { out.hidden = false; out.textContent = 'Escribe el valor del cliente antes de marcarlo (es lo que aprende Meta).'; valueEl.focus(); return; }
+    const j = await post({ state, value: valueEl.value });
+    if (j.ok) box.querySelectorAll('[data-state]').forEach((x) => x.classList.toggle('ghost', (x as HTMLElement).dataset.state !== state));
+  }));
+  document.getElementById('qualify')!.addEventListener('click', async (e) => { const j = await post({ qualified: 1 }); if (j.ok) { (e.target as HTMLButtonElement).disabled = true; (e.target as HTMLButtonElement).textContent = 'Cualificado (enviado a Meta)'; } });
+  document.getElementById('save')!.addEventListener('click', () => post({ notes: notesEl.value, value: valueEl.value }));
+  document.getElementById('del')!.addEventListener('click', async () => {
+    if (!confirm('¿Borrar este lead del todo? No se puede deshacer.')) return;
+    const j = await post({ action: 'delete' });
+    if (j.ok) location.href = '/ab/leads';
+  });
+</script>

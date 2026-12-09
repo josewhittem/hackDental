@@ -1,0 +1,132 @@
+---
+// Leads: lista con puntuación y estado, alta a mano de los que llegan por WhatsApp, exportación y estado del backend.
+import AbLayout from '../../../layouts/AbLayout.astro';
+import { isAuthed } from '../../../lib/ab/auth';
+import { redisReady, cmd, toObj } from '../../../lib/ab/redis';
+import { listLeads, STATES } from '../../../lib/backend/leads';
+import { fromLabel, gradeLabel } from '../../../lib/backend/process';
+import { metaReady, adAccount, AUDIENCES } from '../../../lib/backend/meta';
+import { telegramReady, mailReady } from '../../../lib/backend/notify';
+import { env } from '../../../lib/backend/util';
+export const prerender = false;
+if (!(await isAuthed(Astro.cookies))) return Astro.redirect('/ab/login');
+
+const q = Astro.url.searchParams;
+const fState = q.get('e') || '';
+const fGrade = q.get('g') || '';
+const search = (q.get('q') || '').trim().toLowerCase();
+let leads = [] as Awaited<ReturnType<typeof listLeads>>;
+let err = '';
+let cron = { at: '', log: '' };
+try {
+  leads = redisReady() ? await listLeads(2000) : [];
+  cron = toObj(await cmd(['HGETALL', 'cron:last'])) as typeof cron;
+} catch (e) { err = 'No se ha podido leer Redis.'; console.error(e); }
+const all = leads.filter((l) => !l.spam);
+const kpi = { total: all.length, a: all.filter((l) => l.grade === 'A').length, b: all.filter((l) => l.grade === 'B').length, nuevos: all.filter((l) => l.state === 'nuevo').length, clientes: all.filter((l) => l.state === 'cliente').length };
+const rows = all.filter((l) => (!fState || l.state === fState) && (!fGrade || l.grade === fGrade) &&
+  (!search || [l.name, l.email, l.phone, l.website, l.ref, l.utm_campaign, l.utm_content].join(' ').toLowerCase().includes(search)));
+const df = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const qs = (o: Record<string, string>) => '?' + new URLSearchParams({ e: fState, g: fGrade, q: search, ...o }).toString();
+const setup = [
+  { ok: redisReady(), label: 'Base de datos (Upstash Redis)', how: 'Vercel → Storage → Upstash Redis conectado al proyecto.' },
+  { ok: telegramReady() || (mailReady() && Boolean(env('NOTIFY_EMAIL'))), label: 'Aviso de leads a tu móvil', how: 'TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID, o RESEND_API_KEY + MAIL_FROM + NOTIFY_EMAIL.' },
+  { ok: mailReady(), label: 'Email del ebook (Resend)', how: 'RESEND_API_KEY + MAIL_FROM. Sin esto, el ebook se descarga desde la web y no llega por correo.' },
+  { ok: metaReady(), label: 'API de conversiones de Meta', how: 'META_CAPI_TOKEN (token de sistema). Opcional: META_TEST_EVENT_CODE para probar.' },
+  { ok: metaReady() && (Boolean(adAccount()) || Object.values(AUDIENCES).some((a) => env(a.env))), label: 'Audiencias de Meta', how: 'META_AD_ACCOUNT_ID (las crea solo) o los ids META_AUDIENCE_SEED / _LEADS / _SMALL.' },
+  { ok: Boolean(env('CRON_SECRET')), label: 'Tarea diaria protegida', how: 'CRON_SECRET (cualquier texto largo); Vercel lo usa al llamar a /api/cron/diario.' },
+];
+---
+<AbLayout title="Leads" nav="leads">
+  {!redisReady() && <p class="note warn"><b>Falta conectar la base de datos.</b> Sin Upstash Redis los leads no se guardan (sí se avisan y se envía el ebook si el email está configurado).</p>}
+  {err && <p class="note warn">{err}</p>}
+  <div class="head">
+    <div><h1>Leads</h1><p>Todo lo que entra por los formularios y por WhatsApp, con su puntuación. A ≥ 70 · B 40–69 · C &lt; 40.</p></div>
+    <div class="filters">
+      <a class="btn ghost" href="/api/leads/export">Descargar CSV</a>
+      <button class="btn ghost" id="run-cron" type="button">Subir audiencias ahora</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><small>Leads</small><b>{kpi.total}</b></div>
+    <div class="kpi"><small>Grado A</small><b>{kpi.a}</b></div>
+    <div class="kpi"><small>Grado B</small><b>{kpi.b}</b></div>
+    <div class="kpi"><small>Sin contactar</small><b>{kpi.nuevos}</b></div>
+    <div class="kpi main"><small>Clientes</small><b>{kpi.clientes}</b></div>
+  </div>
+
+  <section class="card">
+    <form class="filters" method="get" style="margin-bottom:14px">
+      <div class="seg"><a class:list={{ on: !fState }} href={qs({ e: '' })}>Todos</a>{Object.entries(STATES).map(([k, v]) => <a class:list={{ on: fState === k }} href={qs({ e: k })}>{v}</a>)}</div>
+      <div class="seg"><a class:list={{ on: !fGrade }} href={qs({ g: '' })}>A+B+C</a>{['A', 'B', 'C'].map((g) => <a class:list={{ on: fGrade === g }} href={qs({ g })}>{g}</a>)}</div>
+      <input type="text" name="q" value={search} placeholder="Buscar nombre, email, teléfono, web o código" style="max-width:320px">
+      <input type="hidden" name="e" value={fState}><input type="hidden" name="g" value={fGrade}>
+    </form>
+    {rows.length ? (
+      <div class="tw"><table>
+        <thead><tr><th>Fecha</th><th>Quién</th><th>Origen</th><th class="n">Nota</th><th>Estado</th><th>Test</th><th>Avisos</th></tr></thead>
+        <tbody>{rows.map((l) => (
+          <tr>
+            <td class="muted" style="white-space:nowrap">{df.format(new Date(l.ts))}</td>
+            <td><a href={`/ab/leads/${l.id}`}><b>{l.name || l.email || l.phone}</b></a><br><small class="muted">{[l.phone, l.email].filter(Boolean).join(' · ')}{l.website ? ` · ${l.website.replace(/^https?:\/\//, '')}` : ''}</small></td>
+            <td>{fromLabel[l.from] || l.from}<br><small class="muted">{[l.utm_source, l.utm_campaign, l.utm_content].filter(Boolean).join(' · ') || (l.fbclid ? 'clic de Meta' : l.gclid ? 'clic de Google' : 'directo')}{l.ref ? ` · ref ${l.ref}` : ''}</small></td>
+            <td class="n"><span class={`pill g-${l.grade}`}>{l.grade} · {l.total}</span></td>
+            <td><span class={`pill st-${l.state}`}>{STATES[l.state] || l.state}</span>{l.qualified ? <small class="muted"> · cualificado</small> : null}</td>
+            <td class="muted">{l.qa ? 'sí' : '—'}</td>
+            <td class="muted" style="font-size:12.5px">{[l.notified ? 'avisado' : '', l.ebookSent ? 'ebook' : '', l.capi && !/sin|error|fallo/.test(l.capi) ? 'Meta ✓' : l.capi ? 'Meta ✗' : '', l.consent === 'none' ? 'sin cookies' : ''].filter(Boolean).join(' · ') || '—'}</td>
+          </tr>
+        ))}</tbody>
+      </table></div>
+    ) : <p class="empty">{all.length ? 'Ningún lead con ese filtro.' : 'Todavía no hay leads. Llegarán aquí al enviar cualquier formulario.'}</p>}
+  </section>
+
+  <section class="card">
+    <h2>Añadir un lead que llegó por WhatsApp</h2>
+    <p class="sub">Si el mensaje trae un código («ref ABCD»), escríbelo y el lead se une a su visita: anuncio, test de perfil y web. Se puntúa como lead de WhatsApp.</p>
+    <form id="manual" class="grid">
+      <label class="f"><span>Código del mensaje</span><input type="text" name="ref" maxlength="6" placeholder="ABCD"></label>
+      <label class="f"><span>Nombre</span><input type="text" name="name" maxlength="80"></label>
+      <label class="f"><span>WhatsApp</span><input type="text" name="phone" placeholder="+34…"></label>
+      <label class="f"><span>Correo</span><input type="text" name="email"></label>
+      <label class="f"><span>Web de la clínica</span><input type="text" name="website" placeholder="www.clinica.es"></label>
+      <div style="align-self:end"><button class="btn" type="submit">Guardar lead</button></div>
+    </form>
+    <p class="note" id="manual-out" hidden></p>
+  </section>
+
+  <section class="card">
+    <h2>Estado del backend</h2>
+    <p class="sub">Lo que ya funciona y lo que falta por configurar en Vercel (Settings → Environment Variables). Detalle en <code>docs/backend.md</code>.</p>
+    <ul class="setup">{setup.map((s) => <li class:list={{ ok: s.ok }}><b>{s.ok ? '✓' : '○'} {s.label}</b>{!s.ok && <small>{s.how}</small>}</li>)}</ul>
+    <p class="sub" style="margin-top:14px">Última tarea diaria: {cron.at ? `${df.format(new Date(+cron.at))} · ${cron.log.split('\n').join(' · ')}` : 'todavía no se ha ejecutado'}</p>
+    <p class="note" id="cron-out" hidden></p>
+  </section>
+</AbLayout>
+<style is:global>
+  .g-A { background: #e5f4e4; color: #1b6b2c; } .g-B { background: #fff4e0; color: #b45309; } .g-C { background: #eef1f0; color: #3a3f55; }
+  .st-nuevo { background: var(--mint); color: var(--green-deep); } .st-contactado { background: #e8eef9; color: #2b4c8c; } .st-reunion { background: #fff4e0; color: #b45309; } .st-cliente { background: #e5f4e4; color: #1b6b2c; } .st-descartado { background: #eef1f0; color: #7a7f93; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; }
+  .setup { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .setup li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; } .setup li.ok { background: #f3faf3; } .setup li small { display: block; color: var(--ink-3); margin-top: 3px; }
+  .filters input[type=text] { width: auto; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>
+<script>
+  const f = document.getElementById('manual') as HTMLFormElement;
+  const out = document.getElementById('manual-out') as HTMLElement;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(f).entries());
+    out.hidden = false; out.textContent = 'Guardando…';
+    const r = await fetch('/api/leads/nuevo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (j.ok) { out.textContent = `Guardado como lead ${j.grade}${j.found ? ' (unido a su visita)' : ' (código sin visita)'}. Abriendo…`; location.href = `/ab/leads/${j.id}`; }
+    else out.textContent = j.error || 'No se ha podido guardar.';
+  });
+  const c = document.getElementById('run-cron') as HTMLButtonElement, co = document.getElementById('cron-out') as HTMLElement;
+  c.addEventListener('click', async () => {
+    c.disabled = true; co.hidden = false; co.textContent = 'Ejecutando la tarea diaria…';
+    const r = await fetch('/api/cron/diario'); const j = await r.json().catch(() => ({}));
+    co.textContent = (j.log || ['No se ha podido ejecutar']).join(' · '); c.disabled = false;
+  });
+</script>

@@ -1,6 +1,6 @@
 ---
 // Layout del dashboard de pruebas A/B (/ab). Privado: no se indexa.
-interface Props { title: string; nav?: 'resumen' | 'pruebas' | 'nueva' | ''; }
+interface Props { title: string; nav?: 'resumen' | 'pruebas' | 'nueva' | 'leads' | ''; }
 const { title, nav = '' } = Astro.props;
 ---
 <!doctype html>
@@ -20,10 +20,11 @@ const { title, nav = '' } = Astro.props;
   {nav !== '' || title !== 'Entrar' ? (
     <header class="top">
       <div class="in">
-        <a class="brand" href="/ab"><b>HackDental</b><span>Pruebas A/B</span></a>
+        <a class="brand" href="/ab"><b>HackDental</b><span>Panel</span></a>
         <nav>
           <a href="/ab" class:list={{ on: nav === 'resumen' }}>Resumen</a>
           <a href="/ab#pruebas" class:list={['opt', { on: nav === 'pruebas' }]}>Pruebas</a>
+          <a href="/ab/leads" class:list={{ on: nav === 'leads' }}>Leads</a>
           <a href="/ab/nueva" class:list={['new', { on: nav === 'nueva' }]}>+ Nueva<span class="lg"> prueba</span></a>
         </nav>
         <form method="post" action="/api/ab/logout"><button type="submit" class="link">Salir</button></form>
