@@ -1,5 +1,5 @@
 // Landing «Rediseño gratis con formulario»: envío del formulario.
-import { ApiService } from '../api/service.js';
+import { enviarLead } from './lead.js';
 import { formularioVals } from './formulario-logica.js';
 import { crearVista, datosDe } from './vistas.js';
 
@@ -14,8 +14,7 @@ async function send(e) {
   const btn = form.querySelector('button[type=submit]');
   if (btn) btn.disabled = true;
   try {
-    // PENDIENTE: confirmar en n8n que el flujo acepta este payload (nombre + WhatsApp + web, origen «rediseno-formulario»).
-    await ApiService.sendData({ nombre: datos.nombre, telefono: datos.telefono, website: datos.website, from: 'rediseno-formulario' });
+    await enviarLead({ nombre: datos.nombre, telefono: datos.telefono, website: datos.website, acepto: datos.acepto || '', hp: datos.hp || '' }, 'rediseno-formulario');
     vista.set({ sent: true, failed: false });
     document.dispatchEvent(new CustomEvent('hd:lead', { detail: { form: '#pform' } }));
   } catch (err) {

@@ -9,9 +9,9 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.1.18",
-    "astro": "^5.17.1",
-    "tailwindcss": "^4.1.18"
+    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/vercel": "^8.2.11",
+    "astro": "^5.17.1"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.11"

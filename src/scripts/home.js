@@ -1,5 +1,5 @@
 // Home: plazas y cuenta atrás, barra fija de abajo, test de perfil y ventana del ebook.
-import { ApiService } from '../api/service.js';
+import { enviarLead } from './lead.js';
 import { homeVals } from './home-logica.js';
 import { crearVista, datosDe } from './vistas.js';
 
@@ -27,22 +27,33 @@ async function sendPop(e) {
   const btn = form.querySelector('button[type=submit]');
   if (btn) btn.disabled = true;
   try {
-    // PENDIENTE: confirmar en n8n que el flujo acepta este payload (solo correo, origen «ebook-home»).
-    await ApiService.sendData({ email: datos.email, from: 'ebook-home' });
-    vista.set({ popSent: true, popError: false });
+    const r = await enviarLead({ email: datos.email, website: datos.website || '', hp: datos.hp || '' }, 'ebook-home');
+    vista.set({ popSent: true, popError: false, popUrl: r.ebookUrl || '' });
     document.dispatchEvent(new CustomEvent('hd:lead', { detail: { form: '#pop-form' } }));
   } catch (err) {
-    vista.set({ popSent: true, popError: true });
+    vista.set({ popSent: true, popError: true, popErrorText: err && err.message && /correo|WhatsApp|envíos/.test(err.message) ? err.message : '' });
   } finally {
     enviando = false;
     if (btn) btn.disabled = false;
   }
 }
 
-const vista = crearVista((state, set) => ({
-  ...homeVals(state, { now: Date.now(), cap: Number(sitio.cap), taken: Number(sitio.taken), deadline: sitio.deadline, barOn: bar }, set),
-  sendPop,
-}));
+const vista = crearVista(
+  (state, set) => ({
+    ...homeVals(state, { now: Date.now(), cap: Number(sitio.cap), taken: Number(sitio.taken), deadline: sitio.deadline, barOn: bar }, set),
+    sendPop,
+  }),
+  // Al terminar el test se guardan las respuestas (van con el lead y al recolector)
+  (state, patch) => {
+    if ('qAt' in patch && state.qAt >= 4 && Array.isArray(state.qa) && state.qa.length >= 4) {
+      const v = homeVals(state, { now: Date.now(), cap: Number(sitio.cap), taken: Number(sitio.taken), deadline: sitio.deadline, barOn: bar });
+      document.dispatchEvent(new CustomEvent('hd:test', { detail: { qa: state.qa.slice(0, 4), result: v.qzResult } }));
+    }
+  },
+);
+
+// Enlaces antiguos (/ebook) y botones externos abren la ventana del ebook con ?ebook
+if (/[?&]ebook\b/.test(location.search)) vista.set({ pop: true });
 
 setInterval(vista.update, 1000);
 window.addEventListener('resize', vista.update);

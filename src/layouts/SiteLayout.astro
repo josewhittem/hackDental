@@ -1,7 +1,11 @@
 ---
-// Layout de la home y de la landing de rediseño (diseño morado, sin Tailwind).
+// Layout de la home y de las landings (diseño morado, sin Tailwind).
 // Cada página trae dos vistas completas, escritorio (desde 960 px) y móvil; el script del final deja solo una en el documento.
+// SEO: canónica, Open Graph y datos de empresa (JSON-LD). Cookies: el píxel de Meta solo se carga si la persona acepta (Consent.astro).
 import { site } from '../data/site';
+import AbApply from '../components/site/ab/AbApply.astro';
+import Consent from '../components/site/Consent.astro';
+import ogImage from '../assets/site/og.png';
 
 interface Props {
   title: string;
@@ -10,6 +14,18 @@ interface Props {
   noindex?: boolean;
 }
 const { title, description, noindex = false } = Astro.props;
+const base = (Astro.site?.toString() || 'https://hackdental.com/').replace(/\/+$/, '');
+const canonical = `${base}${Astro.url.pathname.replace(/\/+$/, '') || '/'}`;
+const og = `${base}${ogImage.src}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', '@id': `${base}/#org`, name: 'HackDental', url: `${base}/`, logo: `${base}/favicon.svg`, areaServed: 'ES', description: 'Agencia de marketing dental para clínicas en España.', founder: { '@id': `${base}/#jose` }, contactPoint: { '@type': 'ContactPoint', telephone: site.phone, contactType: 'sales', availableLanguage: 'es' } },
+    { '@type': 'Person', '@id': `${base}/#jose`, name: 'Jose Whittembury', jobTitle: 'Fundador de HackDental', worksFor: { '@id': `${base}/#org` }, url: `${base}/` },
+    { '@type': 'WebSite', '@id': `${base}/#web`, url: `${base}/`, name: 'HackDental', inLanguage: 'es-ES', publisher: { '@id': `${base}/#org` } },
+    { '@type': 'WebPage', '@id': canonical, url: canonical, name: title, description, inLanguage: 'es-ES', isPartOf: { '@id': `${base}/#web` } },
+  ],
+};
 ---
 <!doctype html>
 <html lang="es">
@@ -18,33 +34,34 @@ const { title, description, noindex = false } = Astro.props;
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{title}</title>
   <meta name="description" content={description}>
-  {noindex && <meta name="robots" content="noindex">}
+  {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
   <meta name="author" content="Jose Whittembury">
   <meta name="theme-color" content="#131628">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HackDental">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={og}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={og}>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Pruebas A/B: versiones activas (lo gestiona el dashboard /ab) -->
+  <script is:inline src="/api/ab/config.js"></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Patrick+Hand+SC&display=swap">
   <style is:global>
     /* Antes de que el script retire la vista que no toca, se oculta con CSS para que no parpadee */
     @media (min-width: 960px) { [data-view="mob"] { display: none !important; } }
     @media (max-width: 959.98px) { [data-view="desk"] { display: none !important; } }
   </style>
-  <!-- Meta Pixel Code (el mismo que en el resto del sitio) -->
-  <script is:inline>
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s)}(window, document,'script',
-    'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '1940026369882958');
-    fbq('track', 'PageView');
-  </script>
-  <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1940026369882958&ev=PageView&noscript=1"/></noscript>
-  <!-- End Meta Pixel Code -->
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 </head>
 <body>
   <div class="site" id="site" data-cap={site.cap} data-taken={site.taken} data-deadline={site.deadline} data-next-group={site.nextGroup}>
@@ -69,6 +86,12 @@ const { title, description, noindex = false } = Astro.props;
       sync(true);
       mq.addEventListener('change', function () { sync(false); });
     })();
+  </script>
+  <AbApply />
+  <Consent />
+  <script>
+    import '../scripts/hd-track.js';
+    import '../scripts/ab-track.js';
   </script>
 </body>
 </html>

@@ -12,9 +12,10 @@ const HOLE = /\{([\w.]+)\}/g;
 
 /**
  * @param {(state: object, set: (patch: object) => void) => object} valores  calcula los valores a partir del estado
+ * @param {(state: object, patch: object) => void} [onChange]  se llama después de cada cambio de estado
  * @returns {{ set: (patch: object) => void, update: () => void, state: object }}
  */
-export function crearVista(valores) {
+export function crearVista(valores, onChange) {
   const state = {};
   let vals = {};
   let binds = [];
@@ -85,6 +86,7 @@ export function crearVista(valores) {
   function set(patch) {
     Object.assign(state, patch);
     update();
+    if (onChange) onChange(state, patch);
   }
 
   const on = (type, attr) => {

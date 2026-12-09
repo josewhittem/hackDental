@@ -1,0 +1,16 @@
+# HackDental
+User-agent: *
+Allow: /
+Disallow: /ab
+Disallow: /api/
+Disallow: /rediseno-formulario
+
+# Rastreadores de buscadores con IA (para aparecer en sus respuestas)
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://hackdental.com/sitemap-index.xml
