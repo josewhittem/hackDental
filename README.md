@@ -8,42 +8,42 @@ Landing page de alta conversión para clínicas dentales que buscan potenciar su
 - 📱 Completamente responsive (mobile, tablet, desktop)
 - ⚡ Optimizado para conversión con CTA destacado
 - 🎨 Animaciones suaves y efectos hover profesionales
-- 🚀 Construido con Astro + Tailwind CSS para máximo rendimiento
+- 🚀 Construido con Astro; backend propio en funciones de Vercel (ver `docs/backend.md`)
 
 ## 🛠️ Tecnologías
 
-- **[Astro](https://astro.build/)** - Framework web estático
-- **[Tailwind CSS](https://tailwindcss.com/)** - Framework CSS utility-first
-- **Google Fonts** - Inter & Oswald
+- **[Astro](https://astro.build/)** - Páginas estáticas + funciones de Vercel para `/ab` y `/api/*`
+- **Upstash Redis** - Leads, visitas y pruebas A/B
+- **Google Fonts** - Poppins
 
 ## 📁 Estructura del Proyecto
 
 ```
 /
 ├── src/
-│   ├── layouts/
-│   │   └── Layout.astro          # Layout principal con header y footer
-│   ├── components/
-│   │   └── Hero.astro            # Sección hero con CTA
-│   └── pages/
-│       └── Home.astro            # Página principal
-├── public/
-│   └── perfil.svg                # Imagen de perfil de Jose Whittembury
-├── tailwind.config.mjs           # Configuración de Tailwind
-└── README.md
+│   ├── layouts/SiteLayout.astro   # Layout de la home y las landings (SEO, cookies, A/B)
+│   ├── layouts/AbLayout.astro     # Layout del panel privado /ab
+│   ├── views/                     # Secciones HTML de cada página (escritorio y móvil)
+│   ├── scripts/                   # Lógica del navegador (formularios, test, medición)
+│   ├── lib/ab/                    # Pruebas A/B (Redis, catálogo)
+│   ├── lib/backend/               # Leads, puntuación, Meta CAPI, avisos
+│   └── pages/api/                 # Funciones de Vercel
+├── docs/backend.md                # Variables de Vercel y cómo funciona el backend
+├── docs/pruebas-ab.md             # Dashboard de pruebas A/B
+└── vercel.json                    # Cron diario, redirecciones 301 y cabeceras
 ```
 
 ## 🟣 Home y landing «Rediseño web gratis» (diseño morado)
 
-Las páginas `/` y `/rediseno-web` no usan Tailwind. Cada una tiene dos vistas completas, escritorio (desde 960 px) y móvil, y solo una queda en el documento a la vez.
+Las páginas `/` y `/rediseno-web` llevan los estilos en línea (sin frameworks CSS). Cada una tiene dos vistas completas, escritorio (desde 960 px) y móvil, y solo una queda en el documento a la vez.
 
 - `src/data/site.ts`: plazas del grupo, plazas ocupadas, fecha de cierre y teléfono. Es lo único que hay que tocar para cambiar el cupo.
 - `src/views/home/` y `src/views/rediseno/`: una sección por archivo (`escritorio/` y `movil/`), con los estilos en línea. `index.js` fija el orden de las secciones.
 - `src/scripts/home-logica.js` y `rediseno-logica.js`: textos y estados que cambian (cuenta atrás, test de perfil, lista «Es para ti si…»). Se usan al construir la página y en el navegador.
 - `src/lib/vistas/render.js` y `src/scripts/vistas.js`: pintan esos valores en el HTML y los mantienen al día.
-- Los formularios (ebook y «déjanos tu web») envían al webhook de n8n de `src/api/api.routes.js`.
+- Los formularios (ebook, «déjanos tu web» y la landing con formulario) envían a `/api/lead`, una función de Vercel del propio repo: guarda el lead en Upstash Redis, lo puntúa (A/B/C), avisa a Jose y manda los eventos a Meta. Todo está explicado en `docs/backend.md`. No hay n8n.
 - Botones principales marcados con `data-cta="sección-destino"` y secciones con `id`, para medición y pruebas A/B.
-- `/rediseno-formulario`: landing corta con formulario (nombre, WhatsApp y web), alternativa para probar contra `/rediseno-web`. Secciones en `src/views/formulario/`, lógica en `src/scripts/formulario.js`. Envía `{ nombre, telefono, website, from: 'rediseno-formulario' }` al mismo webhook y lleva `noindex`.
+- `/rediseno-formulario`: landing corta con formulario (nombre, WhatsApp y web), alternativa para probar contra `/rediseno-web`. Secciones en `src/views/formulario/`, lógica en `src/scripts/formulario.js`. Envía `{ nombre, telefono, website }` a `/api/lead` con `from: 'rediseno-formulario'` y lleva `noindex`.
 
 ## 🚀 Instalación
 
@@ -84,38 +84,6 @@ http://localhost:4321
 | `npm run build`        | Construye el sitio para producción en `./dist/` |
 | `npm run preview`      | Vista previa del build antes de desplegar   |
 
-## 🎨 Personalización
-
-### Colores
-
-Los colores principales están configurados en `tailwind.config.mjs`:
-
-```javascript
-colors: {
-  primary: '#01dbb0',        // Verde principal
-  'primary-light': '#00ffc8', // Verde claro
-}
-```
-
-### Fuentes
-
-Las fuentes se importan desde Google Fonts en `Layout.astro`:
-- **Inter**: Texto general (400, 600, 700)
-- **Oswald**: Títulos y CTA (700)
-
-### Contenido
-
-Para modificar el contenido:
-- **Header/Footer**: Edita `src/layouts/Layout.astro`
-- **Hero Section**: Edita `src/components/Hero.astro`
-- **Textos**: Busca y reemplaza directamente en los archivos
-
-## 🖼️ Recursos Necesarios
-
-Asegúrate de tener estos recursos en la carpeta `public/`:
-
-- `perfil.svg` - Imagen de perfil de Jose Whittembury (80x80px recomendado)
-
 ## 📱 Responsive Breakpoints
 
 La página está optimizada para estos breakpoints:
@@ -144,9 +112,6 @@ El botón de Call-To-Action incluye:
 
 ## 🌟 Próximas Mejoras
 
-- [ ] Integración con formulario de contacto
-- [ ] Google Analytics
-- [ ] Página de gracias post-conversión
 - [ ] Testimonios de clientes
 - [ ] Sección de casos de éxito
 - [ ] Blog integrado

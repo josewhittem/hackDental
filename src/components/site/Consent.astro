@@ -1,0 +1,72 @@
+---
+// Banner de cookies (AEPD: «Aceptar» y «Rechazar» al mismo nivel) y carga del píxel de Meta solo con permiso.
+// window.hd.consent() devuelve 'all' | 'none' | ''. Al cambiar se lanza el evento «hd:consent».
+// Para volver a abrirlo: cualquier enlace a #cookies.
+import { site } from '../../data/site';
+const pixel = import.meta.env.META_PIXEL_ID || '1940026369882958';
+---
+<script is:inline define:vars={{ pixel }}>
+(function () {
+  window.__hdT0 = Date.now();
+  var NAME = 'hd_consent';
+  function read() { var m = document.cookie.match(/(?:^|; )hd_consent=([^;]*)/); var v = m ? m[1] : ''; return v === 'all' || v === 'none' ? v : ''; }
+  var loaded = false;
+  function loadPixel() {
+    if (loaded || !pixel) return; loaded = true;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', pixel); window.fbq('track', 'PageView');
+  }
+  window.hd = {
+    consent: read,
+    set: function (v) {
+      document.cookie = NAME + '=' + v + '; max-age=' + (365 * 86400) + '; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+      try { localStorage.setItem(NAME, v); } catch (e) {}
+      if (v === 'all') loadPixel();
+      document.dispatchEvent(new CustomEvent('hd:consent', { detail: { consent: v } }));
+    },
+    loadPixel: loadPixel,
+  };
+  if (read() === 'all') loadPixel();
+})();
+</script>
+
+<div id="hd-cookies" class="hdck" hidden role="dialog" aria-live="polite" aria-label="Aviso de cookies">
+  <p class="hdck-t"><b>Cookies.</b> Usamos una cookie de Meta para saber qué anuncios traen clínicas interesadas. Puedes aceptarla o rechazarla: la web funciona igual. <a href="/politicas#cookies">Más información</a></p>
+  <div class="hdck-b">
+    <button type="button" class="hdck-no" data-consent="none">Rechazar</button>
+    <button type="button" class="hdck-ok" data-consent="all">Aceptar</button>
+  </div>
+</div>
+<style is:global>
+  .hdck { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; max-width: 760px; margin: 0 auto; padding: 16px 18px; background: #ffffff; color: #131628; border-radius: 20px; box-shadow: 0 0 0 1px rgba(31, 22, 74, .08), 0 2px 4px rgba(19, 22, 40, .08), 0 20px 44px -12px rgba(19, 22, 40, .45); font-family: Poppins, system-ui, sans-serif; font-size: 14px; line-height: 1.45; }
+  .hdck[hidden] { display: none; }
+  .hdck-t { flex: 1 1 320px; margin: 0; }
+  .hdck-t a { color: #3c108e; font-weight: 600; }
+  .hdck-b { display: flex; gap: 10px; flex: none; }
+  .hdck-b button { min-height: 46px; min-width: 120px; padding: 0 18px; border: 0; border-radius: 99px; font: 700 15px Poppins, system-ui, sans-serif; cursor: pointer; }
+  .hdck-no { background: #131628; color: #fff; }
+  .hdck-ok { background: #5c17d3; color: #fff; }
+  @media (max-width: 520px) { .hdck { left: 10px; right: 10px; bottom: 10px; padding: 14px; } .hdck-b { width: 100%; } .hdck-b button { flex: 1; min-width: 0; } }
+</style>
+<script is:inline>
+(function () {
+  var box = document.getElementById('hd-cookies');
+  function show() { box.hidden = false; }
+  function hide() { box.hidden = true; }
+  box.addEventListener('click', function (e) {
+    var b = e.target instanceof Element && e.target.closest('[data-consent]');
+    if (!b) return;
+    window.hd.set(b.getAttribute('data-consent'));
+    hide();
+  });
+  if (!window.hd.consent()) show();
+  window.addEventListener('hashchange', function () { if (location.hash === '#cookies') show(); });
+  if (location.hash === '#cookies') show();
+  document.addEventListener('click', function (e) {
+    var a = e.target instanceof Element && e.target.closest('a[href$="#cookies"]');
+    if (a) { e.preventDefault(); show(); }
+  });
+})();
+</script>

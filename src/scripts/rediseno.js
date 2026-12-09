@@ -1,5 +1,5 @@
 // Landing «Rediseño web gratis»: palabra que rota, ejemplos de página, lista «Es para ti si…» y formulario.
-import { ApiService } from '../api/service.js';
+import { enviarLead } from './lead.js';
 import { N_EJEMPLOS, N_PALABRAS, redisenoVals } from './rediseno-logica.js';
 import { crearVista, datosDe } from './vistas.js';
 
@@ -24,8 +24,7 @@ async function send(e) {
   const btn = form.querySelector('button[type=submit]');
   if (btn) btn.disabled = true;
   try {
-    // PENDIENTE: confirmar en n8n que el flujo acepta este payload (web + WhatsApp, origen «rediseno-web»).
-    await ApiService.sendData({ website: datos.website, telefono: datos.telefono, from: 'rediseno-web' });
+    await enviarLead({ website: datos.website, telefono: datos.telefono, hp: datos.hp || '' }, 'rediseno-web');
     vista.set({ sent: true, sentError: false });
     document.dispatchEvent(new CustomEvent('hd:lead', { detail: { form: '#pform' } }));
   } catch (err) {

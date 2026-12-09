@@ -10,7 +10,7 @@ const PREGUNTAS = [
 ];
 
 /**
- * @param {object} st   estado: pop, popSent, popError, qa (respuestas del test), qAt (pregunta actual)
+ * @param {object} st   estado: pop, popSent, popError, popUrl (enlace del ebook), qa (respuestas del test), qAt (pregunta actual)
  * @param {{ now: number, cap: number, taken: number, deadline: string, barOn: boolean }} env
  * @param {(patch: object) => void} [set]  cambia el estado (solo en el navegador)
  */
@@ -91,7 +91,9 @@ export function homeVals(st, env, set = () => {}) {
     popShow: st.pop ? 'flex' : 'none',
     popFormShow: st.popSent ? 'none' : 'flex',
     popDoneShow: st.popSent ? 'block' : 'none',
-    popDoneText: st.popError ? 'No se ha podido enviar. Escríbeme por WhatsApp y te lo mando.' : '¡Listo! Te lo mando al correo en un minuto.',
+    popDoneText: st.popError ? (st.popErrorText || 'No se ha podido enviar. Escríbeme por WhatsApp y te lo mando.') : '¡Listo! Te lo mando al correo. Si no lo ves, descárgalo aquí:',
+    popLinkShow: st.popSent && !st.popError && st.popUrl ? 'inline-flex' : 'none',
+    popUrl: st.popUrl || '#',
     openPop: (e) => {
       stop(e);
       set({ pop: true });
@@ -99,7 +101,7 @@ export function homeVals(st, env, set = () => {}) {
     closePop: (e) => {
       stop(e);
       // Si el envío falló, al volver a abrir se puede intentar otra vez
-      set(st.popError ? { pop: false, popSent: false, popError: false } : { pop: false });
+      set(st.popError ? { pop: false, popSent: false, popError: false, popErrorText: '' } : { pop: false });
     },
     // Botones y textos de plazas
     ctaHero: cta('Solicita tu plaza'),
@@ -135,5 +137,6 @@ export function homeVals(st, env, set = () => {}) {
       : (noWeb ? 'El rediseño gratis parte de una web que ya existe. ' : 'El rediseño gratis es para clínicas de más de 500.000 €. ') + qzEbook,
     qzWeb: !asking && toWeb,
     qzBook: !asking && !toWeb,
+    qzResult: asking ? '' : toWeb ? 'web' : 'ebook',
   };
 }
