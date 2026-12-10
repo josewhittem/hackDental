@@ -4,7 +4,7 @@ import { attr, qa, vid, consent, cookie, path, uuid } from './hd-core.js';
 
 /**
  * @param {Record<string, string>} datos  campos del formulario (email, telefono, website, nombre, hp…)
- * @param {'ebook-home' | 'rediseno-web' | 'rediseno-formulario'} from
+ * @param {'ebook-home' | 'rediseno-web' | 'rediseno-formulario' | 'rediseno-solicitud'} from
  * @returns {Promise<{ ok: boolean, id: string, grade: string, ebookUrl?: string }>}
  */
 export async function enviarLead(datos, from) {

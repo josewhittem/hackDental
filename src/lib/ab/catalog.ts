@@ -114,7 +114,25 @@ export const pages: PageDef[] = [
       cta('jose-formulario', 'Botón de «Hola, soy Jose»', 'jose', { style: true }),
     ],
   },
-
+  {
+    path: '/rediseno-solicitud',
+    label: 'Rediseño con solicitud (filtro)',
+    sections: [
+      { key: 'top', label: 'Hero', sel: '#top' },
+      { key: 'encaja', label: 'Es para tu clínica si…', sel: '#encaja', movable: true },
+      { key: 'recibes', label: 'Qué recibes en 7 días', sel: '#recibes', movable: true },
+      { key: 'pedir', label: 'Formulario con filtro', sel: '#pedir' },
+      { key: 'faq', label: 'Antes de pedirlo', sel: '#faq', movable: true },
+    ],
+    targets: [
+      { key: 'h1', label: 'Titular del hero', sel: '#top h1', mode: 'heading', zone: 'top', text: true, hint: hlHint },
+      cta('cabecera-formulario', 'Botón de la cabecera', 'cabecera', { style: true }),
+      cta('hero-formulario', 'Botón del hero', 'top', { style: true }),
+      cta('filtro-continuar', 'Botón «Continuar» del filtro', 'pedir'),
+      cta('solicitud-enviar', 'Botón de enviar del formulario', 'pedir'),
+      cta('faq-formulario', 'Botón de «Antes de pedirlo»', 'faq', { style: true }),
+    ],
+  },
 ];
 
 /** Zonas fuera de las secciones, para saber dónde se hizo clic */

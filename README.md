@@ -44,6 +44,7 @@ Las páginas `/` y `/rediseno-web` llevan los estilos en línea (sin frameworks 
 - Los formularios (ebook, «déjanos tu web» y la landing con formulario) envían a `/api/lead`, una función de Vercel del propio repo: guarda el lead en Upstash Redis, lo puntúa (A/B/C), avisa a Jose y manda los eventos a Meta. Todo está explicado en `docs/backend.md`. No hay n8n.
 - Botones principales marcados con `data-cta="sección-destino"` y secciones con `id`, para medición y pruebas A/B.
 - `/rediseno-formulario`: landing corta con formulario (nombre, WhatsApp y web), alternativa para probar contra `/rediseno-web`. Secciones en `src/views/formulario/`, lógica en `src/scripts/formulario.js`. Envía `{ nombre, telefono, website }` a `/api/lead` con `from: 'rediseno-formulario'` y lleva `noindex`.
+- `/rediseno-solicitud`: versión con formulario en dos pasos que filtra (España, clínica independiente, más de 10.000 € al mes, decide quien escribe). Una sola estructura adaptable en `src/pages/rediseno-solicitud.astro` y `src/views/solicitud/solicitud.css`; reglas del filtro en `src/scripts/solicitud-logica.js`. Envía a `/api/lead` con origen `rediseno-solicitud` y las respuestas en `filtro`. Lleva `noindex`.
 
 ## 🚀 Instalación
 
