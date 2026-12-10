@@ -60,10 +60,12 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
       </section>
 
       <div class="sol-ej">
-        <small>Ejemplos de páginas por tratamiento</small>
+        {/* Persona recortada que se apoya en el carrusel y señala los ejemplos; va por encima de las tarjetas */}
+        <img class="sol-guia" src={img('senala-ejemplos.webp')} alt="" width="520" height="276" decoding="async">
         <div class="sol-marq"><div class="marq">
           {[...ejemplos, ...ejemplos, ...ejemplos, ...ejemplos].map((f, i) => <img src={img(f)} alt="" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />)}
         </div></div>
+        <small>Ejemplos de páginas por tratamiento</small>
       </div>
     </div>
 
