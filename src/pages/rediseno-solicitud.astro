@@ -83,7 +83,7 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
             </li>
           ))}
         </ul>
-        <p class="sol-nota">Si no encaja, te lo decimos en el momento y te llevas el ebook gratis.</p>
+        <p class="sol-nota">Si no encaja, te lo decimos en el momento y <b>te llevas el ebook gratis</b>.</p>
       </div></div>
     </section>
 
@@ -92,10 +92,10 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
         <h2>Qué recibes <span class="mor">en 7 días</span></h2>
         <ol class="sol-steps">
           {pasos.map((p, i) => (
-            <li class="sol-card sol-step"><span class="n" aria-hidden="true">{i + 1}</span><b>{p.t}</b><span>{p.d}</span></li>
+            <li class="sol-card sol-step"><span class="n" aria-hidden="true">{'0' + (i + 1)}</span><b>{p.t}</b><span>{p.d}</span></li>
           ))}
         </ol>
-        <p class="sol-nota">Lo decimos antes de empezar: el diseño es gratis y es tuyo. Implementarlo va aparte.</p>
+        <p class="sol-nota">Lo decimos antes de empezar: <b>el diseño es gratis y es tuyo</b>. Implementarlo va aparte.</p>
       </div></div>
     </section>
 
