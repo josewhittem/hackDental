@@ -47,7 +47,7 @@ export const pages: PageDef[] = [
     sections: [
       { key: 'top', label: 'Hero', sel: '#top' },
       { key: 'anuncios', label: 'Anuncios', sel: '#anuncios', movable: true },
-      { key: 'cifras', label: 'Cifras', sel: '#cifras', movable: true },
+      { key: 'cifras', label: 'Qué hacemos por tu clínica', sel: '#cifras', movable: true },
       { key: 'resultados', label: 'Resultados', sel: '#resultados', movable: true },
       { key: 'test', label: 'Test de perfil', sel: '#test', movable: true },
       { key: 'recursos', label: 'Recursos gratis', sel: '#recursos', movable: true },
@@ -65,7 +65,6 @@ export const pages: PageDef[] = [
       cta('test-ebook', 'Test: «Descargar el ebook»', 'test', { style: true }),
       cta('recursos-ebook', 'Recursos: «Descargar el ebook»', 'recursos', { style: true }),
       cta('recursos-rediseno', 'Recursos: «Pedir mi rediseño gratis»', 'recursos', { style: true }),
-      cta('recursos-plaza', 'Recursos: botón de plazas', 'recursos', { style: true, seat: true, hint: seatHint }),
       cta('jose-plaza', 'Botón de «Hola, soy Jose»', 'jose', { style: true, seat: true, hint: seatHint }),
       cta('contacto-whatsapp', 'Botón final (abre WhatsApp)', 'contacto', { seat: true, hint: seatHint }),
       cta('barra-plaza', 'Botón de la barra fija inferior', 'barra-fija', { seat: true, hint: seatHint }),
@@ -77,44 +76,23 @@ export const pages: PageDef[] = [
     ],
   },
   {
-    path: '/rediseno-web',
+    path: '/rediseno-solicitud',
     label: 'Rediseño web gratis',
     sections: [
       { key: 'top', label: 'Hero', sel: '#top' },
-      { key: 'ejemplos', label: 'Ejemplos de páginas', sel: '#ejemplos', movable: true },
-      { key: 'como', label: 'Cómo funciona', sel: '#como', movable: true },
-      { key: 'quien', label: 'Es para ti si…', sel: '#quien', movable: true },
-      { key: 'faq', label: 'Preguntas', sel: '#faq', movable: true },
-      { key: 'pedir', label: 'Mándanos tu web hoy (final)', sel: '#pedir' },
+      { key: 'recibes', label: 'Qué recibes en 7 días', sel: '#recibes', movable: true },
+      { key: 'encaja', label: 'Es para tu clínica si…', sel: '#encaja', movable: true },
+      { key: 'pedir', label: 'Formulario con filtro', sel: '#pedir' },
+      { key: 'faq', label: 'Antes de pedirlo', sel: '#faq', movable: true },
     ],
     targets: [
       { key: 'h1', label: 'Titular del hero', sel: '#top h1', mode: 'heading', zone: 'top', text: true, hint: hlHint },
-      { key: 'sub', label: 'Frase bajo el titular', sel: '#top h1 + p', mode: 'plain', zone: 'top', text: true },
-      cta('cabecera-pedir', 'Botón de la cabecera', 'cabecera', { style: true }),
-      cta('hero-pedir', 'Botón grande del hero', 'top', { style: true }),
-      cta('quien-pedir', 'Botón de «Es para ti si…»', 'quien', { style: true }),
-      cta('pedir-whatsapp', 'Botón final de WhatsApp', 'pedir'),
-      cta('pedir-enviar', 'Botón del formulario', 'pedir'),
-      cta('barra-pedir', 'Botón de la barra fija inferior', 'barra-fija'),
-      { key: 'final-title', label: 'Título del bloque final', sel: '#pedir h2', mode: 'plain', zone: 'pedir', text: true },
+      cta('hero-formulario', 'Botón del hero', 'top', { style: true }),
+      cta('filtro-continuar', 'Botón «Continuar» del filtro', 'pedir'),
+      cta('solicitud-enviar', 'Botón de enviar del formulario', 'pedir'),
+      cta('faq-formulario', 'Botón de «Antes de pedirlo»', 'faq', { style: true }),
     ],
   },
-  {
-    path: '/rediseno-formulario',
-    label: 'Rediseño con formulario',
-    sections: [
-      { key: 'top', label: 'Hero con formulario', sel: '#top' },
-      { key: 'datos', label: 'Cifras y ejemplos', sel: '#datos', movable: true },
-      { key: 'jose', label: 'Hola, soy Jose', sel: '#jose', movable: true },
-    ],
-    targets: [
-      { key: 'h1', label: 'Titular del hero', sel: '#top h1', mode: 'heading', zone: 'top', text: true, hint: hlHint },
-      cta('cabecera-formulario', 'Botón de la cabecera', 'cabecera', { style: true }),
-      cta('hero-enviar', 'Botón de enviar del formulario', 'top', { style: true }),
-      cta('jose-formulario', 'Botón de «Hola, soy Jose»', 'jose', { style: true }),
-    ],
-  },
-
 ];
 
 /** Zonas fuera de las secciones, para saber dónde se hizo clic */

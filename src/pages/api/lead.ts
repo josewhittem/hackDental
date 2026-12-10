@@ -9,7 +9,7 @@ import { rescore, afterLead, ebookLink } from '../../lib/backend/process';
 
 export const prerender = false;
 
-const FROM = new Set(['ebook-home', 'rediseno-web', 'rediseno-formulario']);
+const FROM = new Set(['ebook-home', 'rediseno-web', 'rediseno-formulario', 'rediseno-solicitud']);
 const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
 const json = (o: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers } });
@@ -70,6 +70,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     country: countryOf(request) || l.country, city: cityOf(request) || l.city, ip: ip || l.ip, ua: clean(ua, 200) || l.ua,
     qa: qaIn.length ? JSON.stringify(qaIn) : clean(vis.qa, 40) || l.qa,
     waClicks: Math.max(l.waClicks, Number(vis.waClicks) || 0), visits: Math.max(l.visits, Number(vis.visits) || 0),
+    filtro: clean(b.filtro, 160) || l.filtro,
     spam: l.spam || spam,
   });
   for (const k of UTM) (l as unknown as Record<string, string>)[k] = clean(attr[k], 120) || clean((vis as Record<string, string>)[k], 120) || l[k];

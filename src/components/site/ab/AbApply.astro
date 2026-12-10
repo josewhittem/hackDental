@@ -39,8 +39,11 @@
       el.innerHTML = esc(x).replace(/\|/g, '<br>').replace(/\*([^*]+)\*/g, '<span style="' + esc(st) + '">$1</span>');
     } else if (t.mode === 'cta') {
       // Los textos que cambian con el cupo llevan data-t; se quita para que no vuelvan al original
-      var b = el.hasAttribute('data-t') ? el : el.querySelector('[data-t]');
-      if (b) { b.removeAttribute('data-t'); b.textContent = x; }
+      // Un botón con texto distinto en móvil y escritorio lleva los dos en .solo-m / .solo-d: se cambian ambos
+      var ss = el.querySelectorAll('.solo-d, .solo-m');
+      var b = el.hasAttribute('data-t') ? el : el.querySelector('[data-t], [data-ab-t]'); // data-ab-t: línea principal de un botón con dos líneas
+      if (ss.length) { for (var i = 0; i < ss.length; i++) { ss[i].removeAttribute('data-t'); ss[i].textContent = x; } }
+      else if (b) { b.removeAttribute('data-t'); b.textContent = x; }
       else { var n = lastText(el); if (n) n.nodeValue = x; else el.appendChild(document.createTextNode(x)); }
     } else el.textContent = x;
   }

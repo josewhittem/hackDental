@@ -11,7 +11,7 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [
     sitemap({
-      filter: (page) => !/\/(ab|api)(\/|$)/.test(page) && !/\/rediseno-formulario\/?$/.test(page),
+      filter: (page) => !/\/(ab|api)(\/|$)/.test(page),
       // Mismas direcciones que la canónica: sin barra final (salvo la portada)
       serialize: (item) => ({ ...item, url: item.url.replace(/^(https?:\/\/[^/]+)\/(.+?)\/+$/, '$1/$2') }),
     }),

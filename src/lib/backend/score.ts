@@ -45,7 +45,7 @@ export function score(i: ScoreInput): Score {
 
   // ---- Intención (40) ----
   if (i.from === 'whatsapp') { intent += 30; why.push('Escribió por WhatsApp'); }
-  else if (i.from === 'rediseno-web' || i.from === 'rediseno-formulario') { intent += 25; why.push('Pidió el rediseño gratis'); }
+  else if (i.from === 'rediseno-web' || i.from === 'rediseno-formulario' || i.from === 'rediseno-solicitud') { intent += 25; why.push('Pidió el rediseño gratis'); }
   else { intent += 10; why.push('Pidió el ebook'); }
 
   if (qa.length >= 4) { intent += 5; why.push('Terminó el test de perfil'); }

@@ -2,6 +2,7 @@
 // Banner de cookies (AEPD: «Aceptar» y «Rechazar» al mismo nivel) y carga del píxel de Meta solo con permiso.
 // window.hd.consent() devuelve 'all' | 'none' | ''. Al cambiar se lanza el evento «hd:consent».
 // Para volver a abrirlo: cualquier enlace a #cookies.
+// Aspecto: barra inferior a todo el ancho con título, texto y dos botones del mismo tamaño.
 import { site } from '../../data/site';
 const pixel = import.meta.env.META_PIXEL_ID || '1940026369882958';
 ---
@@ -32,23 +33,38 @@ const pixel = import.meta.env.META_PIXEL_ID || '1940026369882958';
 })();
 </script>
 
-<div id="hd-cookies" class="hdck" hidden role="dialog" aria-live="polite" aria-label="Aviso de cookies">
-  <p class="hdck-t"><b>Cookies.</b> Usamos una cookie de Meta para saber qué anuncios traen clínicas interesadas. Puedes aceptarla o rechazarla: la web funciona igual. <a href="/politicas#cookies">Más información</a></p>
-  <div class="hdck-b">
-    <button type="button" class="hdck-no" data-consent="none">Rechazar</button>
-    <button type="button" class="hdck-ok" data-consent="all">Aceptar</button>
+<div id="hd-cookies" class="hdck" hidden role="dialog" aria-live="polite" aria-labelledby="hdck-h">
+  <div class="hdck-in">
+    <div class="hdck-tx">
+      <p class="hdck-h" id="hdck-h">Esta web usa cookies</p>
+      <p class="hdck-t">Usamos cookies propias para que la web funcione y, solo si nos dejas, una cookie de Meta para saber qué anuncios nos traen clínicas interesadas. Pulsa «Aceptar» para permitirla o «Rechazar» para seguir sin ella: la web funciona igual. Tienes el detalle en la <a href="/politicas">política de privacidad</a> y en la <a href="/politicas#cookies-hoy">política de cookies</a>.</p>
+    </div>
+    <div class="hdck-b">
+      <button type="button" class="hdck-ok" data-consent="all">Aceptar</button>
+      <button type="button" class="hdck-no" data-consent="none">Rechazar</button>
+    </div>
   </div>
 </div>
 <style is:global>
-  .hdck { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; max-width: 760px; margin: 0 auto; padding: 16px 18px; background: #ffffff; color: #131628; border-radius: 20px; box-shadow: 0 0 0 1px rgba(31, 22, 74, .08), 0 2px 4px rgba(19, 22, 40, .08), 0 20px 44px -12px rgba(19, 22, 40, .45); font-family: Poppins, system-ui, sans-serif; font-size: 14px; line-height: 1.45; }
+  .hdck { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; background: linear-gradient(180deg, #ffffff, #f4f2f8); color: #131628; border-radius: 22px 22px 0 0; box-shadow: 0 -1px 0 rgba(31, 22, 74, .1), 0 -18px 44px -14px rgba(19, 22, 40, .4); font-family: Poppins, system-ui, sans-serif; }
   .hdck[hidden] { display: none; }
-  .hdck-t { flex: 1 1 320px; margin: 0; }
-  .hdck-t a { color: #3c108e; font-weight: 600; }
-  .hdck-b { display: flex; gap: 10px; flex: none; }
-  .hdck-b button { min-height: 46px; min-width: 120px; padding: 0 18px; border: 0; border-radius: 99px; font: 700 15px Poppins, system-ui, sans-serif; cursor: pointer; }
-  .hdck-no { background: #131628; color: #fff; }
-  .hdck-ok { background: #5c17d3; color: #fff; }
-  @media (max-width: 520px) { .hdck { left: 10px; right: 10px; bottom: 10px; padding: 14px; } .hdck-b { width: 100%; } .hdck-b button { flex: 1; min-width: 0; } }
+  .hdck-in { display: flex; align-items: center; gap: 28px 48px; max-width: 1180px; margin: 0 auto; padding: 22px 32px calc(22px + env(safe-area-inset-bottom)); }
+  .hdck-tx { flex: 1 1 auto; min-width: 0; }
+  .hdck-h { margin: 0 0 6px; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+  .hdck-t { margin: 0; font-size: 13.5px; line-height: 1.55; color: #3a3f55; }
+  .hdck-t a { color: #3c108e; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  .hdck-b { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 340px; }
+  .hdck-b button { min-height: 48px; padding: 0 16px; border-radius: 99px; border: 2px solid transparent; font: 700 15px Poppins, system-ui, sans-serif; cursor: pointer; transition: transform .12s; }
+  .hdck-b button:active { transform: translateY(1px); }
+  .hdck-ok { background: linear-gradient(180deg, #7433e6, #5c17d3); color: #ffffff; box-shadow: 0 3px 0 #3c108e, 0 10px 20px -8px rgba(92, 23, 211, .6); }
+  .hdck-no { background: linear-gradient(180deg, #2a2e48, #131628); color: #ffffff; box-shadow: 0 3px 0 #05060d, 0 10px 20px -8px rgba(19, 22, 40, .6); }
+  @media (max-width: 959.98px) {
+    .hdck { border-radius: 20px 20px 0 0; max-height: 86vh; overflow: auto; }
+    .hdck-in { flex-direction: column; align-items: stretch; gap: 16px; padding: 18px 18px calc(16px + env(safe-area-inset-bottom)); }
+    .hdck-h { font-size: 15.5px; }
+    .hdck-t { font-size: 13px; line-height: 1.5; }
+    .hdck-b { width: auto; }
+  }
 </style>
 <script is:inline>
 (function () {

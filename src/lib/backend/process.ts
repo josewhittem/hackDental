@@ -18,7 +18,7 @@ export const qaText = (qa: string) => {
 };
 export const qaArr = (qa: string): number[] => { try { const a = JSON.parse(qa || '[]'); return Array.isArray(a) ? a.map(Number) : []; } catch { return []; } };
 
-export const fromLabel: Record<string, string> = { 'ebook-home': 'Ebook (home)', 'rediseno-web': 'Rediseño web', 'rediseno-formulario': 'Rediseño (formulario)', whatsapp: 'WhatsApp', panel: 'Añadido a mano' };
+export const fromLabel: Record<string, string> = { 'ebook-home': 'Ebook (home)', 'rediseno-web': 'Rediseño web', 'rediseno-formulario': 'Rediseño (formulario)', 'rediseno-solicitud': 'Rediseño (solicitud con filtro)', whatsapp: 'WhatsApp', panel: 'Añadido a mano' };
 
 /** Recalcula la puntuación con lo que se sabe del lead y del visitante */
 export async function rescore(l: Lead) {
@@ -52,6 +52,7 @@ export function leadSummary(l: Lead, req?: Request) {
     l.website ? `Web: ${l.website}` : 'Sin web',
     [l.utm_source && `Origen: ${l.utm_source}${l.utm_medium ? '/' + l.utm_medium : ''}`, l.utm_campaign && `campaña ${l.utm_campaign}`, l.utm_content && `anuncio ${l.utm_content}`, l.fbclid && 'clic de Meta', l.gclid && 'clic de Google'].filter(Boolean).join(' · ') || `Origen: directo (${l.landing || l.page})`,
     l.qa ? `Test: ${qaText(l.qa)}` : 'Sin test',
+    l.filtro ? `Filtro: ${l.filtro}` : '',
     [l.country && `Desde ${l.city ? l.city + ', ' : ''}${l.country}`, l.consent === 'all' ? 'cookies aceptadas' : l.consent === 'none' ? 'cookies rechazadas' : ''].filter(Boolean).join(' · '),
     `Por qué: ${l.why}`,
     l.phone ? `WhatsApp: ${waTo(l)}` : '',
