@@ -51,16 +51,19 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
   noindex
 >
   <div class="sol">
+    {/* Dos alternativas en revisión: la A es la de por defecto y la B se ve con ?alt=b. Al elegir una se borra la otra. */}
+    <script is:inline>if (/[?&]alt=b\b/.test(location.search)) document.currentScript.parentElement.dataset.alt = 'b';</script>
     <div class="sol-glow">
       <div class="sol-head sol-d" set:html={parte(sinBoton(dCab))} />
       <div class="sol-head sol-m" set:html={parte(sinBoton(mCab))} />
 
       <section id="top" class="sol-hero">
-        <span class="sol-pill">Rediseño web gratis</span>
-        <h1>La nueva web de tu clínica dental, <span class="mor">gratis y en 7 días</span></h1>
+        <span class="sol-pill">Rediseño web en 7 días</span>
+        <h1>Recibe una web hecha por <span class="mor">especialistas en marketing dental</span></h1>
         <p class="q">Solo para clínicas independientes en España que facturan más de 10.000&nbsp;€ al mes.</p>
         <p class="b">Responde cuatro preguntas. Si tu clínica encaja, recibes el diseño de tu nueva home y de la página de un tratamiento. <b>Valorado en 5.000&nbsp;€, sin compromiso.</b></p>
-        <a href="#formulario" class="sol-btn press" data-cta="hero-formulario">Quiero Mejorar mi Sitio Web</a>
+        <a href="#formulario" class="sol-big sol-alt-a press" data-cta="hero-formulario"><span class="t">Quiero Mejorar mi Sitio Web</span><span class="tag"><s>5.000&nbsp;€</s><b>Gratis</b><i>en 7 días</i></span></a>
+        <a href="#formulario" class="sol-big sol-alt-b press" data-cta="hero-formulario"><span class="t">Quiero Mejorar mi Sitio Web <u>Gratis</u></span><span class="s">Diseño listo en 7 días</span></a>
         <p class="sol-firma"><img src={img('jose-face.webp')} alt="" width="40" height="40"><span>Lo repasas en una llamada con <b>Jose Whittembury</b>, el fundador.</span></p>
       </section>
 
@@ -154,7 +157,10 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
             <details class="sol-card"><summary><span>{f.q}</span><span class="faq-ic" aria-hidden="true">+</span></summary><p>{f.a}</p></details>
           ))}
         </div>
-        <div class="sol-cta"><a href="#formulario" class="sol-btn press" data-cta="faq-formulario">Quiero Mejorar mi Sitio Web</a></div>
+        <div class="sol-cta">
+        <a href="#formulario" class="sol-big sol-alt-a press" data-cta="faq-formulario"><span class="t">Quiero Mejorar mi Sitio Web</span><span class="tag"><s>5.000&nbsp;€</s><b>Gratis</b><i>en 7 días</i></span></a>
+        <a href="#formulario" class="sol-big sol-alt-b press" data-cta="faq-formulario"><span class="t">Quiero Mejorar mi Sitio Web <u>Gratis</u></span><span class="s">Diseño listo en 7 días</span></a>
+        </div>
       </div></div>
     </section>
 
