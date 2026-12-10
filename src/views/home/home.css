@@ -22,8 +22,8 @@ details[open] .faq-ic { transform: rotate(45deg); }
 button { font-family: inherit; }
 .navl { transition: background .15s ease; }
 .navl:hover { background: rgba(255, 255, 255, .14); }
-.hov { transition: transform .18s ease; }
-.hov:hover { transform: translateY(-6px) !important; }
+.hov { transition: transform .2s ease; }
+.hov:hover { transform: translateY(-2px) !important; }
 @keyframes hd-marq { to { transform: translateX(-50%); } }
 .marq { animation: hd-marq 80s linear infinite; }
 .marq:hover { animation-play-state: paused; }
@@ -53,13 +53,15 @@ p { text-wrap: pretty; }
 .qz2 { animation: hd-q2 .28s ease both; }
 .qz3 { animation: hd-q3 .28s ease both; }
 .qz4 { animation: hd-q4 .34s ease both; }
-.qzo { transition: transform .08s ease, box-shadow .08s ease, border-color .15s ease, background .15s ease; }
+/* Opciones del test: solo cambian color y borde, sin relieve ni salto. */
+.qzo { transition: border-color .15s ease, background-color .15s ease; }
+.qzo:active { background-color: #faf8ff !important; }
 @media (hover: hover) { .qzo:hover { border-color: #5c17d3 !important; } }
 @media (prefers-reduced-motion: reduce) { .qz0, .qz1, .qz2, .qz3, .qz4 { animation: none; } }
 
 .press { transition: transform .12s ease, filter .12s ease, box-shadow .12s ease; }
-@media (hover: hover) { .press:hover { transform: translateY(-1px); filter: brightness(1.06); } }
-.press:active { transform: translateY(2px) scale(.985); filter: brightness(.93); }
+@media (hover: hover) { .press:hover { filter: brightness(1.05); } }
+.press:active { transform: translateY(1px); filter: brightness(.96); }
 .domeb { view-timeline-name: --dm; view-timeline-axis: block; }
 .dome { transform: scaleY(.78); transform-origin: 50% 100%; }
 .ride { transform: translateY(calc(var(--dh) * .1672)); }

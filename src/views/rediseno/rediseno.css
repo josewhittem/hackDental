@@ -34,8 +34,8 @@ button { font-family: inherit; }
 p { text-wrap: pretty; }
 
 .press { transition: transform .12s ease, filter .12s ease, box-shadow .12s ease; }
-@media (hover: hover) { .press:hover { transform: translateY(-1px); filter: brightness(1.06); } }
-.press:active { transform: translateY(2px) scale(.985); filter: brightness(.93); }
+@media (hover: hover) { .press:hover { filter: brightness(1.05); } }
+.press:active { transform: translateY(1px); filter: brightness(.96); }
 .domeb { view-timeline-name: --dm; view-timeline-axis: block; }
 .dome { transform: scaleY(.78); transform-origin: 50% 100%; }
 .ride { transform: translateY(calc(var(--dh) * .1672)); }
