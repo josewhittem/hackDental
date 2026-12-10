@@ -119,8 +119,8 @@ export const pages: PageDef[] = [
     label: 'Rediseño con solicitud (filtro)',
     sections: [
       { key: 'top', label: 'Hero', sel: '#top' },
-      { key: 'encaja', label: 'Es para tu clínica si…', sel: '#encaja', movable: true },
       { key: 'recibes', label: 'Qué recibes en 7 días', sel: '#recibes', movable: true },
+      { key: 'encaja', label: 'Es para tu clínica si…', sel: '#encaja', movable: true },
       { key: 'pedir', label: 'Formulario con filtro', sel: '#pedir' },
       { key: 'faq', label: 'Antes de pedirlo', sel: '#faq', movable: true },
     ],

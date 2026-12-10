@@ -1,12 +1,11 @@
 ---
 // Landing «Rediseño gratis con solicitud»: versión de /rediseno-formulario con un formulario en dos pasos que filtra
 // (clínica en España, independiente, más de 10.000 € al mes y habla quien decide). Quien no encaja no deja datos y se lleva el ebook.
-// Una sola estructura que se adapta con CSS (src/views/solicitud/solicitud.css); la cabecera y el pie son los de /rediseno-formulario.
+// Una sola estructura que se adapta con CSS (src/views/solicitud/solicitud.css); el pie es el de /rediseno-formulario.
+// Sin botón en la cabecera: solo el logo centrado. El camino es el botón grande del hero.
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../views/formulario/formulario.css';
 import '../views/solicitud/solicitud.css';
-import dCab from '../views/formulario/escritorio/01-cabecera.html?raw';
-import mCab from '../views/formulario/movil/01-cabecera.html?raw';
 import dPie from '../views/formulario/escritorio/05-pie.html?raw';
 import mPie from '../views/formulario/movil/05-pie.html?raw';
 import { imageConsts, renderView } from '../lib/vistas/render.js';
@@ -14,8 +13,6 @@ import { wa } from '../data/site';
 
 const fijos = imageConsts();
 const parte = (html: string) => renderView({ secciones: [html] }, {}, fijos);
-// La cabecera es la de /rediseno-formulario sin su botón: aquí el único camino es el botón del hero
-const sinBoton = (html: string) => html.replace(/<a href="#formulario"[\s\S]*?<\/a>/, '');
 const img = (f: string) => fijos['img/' + f];
 const ejemplos = ['landing-implantes.webp', 'landing-ortodoncia.webp', 'landing-blanqueamiento.webp', 'landing-doctor.webp'];
 const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi web es: ');
@@ -51,20 +48,15 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
   noindex
 >
   <div class="sol">
-    {/* Dos alternativas en revisión: la A es la de por defecto y la B se ve con ?alt=b. Al elegir una se borra la otra. */}
-    <script is:inline>if (/[?&]alt=b\b/.test(location.search)) document.currentScript.parentElement.dataset.alt = 'b';</script>
     <div class="sol-glow">
-      <div class="sol-head sol-d" set:html={parte(sinBoton(dCab))} />
-      <div class="sol-head sol-m" set:html={parte(sinBoton(mCab))} />
+      <header class="sol-top"><a href="/" aria-label="HackDental, volver al inicio"><img src={img('logo-tinta.svg')} alt="HackDental" width="164" height="24"></a></header>
 
       <section id="top" class="sol-hero">
-        <span class="sol-pill">Rediseño web en 7 días</span>
+        <span class="sol-pill"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#c60b1e"></rect><rect y="5" width="30" height="10" fill="#ffc400"></rect></svg>Clínicas independientes en España</span>
         <h1>Recibe una web hecha por <span class="mor">especialistas en marketing dental</span></h1>
-        <p class="q">Solo para clínicas independientes en España que facturan más de 10.000&nbsp;€ al mes.</p>
-        <p class="b">Responde cuatro preguntas. Si tu clínica encaja, recibes el diseño de tu nueva home y de la página de un tratamiento. <b>Valorado en 5.000&nbsp;€, sin compromiso.</b></p>
-        <a href="#formulario" class="sol-big sol-alt-a press" data-cta="hero-formulario"><span class="t">Quiero Mejorar mi Sitio Web</span><span class="tag"><s>5.000&nbsp;€</s><b>Gratis</b><i>en 7 días</i></span></a>
-        <a href="#formulario" class="sol-big sol-alt-b press" data-cta="hero-formulario"><span class="t">Quiero Mejorar mi Sitio Web <u>Gratis</u></span><span class="s">Diseño listo en 7 días</span></a>
-        <p class="sol-firma"><img src={img('jose-face.webp')} alt="" width="40" height="40"><span>Lo repasas en una llamada con <b>Jose Whittembury</b>, el fundador.</span></p>
+        <p class="b">El diseño de tu nueva home y de la página de un tratamiento, listo en 7&nbsp;días.</p>
+        <a href="#formulario" class="sol-big press" data-cta="hero-formulario"><span class="t" data-ab-t>Quiero Mejorar mi Sitio Web <u>Gratis</u></span><span class="s">Valorado en 5.000&nbsp;€ · sin compromiso</span></a>
+        <p class="n">Para clínicas que facturan más de 10.000&nbsp;€ al mes.</p>
       </section>
 
       <div class="sol-ej">
@@ -75,7 +67,19 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
       </div>
     </div>
 
-    <section id="encaja" class="sol-sec" style="--prev: #efefee; --bg: #ffffff">
+    <section id="recibes" class="sol-sec" style="--prev: #efefee; --bg: #ffffff">
+      <div class="sol-hill"><div class="sol-in">
+        <h2>Qué recibes <span class="mor">en 7 días</span></h2>
+        <ol class="sol-steps">
+          {pasos.map((p, i) => (
+            <li class="sol-card sol-step"><span class="n" aria-hidden="true">{'0' + (i + 1)}</span><b>{p.t}</b><span>{p.d}</span></li>
+          ))}
+        </ol>
+        <p class="sol-nota">Lo decimos antes de empezar: <b>el diseño es gratis y es tuyo</b>. Implementarlo va aparte.</p>
+      </div></div>
+    </section>
+
+    <section id="encaja" class="sol-sec" style="--prev: #ffffff; --bg: #efefee">
       <div class="sol-hill"><div class="sol-in">
         <h2>Es para tu clínica <span class="mor">si…</span></h2>
         <ul class="sol-crit">
@@ -87,18 +91,6 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
           ))}
         </ul>
         <p class="sol-nota">Si no encaja, te lo decimos en el momento y <b>te llevas el ebook gratis</b>.</p>
-      </div></div>
-    </section>
-
-    <section id="recibes" class="sol-sec" style="--prev: #ffffff; --bg: #efefee">
-      <div class="sol-hill"><div class="sol-in">
-        <h2>Qué recibes <span class="mor">en 7 días</span></h2>
-        <ol class="sol-steps">
-          {pasos.map((p, i) => (
-            <li class="sol-card sol-step"><span class="n" aria-hidden="true">{'0' + (i + 1)}</span><b>{p.t}</b><span>{p.d}</span></li>
-          ))}
-        </ol>
-        <p class="sol-nota">Lo decimos antes de empezar: <b>el diseño es gratis y es tuyo</b>. Implementarlo va aparte.</p>
       </div></div>
     </section>
 
@@ -157,10 +149,7 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
             <details class="sol-card"><summary><span>{f.q}</span><span class="faq-ic" aria-hidden="true">+</span></summary><p>{f.a}</p></details>
           ))}
         </div>
-        <div class="sol-cta">
-        <a href="#formulario" class="sol-big sol-alt-a press" data-cta="faq-formulario"><span class="t">Quiero Mejorar mi Sitio Web</span><span class="tag"><s>5.000&nbsp;€</s><b>Gratis</b><i>en 7 días</i></span></a>
-        <a href="#formulario" class="sol-big sol-alt-b press" data-cta="faq-formulario"><span class="t">Quiero Mejorar mi Sitio Web <u>Gratis</u></span><span class="s">Diseño listo en 7 días</span></a>
-        </div>
+        <div class="sol-cta"><a href="#formulario" class="sol-big press" data-cta="faq-formulario"><span class="t" data-ab-t>Quiero Mejorar mi Sitio Web <u>Gratis</u></span><span class="s">Valorado en 5.000&nbsp;€ · sin compromiso</span></a></div>
       </div></div>
     </section>
 
