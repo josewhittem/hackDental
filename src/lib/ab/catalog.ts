@@ -47,7 +47,7 @@ export const pages: PageDef[] = [
     sections: [
       { key: 'top', label: 'Hero', sel: '#top' },
       { key: 'anuncios', label: 'Anuncios', sel: '#anuncios', movable: true },
-      { key: 'cifras', label: 'Cifras', sel: '#cifras', movable: true },
+      { key: 'cifras', label: 'Qué hacemos por tu clínica', sel: '#cifras', movable: true },
       { key: 'resultados', label: 'Resultados', sel: '#resultados', movable: true },
       { key: 'test', label: 'Test de perfil', sel: '#test', movable: true },
       { key: 'recursos', label: 'Recursos gratis', sel: '#recursos', movable: true },
@@ -65,7 +65,6 @@ export const pages: PageDef[] = [
       cta('test-ebook', 'Test: «Descargar el ebook»', 'test', { style: true }),
       cta('recursos-ebook', 'Recursos: «Descargar el ebook»', 'recursos', { style: true }),
       cta('recursos-rediseno', 'Recursos: «Pedir mi rediseño gratis»', 'recursos', { style: true }),
-      cta('recursos-plaza', 'Recursos: botón de plazas', 'recursos', { style: true, seat: true, hint: seatHint }),
       cta('jose-plaza', 'Botón de «Hola, soy Jose»', 'jose', { style: true, seat: true, hint: seatHint }),
       cta('contacto-whatsapp', 'Botón final (abre WhatsApp)', 'contacto', { seat: true, hint: seatHint }),
       cta('barra-plaza', 'Botón de la barra fija inferior', 'barra-fija', { seat: true, hint: seatHint }),
