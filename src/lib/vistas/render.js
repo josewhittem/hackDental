@@ -6,7 +6,7 @@
 //   <sc-if value="{{ v }}">   bloque que se muestra solo si v es verdadero
 //   <sc-for list="{{ l }}" as="x">   bloque que se repite por cada elemento de la lista
 //
-// Los valores salen de src/scripts/home-logica.js y rediseno-logica.js, que se usan igual aquí y en el navegador.
+// Los valores salen de src/scripts/home-logica.js, que se usa igual aquí y en el navegador.
 
 const HOLE = /\{\{\s*([\w.]+)\s*\}\}/g;
 const ONE_HOLE = /^\s*\{\{\s*([\w.]+)\s*\}\}\s*$/;

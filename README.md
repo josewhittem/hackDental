@@ -23,7 +23,7 @@ Landing page de alta conversión para clínicas dentales que buscan potenciar su
 ├── src/
 │   ├── layouts/SiteLayout.astro   # Layout de la home y las landings (SEO, cookies, A/B)
 │   ├── layouts/AbLayout.astro     # Layout del panel privado /ab
-│   ├── views/                     # Secciones HTML de cada página (escritorio y móvil)
+│   ├── views/                     # Secciones HTML de cada página (una sola estructura adaptable)
 │   ├── scripts/                   # Lógica del navegador (formularios, test, medición)
 │   ├── lib/ab/                    # Pruebas A/B (Redis, catálogo)
 │   ├── lib/backend/               # Leads, puntuación, Meta CAPI, avisos
@@ -35,16 +35,16 @@ Landing page de alta conversión para clínicas dentales que buscan potenciar su
 
 ## 🟣 Home y landing «Rediseño web gratis» (diseño morado)
 
-Las páginas `/` y `/rediseno-web` llevan los estilos en línea (sin frameworks CSS). Cada una tiene dos vistas completas, escritorio (desde 960 px) y móvil, y solo una queda en el documento a la vez.
+Hay dos páginas públicas de venta: la home `/` y la landing `/rediseno-solicitud`. Las dos tienen UNA sola estructura adaptable (cambio de móvil a escritorio en 960 px), sin frameworks CSS.
 
 - `src/data/site.ts`: plazas del grupo, plazas ocupadas, fecha de cierre y teléfono. Es lo único que hay que tocar para cambiar el cupo.
-- `src/views/home/` y `src/views/rediseno/`: una sección por archivo (`escritorio/` y `movil/`), con los estilos en línea. `index.js` fija el orden de las secciones.
-- `src/scripts/home-logica.js` y `rediseno-logica.js`: textos y estados que cambian (cuenta atrás, test de perfil, lista «Es para ti si…»). Se usan al construir la página y en el navegador.
+- `src/views/home/`: una sección por archivo (`01-cabecera.html` … `13-popup.html`); `index.js` fija el orden. Los estilos de cada sección están en `secciones.css` (lo común en la clase, lo que cambia por tamaño en `@media`); las piezas compartidas (`hm-*`, botones, animaciones) en `home.css`. Lo que solo existe en un tamaño lleva `.solo-d` (escritorio) o `.solo-m` (móvil).
+- `src/scripts/home-logica.js`: textos y estados que cambian (cuenta atrás, test de perfil). Se usa al construir la página y en el navegador.
 - `src/lib/vistas/render.js` y `src/scripts/vistas.js`: pintan esos valores en el HTML y los mantienen al día.
-- Los formularios (ebook, «déjanos tu web» y la landing con formulario) envían a `/api/lead`, una función de Vercel del propio repo: guarda el lead en Upstash Redis, lo puntúa (A/B/C), avisa a Jose y manda los eventos a Meta. Todo está explicado en `docs/backend.md`. No hay n8n.
+- `/rediseno-solicitud`: formulario en dos pasos que filtra (España, clínica independiente, más de 10.000 € al mes, decide quien escribe). Página en `src/pages/rediseno-solicitud.astro`; estilos en `src/views/solicitud/` (`base.css` piezas comunes, `solicitud.css` la página, `pie.html` el pie); reglas del filtro en `src/scripts/solicitud-logica.js`. Envía a `/api/lead` con origen `rediseno-solicitud` y las respuestas en `filtro`.
+- Las antiguas `/rediseno-web` y `/rediseno-formulario` ya no existen: redirigen (301) a `/rediseno-solicitud` desde `vercel.json`.
+- Los formularios (ebook y la landing) envían a `/api/lead`, una función de Vercel del propio repo: guarda el lead en Upstash Redis, lo puntúa (A/B/C), avisa a Jose y manda los eventos a Meta. Todo está explicado en `docs/backend.md`. No hay n8n.
 - Botones principales marcados con `data-cta="sección-destino"` y secciones con `id`, para medición y pruebas A/B.
-- `/rediseno-formulario`: landing corta con formulario (nombre, WhatsApp y web), alternativa para probar contra `/rediseno-web`. Secciones en `src/views/formulario/`, lógica en `src/scripts/formulario.js`. Envía `{ nombre, telefono, website }` a `/api/lead` con `from: 'rediseno-formulario'` y lleva `noindex`.
-- `/rediseno-solicitud`: versión con formulario en dos pasos que filtra (España, clínica independiente, más de 10.000 € al mes, decide quien escribe). Una sola estructura adaptable en `src/pages/rediseno-solicitud.astro` y `src/views/solicitud/solicitud.css`; reglas del filtro en `src/scripts/solicitud-logica.js`. Envía a `/api/lead` con origen `rediseno-solicitud` y las respuestas en `filtro`. Lleva `noindex`.
 
 ## 🚀 Instalación
 

@@ -1,13 +1,12 @@
 ---
-// Landing «Rediseño gratis con solicitud»: versión de /rediseno-formulario con un formulario en dos pasos que filtra
+// Landing del rediseño gratis (la única): formulario en dos pasos que filtra
 // (clínica en España, independiente, más de 10.000 € al mes y habla quien decide). Quien no encaja no deja datos y se lleva el ebook.
-// Una sola estructura que se adapta con CSS (src/views/solicitud/solicitud.css); el pie es el de /rediseno-formulario.
+// Una sola estructura que se adapta con CSS (src/views/solicitud/solicitud.css y base.css).
 // Sin botón en la cabecera: solo el logo centrado. El camino es el botón grande del hero.
 import SiteLayout from '../layouts/SiteLayout.astro';
-import '../views/formulario/formulario.css';
+import '../views/solicitud/base.css';
 import '../views/solicitud/solicitud.css';
-import dPie from '../views/formulario/escritorio/05-pie.html?raw';
-import mPie from '../views/formulario/movil/05-pie.html?raw';
+import pie from '../views/solicitud/pie.html?raw';
 import { imageConsts, renderView } from '../lib/vistas/render.js';
 import { wa } from '../data/site';
 
@@ -45,7 +44,6 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
 <SiteLayout
   title="HackDental · Rediseño gratis de la web de tu clínica dental"
   description="Para clínicas dentales independientes en España que facturan más de 10.000 € al mes: el diseño de tu nueva home y de la página de un tratamiento en 7 días, gratis y sin compromiso."
-  noindex
 >
   <div class="sol">
     <div class="sol-glow">
@@ -158,8 +156,7 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
       </div></div>
     </section>
 
-    <div class="sol-d" set:html={parte(dPie)} />
-    <div class="sol-m" set:html={parte(mPie)} />
+    <Fragment set:html={parte(pie)} />
   </div>
   <script>
     import '../scripts/solicitud.js';

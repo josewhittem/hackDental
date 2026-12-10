@@ -1,5 +1,15 @@
-/* Estilos de la página tal como están en el lienzo de la propuesta morada (animaciones, hover, lomas). */
+/* Home: base, animaciones y piezas con nombre. Los estilos de cada sección están en secciones.css. */
 body { margin: 0; background: #131628; }
+/* Contenedor de la página: columna de 480 px como máximo por debajo de 960 px, ancho completo desde ahí */
+.hm { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 100vh; overflow-x: clip; color: #131628; font-family: Poppins, system-ui, sans-serif; line-height: 1.5; }
+@media (max-width: 959.98px) {
+  .hm { max-width: 480px; margin: 0 auto; font-size: 15px; background: radial-gradient(ellipse 70% 220px at 50% 0, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, 0) 100%), radial-gradient(ellipse 130% 420px at 50% 0, rgba(144, 95, 241, .38) 0%, rgba(178, 147, 246, .18) 46%, rgba(239, 239, 238, 0) 100%), #efefee; }
+  .solo-d { display: none !important; }
+}
+@media (min-width: 960px) {
+  .hm { font-size: 16px; background: radial-gradient(ellipse 34% 300px at 50% 0, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, 0) 100%), radial-gradient(ellipse 62% 520px at 50% 0, rgba(144, 95, 241, .42) 0%, rgba(178, 147, 246, .2) 46%, rgba(239, 239, 238, 0) 100%), #efefee; }
+  .solo-m { display: none !important; }
+}
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 [id] { scroll-margin-top: 84px; }
@@ -25,8 +35,7 @@ button { font-family: inherit; }
 .hov { transition: transform .2s ease; }
 .hov:hover { transform: translateY(-2px) !important; }
 @keyframes hd-marq { to { transform: translateX(-50%); } }
-.marq { animation: hd-marq 80s linear infinite; }
-.marq:hover { animation-play-state: paused; }
+@media (min-width: 960px) { .marq { animation: hd-marq 80s linear infinite; } .marq:hover { animation-play-state: paused; } }
 @keyframes hd-rise { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .rise { animation: hd-rise .45s cubic-bezier(.2, .8, .2, 1) both; }
 @media (prefers-reduced-motion: reduce) { .marq, .rise { animation: none; } .hov:hover { transform: none !important; } }
@@ -82,8 +91,7 @@ p { text-wrap: pretty; }
 }
 
 /* La ventana del ebook en móvil viene de su propio artboard, con estas dos reglas. */
-[data-view="mob"] input::placeholder { color: #6b7280; opacity: 1; }
-[data-view="mob"] input:focus-visible { outline: 3px solid #f6d234; outline-offset: 3px; }
+@media (max-width: 959.98px) { .hm input::placeholder { color: #6b7280; opacity: 1; } .hm input:focus-visible { outline: 3px solid #f6d234; outline-offset: 3px; } }
 
 /* ---- Piezas con clases (lo demás de la home lleva los estilos en línea, como en el lienzo) ---- */
 /* Botón principal de dos líneas, el mismo patrón que el de /rediseno-solicitud */
@@ -108,18 +116,20 @@ p { text-wrap: pretty; }
 .hm-paso b { display: block; padding-right: 26px; font-size: 16px; font-weight: 700; line-height: 1.25; color: #131628; }
 .hm-paso p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: #5b6076; }
 
-[data-view="desk"] .hm-big { max-width: 500px; min-height: 100px; padding: 18px 30px; border-radius: 24px; gap: 7px; }
-[data-view="desk"] .hm-big .t { font-size: 23px; }
-[data-view="desk"] .hm-big .s { font-size: 14px; }
-[data-view="desk"] #top .hm-big { margin-top: 14px; }
-[data-view="desk"] #resultados .hm-big { flex: none; width: auto; min-width: 440px; }
-[data-view="desk"] .hm-cap { margin-top: 0; font-size: 12px; }
-[data-view="desk"] .hm-quedan { font-size: 14px; }
-[data-view="desk"] .hm-tres { max-width: 1244px; margin: 0 auto; padding: 20px 32px 72px; text-align: center; }
-[data-view="desk"] .hm-tres h2 { font-size: clamp(29px, 3.04vw, 43px); }
-[data-view="desk"] .hm-tres ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 44px; text-align: left; }
-[data-view="desk"] .hm-paso { flex-direction: column; align-items: flex-start; gap: 18px; padding: 26px 28px 30px; border-radius: 24px; }
-[data-view="desk"] .hm-paso img { width: 112px; height: 112px; margin-left: -6px; }
-[data-view="desk"] .hm-paso .n { right: 26px; top: 26px; font-size: 40px; letter-spacing: -.02em; }
-[data-view="desk"] .hm-paso b { padding-right: 0; font-size: 20px; }
-[data-view="desk"] .hm-paso p { margin-top: 8px; font-size: 15.5px; line-height: 1.5; }
+@media (min-width: 960px) {
+  .hm-big { max-width: 500px; min-height: 100px; padding: 18px 30px; border-radius: 24px; gap: 7px; }
+  .hm-big .t { font-size: 23px; }
+  .hm-big .s { font-size: 14px; }
+  #top .hm-big { margin-top: 14px; }
+  #resultados .hm-big { flex: none; width: auto; min-width: 440px; }
+  .hm-cap { margin-top: 0; font-size: 12px; }
+  .hm-quedan { font-size: 14px; }
+  .hm-tres { max-width: 1244px; margin: 0 auto; padding: 20px 32px 72px; text-align: center; }
+  .hm-tres h2 { font-size: clamp(29px, 3.04vw, 43px); }
+  .hm-tres ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 44px; text-align: left; }
+  .hm-paso { flex-direction: column; align-items: flex-start; gap: 18px; padding: 26px 28px 30px; border-radius: 24px; }
+  .hm-paso img { width: 112px; height: 112px; margin-left: -6px; }
+  .hm-paso .n { right: 26px; top: 26px; font-size: 40px; letter-spacing: -.02em; }
+  .hm-paso b { padding-right: 0; font-size: 20px; }
+  .hm-paso p { margin-top: 8px; font-size: 15.5px; line-height: 1.5; }
+}

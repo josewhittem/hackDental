@@ -1,11 +1,10 @@
 /* Landing «Rediseño gratis con solicitud»: una sola estructura que se adapta (escritorio desde 960 px).
-   Los colores y sombras son los del diseño morado; las clases compartidas (.press, .marq, .dome…) vienen de formulario.css.
+   Los colores y sombras son los del diseño morado; las clases compartidas (.press, .marq, .dome…) vienen de base.css.
    Jerarquía: un titular por bloque (800, tinta), un texto de apoyo en gris (#5b6076) y, como mucho, una etiqueta pequeña.
    Espacios: 56/96 px entre secciones, 16/22 título→texto, 24/36 texto→botón, 32/44 título→contenido (móvil/escritorio). */
 .sol { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 100vh; overflow-x: clip; background: #efefee; color: #131628; font-family: Poppins, system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
 .sol [id] { scroll-margin-top: 20px; }
 .sol-glow { background: radial-gradient(ellipse 70% 220px at 50% 0, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, 0) 100%), radial-gradient(ellipse 130% 420px at 50% 0, rgba(144, 95, 241, .38) 0%, rgba(178, 147, 246, .18) 46%, rgba(239, 239, 238, 0) 100%), #efefee; }
-.sol-d { display: none; }
 .sol h1, .sol h2, .sol h3, .sol p { margin: 0; }
 .sol h1, .sol h2 { font-weight: 800; line-height: 1.1; letter-spacing: -.01em; text-transform: uppercase; text-wrap: balance; }
 .sol h2 { font-size: 28px; }
@@ -128,8 +127,6 @@
 @media (min-width: 960px) {
   .sol { font-size: 16px; }
   .sol-glow { background: radial-gradient(ellipse 34% 300px at 50% 0, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, 0) 100%), radial-gradient(ellipse 62% 520px at 50% 0, rgba(144, 95, 241, .42) 0%, rgba(178, 147, 246, .2) 46%, rgba(239, 239, 238, 0) 100%), #efefee; }
-  .sol-d { display: block; }
-  .sol-m { display: none; }
   .sol h2 { font-size: 44px; }
   .sol-in { padding: 0 32px; }
   .sol-top { padding: 28px 32px 0; }
@@ -181,4 +178,25 @@
   .sol-faq summary { min-height: 70px; font-size: 18px; }
   .sol-faq p { font-size: 15px; }
   .sol-cta { margin-top: 44px; }
+}
+
+/* ---- Pie (una sola estructura; solo la loma de arriba cambia de dibujo entre móvil y escritorio) ---- */
+@media (max-width: 959.98px) { .solo-d { display: none !important; } }
+@media (min-width: 960px) { .solo-m { display: none !important; } }
+.sol .sol-pie-1 { flex-grow: 1; background: linear-gradient(180deg, #5c17d3 0%, #4c12b6 46%, #3c108e 100%); color: #ece5fa; }
+.sol .sol-pie-2 { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.sol .sol-pie-3 { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
+.sol .sol-pie-4 { display: block; width: 164px; height: 24px; font-family: Poppins, system-ui, sans-serif; font-weight: 800; font-size: 20px; line-height: 24px; color: #ffffff; }
+.sol .sol-pie-5 { margin: 0; line-height: 1.5; }
+.sol .sol-pie-6 { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin: 0; }
+.sol .sol-pie-7 { display: flex; align-items: center; min-height: 44px; color: #ffffff; text-decoration: none; }
+@media (max-width: 959.98px) {
+  .sol .sol-pie-2 { padding: 30px 20px 44px; }
+  .sol .sol-pie-5 { font-size: 12.7px; }
+  .sol .sol-pie-6 { gap: 0 18px; font-size: 12.2px; }
+}
+@media (min-width: 960px) {
+  .sol .sol-pie-2 { max-width: 760px; margin: 0 auto; padding: 52px 32px 64px; }
+  .sol .sol-pie-5 { font-size: 13.5px; }
+  .sol .sol-pie-6 { gap: 0 22px; font-size: 13px; }
 }

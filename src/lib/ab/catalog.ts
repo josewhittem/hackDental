@@ -76,46 +76,8 @@ export const pages: PageDef[] = [
     ],
   },
   {
-    path: '/rediseno-web',
-    label: 'Rediseño web gratis',
-    sections: [
-      { key: 'top', label: 'Hero', sel: '#top' },
-      { key: 'ejemplos', label: 'Ejemplos de páginas', sel: '#ejemplos', movable: true },
-      { key: 'como', label: 'Cómo funciona', sel: '#como', movable: true },
-      { key: 'quien', label: 'Es para ti si…', sel: '#quien', movable: true },
-      { key: 'faq', label: 'Preguntas', sel: '#faq', movable: true },
-      { key: 'pedir', label: 'Mándanos tu web hoy (final)', sel: '#pedir' },
-    ],
-    targets: [
-      { key: 'h1', label: 'Titular del hero', sel: '#top h1', mode: 'heading', zone: 'top', text: true, hint: hlHint },
-      { key: 'sub', label: 'Frase bajo el titular', sel: '#top h1 + p', mode: 'plain', zone: 'top', text: true },
-      cta('cabecera-pedir', 'Botón de la cabecera', 'cabecera', { style: true }),
-      cta('hero-pedir', 'Botón grande del hero', 'top', { style: true }),
-      cta('quien-pedir', 'Botón de «Es para ti si…»', 'quien', { style: true }),
-      cta('pedir-whatsapp', 'Botón final de WhatsApp', 'pedir'),
-      cta('pedir-enviar', 'Botón del formulario', 'pedir'),
-      cta('barra-pedir', 'Botón de la barra fija inferior', 'barra-fija'),
-      { key: 'final-title', label: 'Título del bloque final', sel: '#pedir h2', mode: 'plain', zone: 'pedir', text: true },
-    ],
-  },
-  {
-    path: '/rediseno-formulario',
-    label: 'Rediseño con formulario',
-    sections: [
-      { key: 'top', label: 'Hero con formulario', sel: '#top' },
-      { key: 'datos', label: 'Cifras y ejemplos', sel: '#datos', movable: true },
-      { key: 'jose', label: 'Hola, soy Jose', sel: '#jose', movable: true },
-    ],
-    targets: [
-      { key: 'h1', label: 'Titular del hero', sel: '#top h1', mode: 'heading', zone: 'top', text: true, hint: hlHint },
-      cta('cabecera-formulario', 'Botón de la cabecera', 'cabecera', { style: true }),
-      cta('hero-enviar', 'Botón de enviar del formulario', 'top', { style: true }),
-      cta('jose-formulario', 'Botón de «Hola, soy Jose»', 'jose', { style: true }),
-    ],
-  },
-  {
     path: '/rediseno-solicitud',
-    label: 'Rediseño con solicitud (filtro)',
+    label: 'Rediseño web gratis',
     sections: [
       { key: 'top', label: 'Hero', sel: '#top' },
       { key: 'recibes', label: 'Qué recibes en 7 días', sel: '#recibes', movable: true },

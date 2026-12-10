@@ -8,7 +8,7 @@ otro servicio intermedio.
 
 | Pieza | Archivo | Qué hace |
 | --- | --- | --- |
-| Formularios | `src/scripts/lead.js` → `POST /api/lead` | Recibe el ebook (email + web de la clínica), el rediseño (`/rediseno-web`) y el formulario (`/rediseno-formulario`). Antispam (campo trampa `hp`, envío en menos de 2 s, 6 envíos por IP cada 10 min). Normaliza email, teléfono (+34 por defecto) y web. Si la persona ya existía, une los datos. |
+| Formularios | `src/scripts/lead.js` → `POST /api/lead` | Recibe el ebook (email + web de la clínica), y la solicitud del rediseño (`/rediseno-solicitud`, con las respuestas del filtro). Antispam (campo trampa `hp`, envío en menos de 2 s, 6 envíos por IP cada 10 min). Normaliza email, teléfono (+34 por defecto) y web. Si la persona ya existía, une los datos. |
 | Puntuación | `src/lib/backend/score.ts` | Encaje (hasta 60: facturación del test, web propia, correo de empresa, móvil español, visita desde España) + intención (hasta 40: canal, test hecho, clics en WhatsApp, visitas, ebook abierto). **A ≥ 70, B 40–69, C < 40.** |
 | Medición propia | `src/scripts/hd-core.js`, `hd-track.js` → `POST /api/evento` | Guarda por visitante (id anónimo `hd_vid`) el origen (UTM, fbclid, gclid, 30 días), las respuestas del test de perfil y los clics en WhatsApp. |
 | Código de WhatsApp | `hd-track.js` | Cada clic a wa.me añade «(ref ABCD)» al mensaje. Con ese código, el panel une la conversación de WhatsApp con la visita (origen, test, puntuación). |
