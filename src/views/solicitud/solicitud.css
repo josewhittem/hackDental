@@ -39,8 +39,8 @@
 
 /* Es para tu clínica si… */
 .sol-crit { display: grid; gap: 12px; margin-top: 28px; padding: 0; list-style: none; }
-.sol-crit li { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; }
-.sol-crit .ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #f2eefb; color: #5c17d3; }
+.sol-crit li { display: flex; align-items: center; gap: 16px; padding: 14px 16px; }
+.sol-crit .ic { flex: none; display: block; width: 76px; height: 76px; padding: 8px; border-radius: 20px; background: #f2eefb; object-fit: contain; }
 .sol-crit svg, .sol-step svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .sol-crit b { display: block; font-size: 16.5px; font-weight: 800; line-height: 1.25; }
 .sol-crit span { display: block; margin-top: 3px; font-size: 14px; line-height: 1.45; color: #3a3f55; }
@@ -66,10 +66,15 @@
 .sol-form fieldset[hidden], .sol-form [hidden] { display: none; }
 .sol-q { display: flex; flex-direction: column; gap: 9px; }
 .sol-q > b, .sol-f { font-size: 14.5px; font-weight: 700; }
-.sol-q .ops { display: flex; flex-wrap: wrap; gap: 8px; }
-.sol-q label { position: relative; flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 8px 16px; background: #ffffff; color: #131628; border: 2px solid #8a90a6; border-radius: 14px; font-size: 14.5px; font-weight: 600; line-height: 1.25; text-align: center; cursor: pointer; transition: background .12s ease, color .12s ease, border-color .12s ease; }
+.sol-q .ops { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 8px; }
+.sol-q label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px 12px; background: linear-gradient(180deg, #f7f4fd 0%, #efe9fb 100%); color: #131628; border: 2px solid #ddd3f5; border-radius: 18px; box-shadow: inset 0 2px 0 #ffffff, 0 1px 2px rgba(31, 22, 74, .08); font-size: 13.5px; font-weight: 700; line-height: 1.22; text-align: center; cursor: pointer; transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease, background .12s ease; }
+.sol-q label img { display: block; width: 72px; height: 72px; object-fit: contain; transition: transform .18s ease; }
+.sol-q label::after { content: ""; position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; background: #5c17d3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4.2 4.2L18.5 8'/%3E%3C/svg%3E") center / 15px no-repeat; box-shadow: 0 2px 5px rgba(60, 16, 142, .45); transform: scale(0); transition: transform .16s cubic-bezier(.3, 1.6, .5, 1); }
+@media (hover: hover) { .sol-q label:hover { transform: translateY(-2px); border-color: #b99cf7; } }
 .sol-q input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.sol-q label:has(input:checked) { background: #131628; border-color: #131628; color: #ffffff; }
+.sol-q label:has(input:checked) { background: #ffffff; border-color: #5c17d3; box-shadow: 0 0 0 2px #5c17d3, 0 10px 22px -10px rgba(92, 23, 211, .7); }
+.sol-q label:has(input:checked)::after { transform: scale(1); }
+.sol-q label:has(input:checked) img { transform: scale(1.08); }
 .sol-q label:has(input:focus-visible) { outline: 3px solid #f6d234; outline-offset: 3px; }
 .sol-q.falta > b { color: #b3261e; }
 .sol-q.falta label { border-color: #d9534a; }
@@ -131,8 +136,8 @@
   .sol-marq > div { gap: 22px; }
   .sol-marq img { width: 330px; border-radius: 18px; }
   .sol-crit { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 44px; }
-  .sol-crit li { flex-direction: column; gap: 16px; padding: 26px 24px 28px; }
-  .sol-crit .ic { width: 52px; height: 52px; border-radius: 16px; }
+  .sol-crit li { flex-direction: column; align-items: flex-start; gap: 18px; padding: 24px 24px 28px; }
+  .sol-crit .ic { width: 112px; height: 112px; padding: 12px; border-radius: 26px; }
   .sol-crit b { font-size: 19px; }
   .sol-crit span { margin-top: 6px; font-size: 15px; }
   .sol-nota { margin-top: 32px !important; font-size: 16px; }
@@ -142,7 +147,10 @@
   .sol-step span { font-size: 16px; }
   .sol-form { margin-top: 44px; padding: 34px 36px 28px; border-radius: 28px; scroll-margin-top: 110px; }
   .sol-q > b { font-size: 16px; }
-  .sol-q label { flex: 1 1 0; font-size: 15px; }
+  .sol-q .ops { gap: 12px; }
+  .sol-q label { gap: 8px; padding: 16px 10px 16px; font-size: 15px; border-radius: 20px; }
+  .sol-q label img { width: 96px; height: 96px; }
+  .sol-q label::after { top: 10px; right: 10px; }
   .sol-faq { margin-top: 44px; gap: 12px; }
   .sol-faq details { padding: 0 26px; }
   .sol-faq summary { min-height: 70px; font-size: 18px; }

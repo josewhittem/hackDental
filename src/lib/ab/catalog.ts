@@ -126,7 +126,6 @@ export const pages: PageDef[] = [
     ],
     targets: [
       { key: 'h1', label: 'Titular del hero', sel: '#top h1', mode: 'heading', zone: 'top', text: true, hint: hlHint },
-      cta('cabecera-formulario', 'Botón de la cabecera', 'cabecera', { style: true }),
       cta('hero-formulario', 'Botón del hero', 'top', { style: true }),
       cta('filtro-continuar', 'Botón «Continuar» del filtro', 'pedir'),
       cta('solicitud-enviar', 'Botón de enviar del formulario', 'pedir'),
