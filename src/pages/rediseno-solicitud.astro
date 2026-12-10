@@ -51,6 +51,8 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
     <div class="sol-glow">
       <header class="sol-top"><a href="/" aria-label="HackDental, volver al inicio"><img src={img('logo-tinta.svg')} alt="HackDental" width="164" height="24"></a></header>
 
+      {/* En escritorio el hero va en dos columnas (texto y, al lado, la persona con el carrusel) para que quepa en una pantalla */}
+      <div class="sol-h2">
       <section id="top" class="sol-hero">
         <span class="sol-pill"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#c60b1e"></rect><rect y="5" width="30" height="10" fill="#ffc400"></rect></svg>Clínicas independientes en España</span>
         <h1>Recibe una web hecha por <span class="mor">especialistas en marketing dental</span></h1>
@@ -66,6 +68,7 @@ const check = 'M5 12.5l4.5 4.5L19 7.5';
           {[...ejemplos, ...ejemplos, ...ejemplos, ...ejemplos].map((f, i) => <img src={img(f)} alt="" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />)}
         </div></div>
         <small>Ejemplos de páginas por tratamiento</small>
+      </div>
       </div>
     </div>
 
