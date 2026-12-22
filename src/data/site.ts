@@ -5,8 +5,8 @@ export const site = {
   /** Plazas ya ocupadas en el grupo actual. Con 3 o menos libres la web entra en modo «quedan pocas»; con 0, «cupo completo». */
   taken: 7,
   /** Cierre del grupo 2027 (hora de Madrid). La cuenta atrás nunca se reinicia.
-   *  PENDIENTE: el 15 de diciembre es la fecha de ejemplo de la propuesta; confirmar la real. Pasada la fecha, la web muestra «cupo completo». */
-  deadline: '2026-12-15T23:59:59+01:00',
+   *  PENDIENTE: el 31 de enero es una fecha de ejemplo (la anterior, el 15 de diciembre, ya pasó y dejaba la web en «cupo completo»); confirmar la real. */
+  deadline: '2027-01-31T23:59:59+01:00',
   /** PENDIENTE: número español (+34). Mientras tanto, el de siempre. */
   phone: '+51 903 300 422',
   phoneE164: '51903300422',

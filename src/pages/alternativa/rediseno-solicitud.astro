@@ -1,0 +1,188 @@
+---
+// ALTERNATIVA de la landing del rediseño gratis para comparar con la actual (/comparar). Concepto: la revisión y el presupuesto, pero de la web.
+// El formulario está en el hero, con una pregunta por pantalla. No sale en Google. Reglas del filtro: src/scripts/solicitud-logica.js.
+import { Image } from 'astro:assets';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '@fontsource-variable/mona-sans/wdth.css';
+import '../../alternativa/base.css';
+import '../../alternativa/solicitud.css';
+import Cabecera from '../../alternativa/Cabecera.astro';
+import Preguntas from '../../alternativa/Preguntas.astro';
+import Pie from '../../alternativa/Pie.astro';
+import Ebook from '../../alternativa/Ebook.astro';
+import { wa } from '../../data/site';
+import wImplantes from '../../assets/alternativa/web-implantes.webp';
+import wOrtodoncia from '../../assets/alternativa/web-ortodoncia.webp';
+import wCarillas from '../../assets/alternativa/web-carillas.webp';
+import mImplantes from '../../assets/alternativa/web-implantes-movil.webp';
+import mOrtodoncia from '../../assets/alternativa/web-ortodoncia-movil.webp';
+import mCarillas from '../../assets/alternativa/web-carillas-movil.webp';
+import fImplantes from '../../assets/alternativa/anuncio-implantes.webp';
+import fOrtodoncia from '../../assets/alternativa/anuncio-ortodoncia.webp';
+import fCarillas from '../../assets/alternativa/anuncio-carillas.webp';
+import jose from '../../assets/site/jose-face.webp';
+
+const clay = import.meta.glob<{ default: ImageMetadata }>('../../assets/site/filtro-*.webp', { eager: true });
+const fig = (n: string) => clay[`../../assets/site/filtro-${n}.webp`].default;
+
+const webs = [
+  { k: 'implantes', t: 'Implantes', d: wImplantes, m: mImplantes },
+  { k: 'ortodoncia', t: 'Ortodoncia', d: wOrtodoncia, m: mOrtodoncia },
+  { k: 'carillas', t: 'Carillas', d: wCarillas, m: mCarillas },
+];
+// Cada opción: [valor, texto, imagen, es foto]
+const preguntas = [
+  { q: 'tto', t: '¿Qué tratamiento quieres llenar?', ops: [['Implantes', 'Implantes', fImplantes, true], ['Ortodoncia', 'Ortodoncia', fOrtodoncia, true], ['Carillas', 'Carillas', fCarillas, true], ['Otro', 'Otro tratamiento', null, false]] },
+  { q: 'clinica', t: '¿Cómo es tu clínica?', ops: [['ind', 'Independiente, en España', fig('independiente'), false], ['cadena', 'De una cadena o franquicia', fig('cadena'), false], ['fuera', 'Está fuera de España', fig('fuera'), false]] },
+  { q: 'factura', t: '¿Cuánto factura al mes?', ops: [['lt10', 'Menos de 10.000\u00a0€', fig('f1'), false], ['10a40', 'De 10.000 a 40.000\u00a0€', fig('f2'), false], ['gt40', 'Más de 40.000\u00a0€', fig('f3'), false]] },
+  { q: 'decide', t: '¿Quién decide el marketing?', ops: [['yo', 'Yo', fig('yo'), false], ['socios', 'Yo, con mis socios', fig('socios'), false], ['otro', 'Otra persona', fig('otro'), false]] },
+] as { q: string; t: string; ops: [string, string, ImageMetadata | null, boolean][] }[];
+const partidas = ['Diseño de tu nueva home', 'Diseño de la página de un tratamiento', 'Textos que llevan a pedir cita', 'Versión para el móvil', 'Llamada para repasarlo con Jose'];
+const fases = [
+  { t: 'Hoy', d: 'Contestas cuatro preguntas y nos dejas el enlace de tu web.' },
+  { t: 'En 7 días', d: 'Ves el diseño en tu móvil y lo repasamos juntos en una llamada corta.' },
+  { t: 'Después', d: 'Lo montas con tu desarrollador, con tu agencia o con nosotros.' },
+];
+const faq = [
+  { q: '¿De verdad es gratis?', a: 'Sí. Es un trabajo valorado en 5.000\u00a0€ y te lo hacemos sin compromiso. Si después quieres que lo implementemos nosotros, te pasamos un presupuesto aparte.' },
+  { q: '¿Qué tengo que hacer yo?', a: 'Mandar el enlace de tu web y decirnos qué tratamiento quieres llenar. Los textos y la estructura los hacemos nosotros. Las fotos de la propuesta son de ejemplo hasta que pongas las tuyas.' },
+  { q: '¿Quién tiene que estar en la llamada?', a: 'Quien decide el marketing de la clínica. Si lo decidís entre varios socios, tenéis que estar todos.' },
+  { q: '¿Y si mi clínica no encaja?', a: 'Te lo decimos en el momento, antes de pedirte ningún dato, y te llevas nuestro ebook gratis.' },
+];
+const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi web es: ');
+---
+<SiteLayout
+  title="HackDental · Rediseñamos la web de tu clínica dental, gratis"
+  description="El diseño de tu nueva home y de la página de un tratamiento en 7 días, gratis y sin compromiso. Para clínicas dentales independientes en España."
+  noindex
+  fuentes="propias"
+>
+  <div class="alt" id="alt" data-tto="implantes">
+    <Cabecera inicio="/alternativa"><a class="bt vuelve" href="#formulario" data-cta="cabecera-formulario">Quiero mejorar mi sitio web</a></Cabecera>
+
+    <main>
+      <section id="top" class="oscuro rh">
+        <div class="caja rh-g">
+          <div class="rh-t">
+            <p class="rh-e">Para clínicas independientes en España</p>
+            <h1>Rediseñamos tu web en 7&nbsp;días. <span>Gratis.</span></h1>
+            <p class="guia">Especialistas en marketing dental diseñamos tu nueva home y la página del tratamiento que quieres llenar.</p>
+            <ul class="rh-l"><li>Valorado en 5.000&nbsp;€</li><li>Sin compromiso</li><li>El diseño es tuyo</li></ul>
+            <div class="rh-m" aria-hidden="true">{webs.map((w) => <Image src={w.d} alt="" widths={[260, 520]} sizes="230px" loading="eager" />)}</div>
+          </div>
+
+          <div class="fo" id="formulario" data-ambar>
+            <form id="sform" novalidate>
+              <div class="fo-h"><b>Pide tu rediseño</b><button type="button" class="fo-a" id="s-atras" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Atrás</button></div>
+              <div class="fo-p" role="img" aria-label="Paso 1 de 5" id="s-barra">{[0, 1, 2, 3, 4].map((i) => <i class:list={{ on: i === 0 }}></i>)}</div>
+              {preguntas.map((p, i) => (
+                <div class="fo-q" data-paso={i} data-q={p.q} hidden={i > 0}>
+                  <h2 tabindex="-1" id={'q-' + p.q}>{p.t}</h2>
+                  <div class:list={['ops', { cuatro: p.ops.length > 3 }]} role="group" aria-labelledby={'q-' + p.q}>
+                    {p.ops.map(([v, t, im, foto]) => (
+                      <button type="button" data-v={v} aria-pressed="false">
+                        {im ? <Image src={im} alt="" width={foto ? 160 : 128} class={foto ? 'foto' : ''} loading={i === 0 ? 'eager' : 'lazy'} /> : <i class="mas" aria-hidden="true"></i>}
+                        <span>{t}</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <div class="fo-q fo-d" data-paso="4" hidden>
+                <h2 tabindex="-1" id="s-datos">Tu clínica encaja. <br>¿A dónde te lo mandamos?</h2>
+                <input class="trampa" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <label class="ca" for="s-nom">Tu nombre<input id="s-nom" type="text" name="nombre" placeholder="Nombre y apellido" autocomplete="name" required></label>
+                <label class="ca" for="s-tel">Tu WhatsApp<input id="s-tel" type="tel" name="telefono" placeholder="+34" autocomplete="tel" required></label>
+                <label class="ca" for="s-web">Web de tu clínica<input id="s-web" type="text" name="website" placeholder="www.tuclinica.es" autocomplete="url" inputmode="url" required></label>
+                <label class="ck" for="s-dec"><input id="s-dec" type="checkbox" name="decide_ok" required><span>En la llamada estaremos quienes decidimos el marketing de la clínica.</span></label>
+                <label class="ck" for="s-ok"><input id="s-ok" type="checkbox" name="acepto" required><span>Acepto que HackDental me escriba por WhatsApp sobre mi rediseño, según la <a href="/politicas" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+                <button type="submit" class="bt g" data-cta="solicitud-enviar">Quiero mejorar mi sitio web<small>Gratis y sin compromiso</small></button>
+                <p class="er" id="s-err" role="alert" hidden>No se ha podido enviar. <a href={waWeb} target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.</p>
+              </div>
+            </form>
+            <div class="fo-f" id="s-no" hidden>
+              <h2 tabindex="-1" id="s-no-t">Ahora mismo no encaja</h2>
+              <p id="s-motivo"></p>
+              <p data-no="ebook">Llévate nuestro ebook gratis y empieza por tu cuenta.</p>
+              <button type="button" class="bt tinta" data-no="ebook" data-ebook data-cta="filtro-ebook">Descargar el ebook</button>
+              <button type="button" class="bt tinta" data-no="enlace" id="s-copiar" data-cta="filtro-enlace">Copiar el enlace</button>
+              <button type="button" class="li" id="s-cambiar">Cambiar mi respuesta</button>
+            </div>
+            <div class="fo-f" id="s-fin" role="status" hidden>
+              <svg class="fo-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"></path></svg>
+              <h2 tabindex="-1">Recibido. Nos ponemos con tu web.</h2>
+              <p>Te escribimos por WhatsApp en menos de 24 horas para empezar.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="ejemplos" class="sec">
+        <div class="caja">
+          <div class="tit">
+            <h2 class="t1">Así se ve una web que da citas.</h2>
+            <div class="tabs" role="group" aria-label="Elige un tratamiento">{webs.map((w, i) => <button type="button" data-web={w.k} aria-pressed={i === 0 ? 'true' : 'false'}>{w.t}</button>)}</div>
+          </div>
+          <div class="esc">
+            {webs.map((w, i) => (
+              <div class="esc-w" data-ver={w.k} hidden={i > 0}>
+                <div class="nav"><p aria-hidden="true"><i></i><i></i><i></i><span>tuclinica.es/{w.k}</span></p><Image src={w.d} alt={`Ejemplo de página de ${w.t.toLowerCase()} en el ordenador`} widths={[700, 1100, 1680]} sizes="(max-width: 959px) 94vw, 1060px" loading={i === 0 ? 'eager' : 'lazy'} /></div>
+                <div class="mov"><Image src={w.m} alt={`La misma página de ${w.t.toLowerCase()} en el móvil`} widths={[300, 520, 780]} sizes="(max-width: 959px) 40vw, 290px" loading={i === 0 ? 'eager' : 'lazy'} /></div>
+              </div>
+            ))}
+          </div>
+          <ol class="por">
+            <li><b>Habla del problema del paciente.</b> No de los años que lleva abierta la clínica.</li>
+            <li><b>Tiene un solo botón.</b> Abre WhatsApp y está siempre a la vista.</li>
+            <li><b>Cuenta la primera visita.</b> El paciente sabe a qué viene antes de escribir.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="recibes" class="sec niebla">
+        <div class="caja pre">
+          <div>
+            <h2 class="t1">Como en tu clínica, primero el presupuesto.</h2>
+            <ol class="fas">{fases.map((f) => <li><b>{f.t}</b><p>{f.d}</p></li>)}</ol>
+          </div>
+          <article class="doc" aria-label="Presupuesto del rediseño">
+            <header><b>Presupuesto</b><span>Plazo: 7 días</span></header>
+            <dl>
+              <div><dt>Paciente</dt><dd>La web de tu clínica</dd></div>
+              <div><dt>Motivo de la visita</dt><dd>Recibe visitas, pero casi nadie pide cita</dd></div>
+            </dl>
+            <ul>{partidas.map((p) => <li><span>{p}</span><b>Incluido</b></li>)}</ul>
+            <p class="tot"><span>Total</span><s>5.000&nbsp;€</s><b>0&nbsp;€</b></p>
+            <a class="bt g" href="#formulario" data-ambar data-cta="presupuesto-formulario">Quiero mejorar mi sitio web<small>Aceptar el presupuesto de 0&nbsp;€</small></a>
+            <p class="nota">Implementar el diseño va aparte. Te lo decimos ahora, no al final.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="faq" class="sec">
+        <div class="caja faq">
+          <div>
+            <h2 class="t1">Antes de pedirlo</h2>
+            <div class="jo"><Image src={jose} alt="Jose Whittembury" width={208} loading="lazy" /><p><b>Jose Whittembury</b>Fundador de HackDental. Es quien repasa el diseño contigo.</p></div>
+          </div>
+          <Preguntas lista={faq} />
+        </div>
+      </section>
+
+      <section id="cierre" class="oscuro cie">
+        <div class="caja">
+          <h2>Tus pacientes pasan revisión cada año. <span>¿Y tu web?</span></h2>
+          <a class="bt g" href="#formulario" data-ambar data-cta="cierre-formulario">Quiero mejorar mi sitio web<small>Valorado en 5.000&nbsp;€. Gratis.</small></a>
+        </div>
+      </section>
+    </main>
+
+    <Pie inicio="/alternativa" enlaces={[['HackDental', '/alternativa'], ['Ebook', '#ebook'], ['Aviso legal', '/politicas'], ['Privacidad', '/politicas'], ['Cookies', '/politicas#cookies-hoy']]} />
+    <div class="barra" id="stick"><a class="bt" href="#formulario" data-cta="barra-formulario">Quiero mejorar mi sitio web</a></div>
+    <Ebook />
+  </div>
+  <script>
+    import '../../alternativa/solicitud.js';
+  </script>
+</SiteLayout>

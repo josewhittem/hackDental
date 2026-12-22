@@ -1,0 +1,112 @@
+---
+// Compara la versión actual con la alternativa (src/alternativa), una al lado de la otra. Página interna: no sale en Google ni cuenta visitas.
+import '@fontsource-variable/mona-sans/wdth.css';
+import '../alternativa/base.css';
+import logo from '../assets/site/logo-tinta.svg';
+
+const paginas = [
+  { k: 'home', t: 'Home', a: '/', b: '/alternativa' },
+  { k: 'rediseno', t: 'Rediseño web', a: '/rediseno-solicitud', b: '/alternativa/rediseno-solicitud' },
+];
+const lados = [{ k: 'a', t: 'Actual' }, { k: 'b', t: 'Alternativa' }] as const;
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comparar versiones · HackDental</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+  <div class="alt cmp" id="cmp" data-pagina="home" data-vista="escritorio" data-lado="b" data-rutas={JSON.stringify(Object.fromEntries(paginas.map((p) => [p.k, { a: p.a, b: p.b }])))}>
+    <header>
+      <img src={logo.src} alt="HackDental" width="164" height="24">
+      <div class="gr" role="group" aria-label="Página">{paginas.map((p, i) => <button type="button" data-op="pagina" data-v={p.k} aria-pressed={i === 0 ? 'true' : 'false'}>{p.t}</button>)}</div>
+      <div class="gr" role="group" aria-label="Tamaño de pantalla"><button type="button" data-op="vista" data-v="escritorio" aria-pressed="true">Escritorio</button><button type="button" data-op="vista" data-v="movil" aria-pressed="false">Móvil</button></div>
+      <div class="gr solo-m" role="group" aria-label="Versión">{lados.map((l) => <button type="button" data-op="lado" data-v={l.k} aria-pressed={l.k === 'b' ? 'true' : 'false'}>{l.t}</button>)}</div>
+    </header>
+    <main>
+      {lados.map((l) => (
+        <section data-l={l.k}>
+          <p><b>{l.t}</b><a href="/" target="_blank" rel="noopener" data-abrir={l.k}>Abrir</a></p>
+          <div class="ma"><iframe title={`Versión ${l.t.toLowerCase()}`} data-marco={l.k}></iframe></div>
+        </section>
+      ))}
+    </main>
+  </div>
+  <style>
+    .cmp { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; background: #d6d0e4; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 24px; }
+    header img { width: 148px; height: auto; margin-right: auto; }
+    .gr { display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgb(255 255 255 / .55); }
+    .gr button { min-height: 44px; padding: 0 20px; border-radius: 99px; font-size: .9375rem; font-weight: 620; color: var(--gris); }
+    .gr button[aria-pressed='true'] { background: var(--tinta); color: #fff; }
+    .solo-m { display: none; }
+    main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 4px 24px 24px; }
+    section { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    section p { display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px 10px; }
+    section b { font-size: 1.25rem; font-weight: 700; letter-spacing: -.025em; }
+    section a { padding: 6px 0; font-size: .9375rem; font-weight: 580; text-underline-offset: 4px; }
+    .ma { position: relative; flex: 1; min-height: 0; border-radius: 14px; background: #fff; box-shadow: 0 24px 50px -24px rgb(27 20 51 / .5); overflow: hidden; }
+    [data-vista='movil'] .ma { flex: 0 1 844px; width: 390px; max-width: 100%; margin: 0 auto; border-radius: 34px; box-shadow: 0 0 0 8px #0b0718, 0 30px 60px -20px rgb(27 20 51 / .6); }
+    [data-vista='movil'] section p { width: 390px; max-width: 100%; margin: 0 auto; }
+    [data-vista='movil'] main { grid-template-columns: repeat(2, minmax(0, 460px)); justify-content: center; padding-bottom: 36px; }
+    iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
+    @media (max-width: 959.98px) {
+      .solo-m { display: flex; }
+      header { padding: 12px 14px 14px; gap: 8px; }
+      header img { display: none; }
+      .gr { flex: 1 1 100%; }
+      .gr button { flex: 1; padding: 0 8px; text-align: center; }
+      main, [data-vista='movil'] main { grid-template-columns: 1fr; gap: 0; padding: 0 14px 16px; }
+      [data-lado='a'] [data-l='b'], [data-lado='b'] [data-l='a'] { display: none; }
+      section p { display: none; }
+      [data-vista='movil'] .ma { flex: 1; width: 100%; border-radius: 14px; box-shadow: none; }
+    }
+  </style>
+  <script>
+    const cmp = document.getElementById('cmp')!;
+    const rutas = JSON.parse(cmp.dataset.rutas!) as Record<string, Record<string, string>>;
+    const marcos = [...cmp.querySelectorAll<HTMLIFrameElement>('[data-marco]')];
+    const ANCHO: Record<string, number> = { escritorio: 1440, movil: 390 };
+
+    // Cada página se pinta a su ancho real y se encoge hasta caber en su panel
+    function medir() {
+      const w = ANCHO[cmp.dataset.vista!];
+      marcos.forEach((f) => {
+        const c = f.parentElement!;
+        if (!c.clientWidth) return;
+        const k = Math.min(1, c.clientWidth / w);
+        f.style.width = `${Math.max(w, c.clientWidth)}px`;
+        f.style.height = `${c.clientHeight / k}px`;
+        f.style.transform = k < 1 ? `scale(${k})` : '';
+      });
+    }
+    function cargar() {
+      const r = rutas[cmp.dataset.pagina!];
+      marcos.forEach((f) => { f.src = `${r[f.dataset.marco!]}?ab=ver:a`; }); // con ?ab=… la visita no cuenta en el panel
+      cmp.querySelectorAll<HTMLAnchorElement>('[data-abrir]').forEach((a) => { a.href = r[a.dataset.abrir!]; });
+    }
+    // El aviso de cookies taparía media pantalla en cada panel
+    marcos.forEach((f) => f.addEventListener('load', () => {
+      const d = f.contentDocument;
+      if (d?.head) d.head.append(Object.assign(d.createElement('style'), { textContent: '.hdck{display:none!important}' }));
+    }));
+    cmp.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('[data-op]');
+      if (!b) return;
+      cmp.dataset[b.dataset.op!] = b.dataset.v;
+      b.parentElement!.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      medir();
+      if (b.dataset.op === 'pagina') cargar();
+    });
+    // En el teléfono se empieza por la vista de móvil
+    if (innerWidth < 700) cmp.querySelector<HTMLButtonElement>('[data-v="movil"]')!.click();
+    addEventListener('resize', medir);
+    medir();
+    cargar();
+  </script>
+</body>
+</html>

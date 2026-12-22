@@ -37,6 +37,8 @@ export interface PageDef {
 
 const cta = (key: string, label: string, zone: string, o: Partial<Target> = {}): Target =>
   ({ key, label, zone, sel: `[data-cta="${key}"]`, mode: 'cta', text: true, ...o });
+/** Botón de la alternativa: se mide, pero no entra en pruebas de texto ni de estilo */
+const alt = (key: string, label: string, zone: string): Target => cta(key, label, zone, { text: false });
 const seatHint = 'Usa {n} para el número de plazas libres. Este texto se ve en todos los estados del cupo, también cuando está completo.';
 const hlHint = 'Pon entre *asteriscos* la parte en morado y usa | para un salto de línea.';
 
@@ -91,6 +93,55 @@ export const pages: PageDef[] = [
       cta('filtro-continuar', 'Botón «Continuar» del filtro', 'pedir'),
       cta('solicitud-enviar', 'Botón de enviar del formulario', 'pedir'),
       cta('faq-formulario', 'Botón de «Antes de pedirlo»', 'faq', { style: true }),
+    ],
+  },
+  // Alternativa de las dos landings (src/alternativa): se mide igual que las actuales; las pruebas de texto y estilo se hacen sobre las actuales
+  {
+    path: '/alternativa',
+    label: 'Home (alternativa)',
+    sections: [
+      { key: 'top', label: 'Hero con la agenda', sel: '#top' },
+      { key: 'como', label: 'Del anuncio al sillón', sel: '#como' },
+      { key: 'anuncios', label: 'Anuncios', sel: '#anuncios' },
+      { key: 'test', label: 'Test: ¿por qué tu agenda tiene huecos?', sel: '#test' },
+      { key: 'jose', label: 'Soy Jose', sel: '#jose' },
+      { key: 'recursos', label: 'Empieza gratis', sel: '#recursos' },
+      { key: 'faq', label: 'Preguntas', sel: '#faq' },
+      { key: 'contacto', label: 'Cierre', sel: '#contacto' },
+    ],
+    targets: [
+      alt('cabecera-plaza', 'Botón de la cabecera', 'cabecera'),
+      alt('hero-plaza', 'Botón del hero (abre WhatsApp)', 'top'),
+      alt('test-rediseno', 'Test: rediseño gratis', 'test'),
+      alt('test-ebook', 'Test: ebook', 'test'),
+      alt('recursos-rediseno', 'Empieza gratis: rediseño', 'recursos'),
+      alt('recursos-ebook', 'Empieza gratis: ebook', 'recursos'),
+      alt('contacto-whatsapp', 'Botón del cierre (abre WhatsApp)', 'contacto'),
+      alt('barra-plaza', 'Barra del móvil (abre WhatsApp)', 'barra-fija'),
+      alt('popup-enviar', 'Botón del pop-up del ebook', 'popup-ebook'),
+      alt('pie-ebook', 'Pie: «Ebook»', 'pie'),
+    ],
+  },
+  {
+    path: '/alternativa/rediseno-solicitud',
+    label: 'Rediseño web gratis (alternativa)',
+    sections: [
+      { key: 'top', label: 'Hero con el formulario', sel: '#top' },
+      { key: 'ejemplos', label: 'Así se ve una web que da citas', sel: '#ejemplos' },
+      { key: 'recibes', label: 'Presupuesto', sel: '#recibes' },
+      { key: 'faq', label: 'Antes de pedirlo', sel: '#faq' },
+      { key: 'cierre', label: 'Cierre', sel: '#cierre' },
+    ],
+    targets: [
+      alt('cabecera-formulario', 'Botón de la cabecera', 'cabecera'),
+      alt('solicitud-enviar', 'Botón de enviar del formulario', 'top'),
+      alt('filtro-ebook', 'No encaja: ebook', 'top'),
+      alt('filtro-enlace', 'Decide otra persona: copiar el enlace', 'top'),
+      alt('presupuesto-formulario', 'Botón del presupuesto', 'recibes'),
+      alt('cierre-formulario', 'Botón del cierre', 'cierre'),
+      alt('barra-formulario', 'Barra del móvil', 'barra-fija'),
+      alt('popup-enviar', 'Botón del pop-up del ebook', 'popup-ebook'),
+      alt('pie-ebook', 'Pie: «Ebook»', 'pie'),
     ],
   },
 ];

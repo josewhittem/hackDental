@@ -14,7 +14,7 @@ Landing page de alta conversión para clínicas dentales que buscan potenciar su
 
 - **[Astro](https://astro.build/)** - Páginas estáticas + funciones de Vercel para `/ab` y `/api/*`
 - **Upstash Redis** - Leads, visitas y pruebas A/B
-- **Google Fonts** - Poppins
+- **Google Fonts** - Poppins (la alternativa usa Mona Sans, servida desde el propio sitio)
 
 ## 📁 Estructura del Proyecto
 
@@ -45,6 +45,17 @@ Hay dos páginas públicas de venta: la home `/` y la landing `/rediseno-solicit
 - Las antiguas `/rediseno-web` y `/rediseno-formulario` ya no existen: redirigen (301) a `/rediseno-solicitud` desde `vercel.json`.
 - Los formularios (ebook y la landing) envían a `/api/lead`, una función de Vercel del propio repo: guarda el lead en Upstash Redis, lo puntúa (A/B/C), avisa a Jose y manda los eventos a Meta. Todo está explicado en `docs/backend.md`. No hay n8n.
 - Botones principales marcados con `data-cta="sección-destino"` y secciones con `id`, para medición y pruebas A/B.
+
+## 🆚 Alternativa de las dos landings
+
+Segunda versión completa de la home y de la landing, para compararla con la actual. No se indexa, no está en el sitemap y no toca las páginas actuales.
+
+- `/comparar`: la actual y la alternativa lado a lado, en escritorio y en móvil.
+- `/alternativa` y `/alternativa/rediseno-solicitud`: las dos páginas (`src/pages/alternativa/`). Envían los formularios a la misma `/api/lead` y se miden en `/ab` como páginas propias.
+- `src/alternativa/base.css`: letra (Mona Sans, servida desde el propio sitio), paleta, espacios, sombras y botones. Las medidas y los colores se cambian ahí, en las variables del principio.
+- `src/alternativa/tratamientos.js`: textos, colores y agenda de implantes, ortodoncia y carillas. El tratamiento elegido en el hero cambia la página y el mensaje de WhatsApp.
+- `src/alternativa/diagnostico.js`: preguntas y resultados del test. `cupo.js`: plazas y cuenta atrás (los datos siguen en `src/data/site.ts`).
+- `src/assets/alternativa/`: fotos y las tres webs de ejemplo (clínicas ficticias).
 
 ## 🚀 Instalación
 

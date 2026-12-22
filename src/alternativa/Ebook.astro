@@ -1,0 +1,43 @@
+---
+// Ventana del ebook: correo y web de la clínica. Se abre con cualquier botón [data-ebook].
+import { Image } from 'astro:assets';
+import portada from '../assets/site/ebook-cover.webp';
+---
+<dialog class="eb" id="pop" aria-labelledby="pop-h">
+  <button type="button" class="eb-x" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+  <div class="eb-i" aria-hidden="true"><Image src={portada} alt="" width={260} loading="lazy" /></div>
+  <div class="eb-t">
+    <h2 class="t2" id="pop-h">Llévate gratis «Secretos millonarios del marketing dental»</h2>
+    <p class="nota">77 páginas de Jose Whittembury para dueños de clínicas dentales. Se empieza desde cero.</p>
+    <form id="pop-form">
+      <label for="p-mail">Tu correo<input id="p-mail" type="email" name="email" placeholder="nombre@tuclinica.es" autocomplete="email" required></label>
+      <label for="p-web">Web de tu clínica (opcional)<input id="p-web" type="text" name="website" inputmode="url" placeholder="www.tuclinica.es" autocomplete="url"></label>
+      <input class="trampa" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" class="bt" data-cta="popup-enviar">Enviarme el ebook</button>
+      <p class="eb-err" role="alert" hidden></p>
+    </form>
+    <div class="eb-ok" role="status" hidden>
+      <p><b>Te lo mando al correo.</b> Si no te llega, descárgalo aquí:</p>
+      <a class="bt tinta" href="#" target="_blank" rel="noopener" data-cta="popup-descargar">Descargar el ebook (PDF)</a>
+    </div>
+  </div>
+</dialog>
+<style>
+  .eb { width: min(820px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: var(--r3); background: var(--blanco); color: var(--tinta); box-shadow: var(--s3); overflow: auto; }
+  .eb[open] { display: grid; grid-template-columns: 300px 1fr; }
+  .eb::backdrop { background: rgb(23 15 46 / .72); }
+  .eb-x { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+  .eb-x svg { width: 20px; height: 20px; fill: none; stroke: var(--gris); stroke-width: 2.4; stroke-linecap: round; }
+  .eb-i { display: grid; place-items: center; background: var(--niebla); padding: 24px; }
+  .eb-t { padding: 48px 40px 40px; }
+  .eb-t .nota { margin-top: 12px; }
+  form { display: grid; gap: 16px; margin-top: 24px; }
+  label { display: grid; gap: 6px; font-size: .9375rem; font-weight: 600; }
+  input { width: 100%; min-height: 52px; padding: 0 16px; border: 1.5px solid #cbc5da; border-radius: var(--r1); background: #fff; font-size: 1.0625rem; font-weight: 450; }
+  input::placeholder { color: #857f99; }
+  input:focus { outline: none; border-color: var(--violeta); box-shadow: 0 0 0 3px rgb(92 23 211 / .18); }
+  .trampa { position: absolute; left: -9999px; width: 1px; min-height: 1px; height: 1px; }
+  .eb-err { color: #b3261e; font-size: .9375rem; font-weight: 550; }
+  .eb-ok { display: grid; gap: 16px; margin-top: 24px; }
+  @media (max-width: 759.98px) { .eb[open] { grid-template-columns: 1fr; } .eb-i { display: none; } .eb-t { padding: 56px 22px 28px; } }
+</style>
