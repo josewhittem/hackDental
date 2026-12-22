@@ -48,10 +48,11 @@ Hay dos páginas públicas de venta: la home `/` y la landing `/rediseno-solicit
 
 ## 🆚 Alternativa de las dos landings
 
-Segunda versión completa de la home y de la landing, para compararla con la actual. No se indexa, no está en el sitemap y no toca las páginas actuales.
+Segunda versión completa de la home y de la landing, con y sin curvas entre secciones, para compararla con la actual. No se indexa, no está en el sitemap y no toca las páginas actuales.
 
-- `/comparar`: la actual y la alternativa lado a lado, en escritorio y en móvil.
-- `/alternativa` y `/alternativa/rediseno-solicitud`: las dos páginas (`src/pages/alternativa/`). Envían los formularios a la misma `/api/lead` y se miden en `/ab` como páginas propias.
+- `/comparar`: dos versiones a elegir (actual, alternativa, con curvas) lado a lado, en escritorio y en móvil.
+- `/alternativa` y `/alternativa/rediseno-solicitud`: las dos páginas (`src/alternativa/Home.astro` y `Solicitud.astro`). Envían los formularios a la misma `/api/lead` y se miden en `/ab` como páginas propias.
+- `/alternativa/curva` y `/alternativa/curva/rediseno-solicitud`: las mismas páginas con la opción `curva`. Las curvas son `Curva.astro` y `curva.css`; crecen con el scroll y se quedan quietas si el navegador no lo admite o si se pide menos movimiento.
 - `src/alternativa/base.css`: letra (Mona Sans, servida desde el propio sitio), paleta, espacios, sombras y botones. Las medidas y los colores se cambian ahí, en las variables del principio.
 - `src/alternativa/tratamientos.js`: textos, colores y agenda de implantes, ortodoncia y carillas. El tratamiento elegido en el hero cambia la página y el mensaje de WhatsApp.
 - `src/alternativa/diagnostico.js`: preguntas y resultados del test. `cupo.js`: plazas y cuenta atrás (los datos siguen en `src/data/site.ts`).

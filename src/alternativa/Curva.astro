@@ -1,0 +1,15 @@
+---
+// Paso de una sección a la siguiente: la hoja se dobla. La curva crece con el scroll (curva.css).
+// sube: la sección que llega se levanta · baja: la que se va cuelga sobre la siguiente · sobre: como «sube», pero encima del final del hero
+interface Props { tipo: 'sube' | 'baja' | 'sobre'; de: 'blanco' | 'niebla' | 'noche'; a: 'blanco' | 'niebla' | 'noche'; luz?: boolean }
+const { tipo, de, a, luz = false } = Astro.props;
+const [fondo, hoja] = tipo === 'baja' ? [a, de] : [de, a];
+const arco = 'M0 100Q50 -100 100 100Z';
+---
+<div class:list={['cv', `cv-${tipo}`, luz ? 'cv-luz' : 'cv-suave']} style={`--fondo: var(--${fondo}); --hoja: var(--${hoja})`} aria-hidden="true">
+  <div class="cv-m">
+    {luz && <svg class="cv-1" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={arco}></path></svg>}
+    <svg class="cv-2" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={arco}></path></svg>
+    <svg class="cv-3" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={arco}></path></svg>
+  </div>
+</div>
