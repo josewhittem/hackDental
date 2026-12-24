@@ -52,8 +52,8 @@
 .jp { container-type: inline-size; position: relative; aspect-ratio: 688 / 720; border-radius: var(--r3); background: radial-gradient(80% 70% at 50% 40%, var(--tto-vivo), var(--tto) 75%); box-shadow: 0 40px 80px -36px var(--tto); overflow: clip; }
 .jos .jp img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; border-radius: 0; }
 .jp-t { container-type: inline-size; position: absolute; inset: 3% 0 0; font-size: clamp(5rem, 9vw, 8.25rem); font-weight: 760; line-height: 1.02; letter-spacing: -.05em; }
-.jp-t p { display: flex; width: max-content; max-width: none; color: rgb(255 255 255 / .22); animation: letras 46s linear infinite; }
-.jp-t p:nth-child(2) { animation-direction: reverse; animation-duration: 54s; }
+.jos .jp-t p { display: flex; width: max-content; max-width: none; color: rgb(255 255 255 / .22); animation: letras 46s linear infinite; }
+.jos .jp-t p:nth-child(2) { animation-direction: reverse; animation-duration: 54s; }
 .jp-t p span { padding-right: .28em; }
 @keyframes letras { to { transform: translateX(-50%); } }
 .alt[data-tto='implantes'] .jp-t [data-k='implantes'], .alt[data-tto='ortodoncia'] .jp-t [data-k='ortodoncia'], .alt[data-tto='carillas'] .jp-t [data-k='carillas'] { color: rgb(255 255 255 / .5); }
