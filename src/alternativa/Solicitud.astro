@@ -1,6 +1,6 @@
 ---
 // ALTERNATIVA de la landing del rediseño gratis. Concepto: la revisión y el presupuesto, pero de la web. La pintan
-// /alternativa/rediseno-solicitud y, con `curva`, /alternativa/curva/rediseno-solicitud. El formulario va en el hero, con una
+// /alternativa/rediseno-solicitud, /alternativa/curva/… (`curva`) y /alternativa/viva/… (`viva`). El formulario va en el hero, con una
 // pregunta por pantalla. Reglas del filtro: src/scripts/solicitud-logica.js.
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -8,8 +8,11 @@ import '@fontsource-variable/mona-sans/wdth.css';
 import './base.css';
 import './solicitud.css';
 import './curva.css';
+import './viva.css';
 import Curva from './Curva.astro';
 import Cabecera from './Cabecera.astro';
+import CintaWebs from './CintaWebs.astro';
+import Rodeo from './Rodeo.astro';
 import Preguntas from './Preguntas.astro';
 import Pie from './Pie.astro';
 import Ebook from './Ebook.astro';
@@ -17,6 +20,9 @@ import { wa } from '../data/site';
 import wImplantes from '../assets/alternativa/web-implantes.webp';
 import wOrtodoncia from '../assets/alternativa/web-ortodoncia.webp';
 import wCarillas from '../assets/alternativa/web-carillas.webp';
+import aImplantes from '../assets/alternativa/web-implantes-antes.webp';
+import aOrtodoncia from '../assets/alternativa/web-ortodoncia-antes.webp';
+import aCarillas from '../assets/alternativa/web-carillas-antes.webp';
 import mImplantes from '../assets/alternativa/web-implantes-movil.webp';
 import mOrtodoncia from '../assets/alternativa/web-ortodoncia-movil.webp';
 import mCarillas from '../assets/alternativa/web-carillas-movil.webp';
@@ -25,17 +31,19 @@ import fOrtodoncia from '../assets/alternativa/anuncio-ortodoncia.webp';
 import fCarillas from '../assets/alternativa/anuncio-carillas.webp';
 import jose from '../assets/site/jose-face.webp';
 
-/** `curva`: las secciones se doblan unas sobre otras y el presupuesto va sobre fondo oscuro */
-interface Props { curva?: boolean }
-const { curva = false } = Astro.props;
-const base = curva ? '/alternativa/curva' : '/alternativa';
+/** `curva`: las secciones se doblan unas sobre otras y el presupuesto va sobre fondo oscuro.
+    `viva`: además, más color y las webs pasan por delante de Jose */
+interface Props { curva?: boolean; viva?: boolean }
+const { viva = false } = Astro.props;
+const curva = viva || Astro.props.curva;
+const base = viva ? '/alternativa/viva' : curva ? '/alternativa/curva' : '/alternativa';
 const clay = import.meta.glob<{ default: ImageMetadata }>('../assets/site/filtro-*.webp', { eager: true });
 const fig = (n: string) => clay[`../assets/site/filtro-${n}.webp`].default;
 
 const webs = [
-  { k: 'implantes', t: 'Implantes', d: wImplantes, m: mImplantes },
-  { k: 'ortodoncia', t: 'Ortodoncia', d: wOrtodoncia, m: mOrtodoncia },
-  { k: 'carillas', t: 'Carillas', d: wCarillas, m: mCarillas },
+  { k: 'implantes', t: 'Implantes', a: aImplantes, d: wImplantes, m: mImplantes },
+  { k: 'ortodoncia', t: 'Ortodoncia', a: aOrtodoncia, d: wOrtodoncia, m: mOrtodoncia },
+  { k: 'carillas', t: 'Carillas', a: aCarillas, d: wCarillas, m: mCarillas },
 ];
 // Cada opción: [valor, texto, imagen, es foto]
 const preguntas = [
@@ -64,7 +72,7 @@ const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi 
   noindex
   fuentes="propias"
 >
-  <div class:list={["alt", { curva }]} id="alt" data-tto="implantes">
+  <div class:list={["alt", { curva, viva }]} id="alt" data-tto="implantes">
     <Cabecera inicio={base}><a class="bt vuelve" href="#formulario" data-cta="cabecera-formulario">Quiero mejorar mi sitio web</a></Cabecera>
 
     <main>
@@ -75,7 +83,7 @@ const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi 
             <h1>Rediseñamos tu web en 7&nbsp;días. <span>Gratis.</span></h1>
             <p class="guia">Especialistas en marketing dental diseñamos tu nueva home y la página del tratamiento que quieres llenar.</p>
             <ul class="rh-l"><li>Valorado en 5.000&nbsp;€</li><li>Sin compromiso</li><li>El diseño es tuyo</li></ul>
-            <div class="rh-m" aria-hidden="true">{webs.map((w) => <Image src={w.d} alt="" widths={[260, 520]} sizes="230px" loading="eager" />)}</div>
+            {!viva && <div class="rh-m" aria-hidden="true">{webs.map((w) => <Image src={w.d} alt="" widths={[260, 520]} sizes="230px" loading="eager" />)}</div>}
           </div>
 
           <div class="fo" id="formulario" data-ambar>
@@ -123,6 +131,7 @@ const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi 
             </div>
           </div>
         </div>
+        {viva && <CintaWebs webs={webs.map((w) => ({ k: w.k, antes: w.a, despues: w.d }))} />}
         {curva && <Curva tipo="sobre" de="noche" a="blanco" luz />}
       </section>
 
@@ -163,7 +172,7 @@ const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi 
               <div><dt>Motivo de la visita</dt><dd>Recibe visitas, pero casi nadie pide cita</dd></div>
             </dl>
             <ul>{partidas.map((p) => <li><span>{p}</span><b>Incluido</b></li>)}</ul>
-            <p class="tot"><span>Total</span><s>5.000&nbsp;€</s><b>0&nbsp;€</b></p>
+            <p class="tot"><span>Total</span><s>5.000&nbsp;€</s>{viva ? <Rodeo><b>0&nbsp;€</b></Rodeo> : <b>0&nbsp;€</b>}</p>
             <a class="bt g" href="#formulario" data-ambar data-cta="presupuesto-formulario">Quiero mejorar mi sitio web<small>Aceptar el presupuesto de 0&nbsp;€</small></a>
             <p class="nota">Implementar el diseño va aparte. Te lo decimos ahora, no al final.</p>
           </article>
@@ -182,7 +191,7 @@ const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi 
         </div>
       </section>
 
-      {curva && <Curva tipo="sube" de="blanco" a="noche" luz />}
+      {curva && <Curva tipo="sube" de="blanco" a={viva ? 'tto' : 'noche'} luz />}
 
       <section id="cierre" class="oscuro cie">
         <div class="caja">

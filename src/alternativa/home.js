@@ -17,6 +17,8 @@ function elegir(k) {
   void palabra.offsetWidth;
   palabra.classList.add('va');
   todos('[data-tto-ir]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ttoIr === k)));
+  // La agenda viva se vuelve a llenar de lado a lado con el tratamiento nuevo
+  todos('[data-llena]').forEach((e) => { e.classList.add('quieta'); void e.offsetWidth; e.classList.remove('quieta'); });
   todos('.ci.on').forEach((c) => { c.firstElementChild.textContent = t.cita; c.lastElementChild.textContent = t[c.dataset.k]; });
   todos('[data-tto-txt]').forEach((e) => { e.textContent = t[e.dataset.ttoTxt]; });
   const url = `https://wa.me/${raiz.dataset.tel}?text=${encodeURIComponent(mensaje(k))}`;

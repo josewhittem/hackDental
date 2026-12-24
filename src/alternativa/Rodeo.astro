@@ -1,0 +1,9 @@
+---
+// Un círculo a rotulador alrededor de lo importante. Se dibuja al llegar con el scroll (viva.css). Uno por página
+interface Props { style?: string; caja?: boolean }
+const { style, caja = false } = Astro.props;
+const d = caja
+  ? 'M204 9C140 1 56 3 22 12C3 20 2 98 22 108C92 119 220 117 279 108C298 99 298 22 278 12C232 1 150 3 88 14'
+  : 'M214 14C150 -2 52 6 20 40C-12 76 54 110 146 112C236 114 298 88 290 52C282 20 196 6 108 16';
+---
+<span class="ro" style={style}><slot /><svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d={d}></path></svg></span>

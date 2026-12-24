@@ -1,7 +1,7 @@
 ---
 // Paso de una sección a la siguiente: la hoja se dobla. La curva crece con el scroll (curva.css).
 // sube: la sección que llega se levanta · baja: la que se va cuelga sobre la siguiente · sobre: como «sube», pero encima del final del hero
-interface Props { tipo: 'sube' | 'baja' | 'sobre'; de: 'blanco' | 'niebla' | 'noche'; a: 'blanco' | 'niebla' | 'noche'; luz?: boolean }
+interface Props { tipo: 'sube' | 'baja' | 'sobre'; de: 'blanco' | 'niebla' | 'noche'; a: 'blanco' | 'niebla' | 'noche' | 'tto'; luz?: boolean }
 const { tipo, de, a, luz = false } = Astro.props;
 const [fondo, hoja] = tipo === 'baja' ? [a, de] : [de, a];
 const arco = 'M0 100Q50 -100 100 100Z';

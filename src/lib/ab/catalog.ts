@@ -93,10 +93,11 @@ const alternativa: PageDef[] = [
     ],
   },
 ];
-/** Las mismas dos páginas con las secciones curvadas (/alternativa/curva) */
-const alternativas = [...alternativa, ...alternativa.map((p) => ({
-  ...p, path: p.path.replace('/alternativa', '/alternativa/curva'), label: p.label.replace('(alternativa)', '(alternativa con curvas)'),
-}))];
+/** Las mismas dos páginas en otra versión: con curvas (/alternativa/curva) o viva (/alternativa/viva) */
+const version = (ruta: string, nombre: string): PageDef[] => alternativa.map((p) => ({
+  ...p, path: p.path.replace('/alternativa', `/alternativa/${ruta}`), label: p.label.replace('(alternativa)', `(alternativa ${nombre})`),
+}));
+const alternativas = [...alternativa, ...version('curva', 'con curvas'), ...version('viva', 'viva')];
 
 export const pages: PageDef[] = [
   {

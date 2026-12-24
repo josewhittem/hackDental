@@ -1,16 +1,16 @@
 ---
-// Compara dos versiones, una al lado de la otra: la actual, la alternativa y la alternativa con curvas (src/alternativa). Página interna: no sale en Google ni cuenta visitas.
+// Compara dos versiones, una al lado de la otra: la actual, la alternativa, la misma con curvas y la viva (src/alternativa). Página interna: no sale en Google ni cuenta visitas.
 import '@fontsource-variable/mona-sans/wdth.css';
 import '../alternativa/base.css';
 import logo from '../assets/site/logo-tinta.svg';
 
 const paginas = [
-  { k: 'home', t: 'Home', a: '/', b: '/alternativa', c: '/alternativa/curva' },
-  { k: 'rediseno', t: 'Rediseño web', a: '/rediseno-solicitud', b: '/alternativa/rediseno-solicitud', c: '/alternativa/curva/rediseno-solicitud' },
+  { k: 'home', t: 'Home', a: '/', b: '/alternativa', c: '/alternativa/curva', d: '/alternativa/viva' },
+  { k: 'rediseno', t: 'Rediseño web', a: '/rediseno-solicitud', b: '/alternativa/rediseno-solicitud', c: '/alternativa/curva/rediseno-solicitud', d: '/alternativa/viva/rediseno-solicitud' },
 ];
-const versiones = [{ k: 'a', t: 'Actual' }, { k: 'b', t: 'Alternativa' }, { k: 'c', t: 'Con curvas' }];
+const versiones = [{ k: 'a', t: 'Actual' }, { k: 'b', t: 'Alternativa' }, { k: 'c', t: 'Con curvas' }, { k: 'd', t: 'Viva' }];
 /** En el teléfono solo se ve el panel derecho */
-const paneles = [{ k: 'izq', t: 'Panel izquierdo', v: 'b' }, { k: 'der', t: 'Panel derecho', v: 'c' }];
+const paneles = [{ k: 'izq', t: 'Panel izquierdo', v: 'c' }, { k: 'der', t: 'Panel derecho', v: 'd' }];
 ---
 <!doctype html>
 <html lang="es">
@@ -22,7 +22,7 @@ const paneles = [{ k: 'izq', t: 'Panel izquierdo', v: 'b' }, { k: 'der', t: 'Pan
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
-  <div class="alt cmp" id="cmp" data-pagina="home" data-vista="escritorio" data-izq="b" data-der="c" data-rutas={JSON.stringify(Object.fromEntries(paginas.map((p) => [p.k, { a: p.a, b: p.b, c: p.c }])))}>
+  <div class="alt cmp" id="cmp" data-pagina="home" data-vista="escritorio" data-izq="c" data-der="d" data-rutas={JSON.stringify(Object.fromEntries(paginas.map((p) => [p.k, { a: p.a, b: p.b, c: p.c, d: p.d }])))}>
     <header>
       <img src={logo.src} alt="HackDental" width="164" height="24">
       <div class="gr" role="group" aria-label="Página">{paginas.map((p, i) => <button type="button" data-op="pagina" data-v={p.k} aria-pressed={i === 0 ? 'true' : 'false'}>{p.t}</button>)}</div>
@@ -54,14 +54,14 @@ const paneles = [{ k: 'izq', t: 'Panel izquierdo', v: 'b' }, { k: 'der', t: 'Pan
     .ma { position: relative; flex: 1; min-height: 0; border-radius: 14px; background: #fff; box-shadow: 0 24px 50px -24px rgb(27 20 51 / .5); overflow: hidden; }
     [data-vista='movil'] .ma { flex: 0 1 844px; width: 390px; max-width: 100%; margin: 0 auto; border-radius: 34px; box-shadow: 0 0 0 8px #0b0718, 0 30px 60px -20px rgb(27 20 51 / .6); }
     [data-vista='movil'] .cb { width: 390px; max-width: 100%; margin: 0 auto; padding-bottom: 18px; }
-    [data-vista='movil'] .cb button { padding: 0 12px; }
+    [data-vista='movil'] .cb button { padding: 0 9px; }
     [data-vista='movil'] main { grid-template-columns: repeat(2, minmax(0, 460px)); justify-content: center; padding-bottom: 36px; }
     iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
     @media (max-width: 959.98px) {
       header { padding: 12px 14px 14px; gap: 8px; }
       header img { display: none; }
       .gr { flex: 1 1 100%; }
-      .gr button { flex: 1; padding: 0 8px; text-align: center; }
+      .gr button, [data-vista='movil'] .cb button { flex: 1 1 auto; padding: 0 8px; text-align: center; white-space: nowrap; }
       main, [data-vista='movil'] main { grid-template-columns: 1fr; gap: 0; padding: 0 14px 16px; }
       [data-l='izq'], section a { display: none; }
       .cb, [data-vista='movil'] .cb { width: 100%; padding: 0 0 12px; }
