@@ -13,6 +13,7 @@ export function cupo({ now, cap, taken, deadline }) {
     libres,
     lleno,
     boton: lleno ? 'Entra en la lista de espera' : 'Quiero crecer mi clínica dental',
+    boton2: lleno ? 'Te aviso por WhatsApp cuando se abra una plaza' : 'Te digo por WhatsApp si hay plaza en tu zona',
     botonCorto: lleno ? 'Lista de espera' : 'Quiero crecer mi clínica',
     plazas: lleno ? 'Cupo completo' : libres === 1 ? `Queda 1 de ${cap} plazas` : `Quedan ${libres} de ${cap} plazas`,
     final: lleno ? 'En la mía no queda ninguno.' : libres === 1 ? 'En la mía queda uno.' : `En la mía quedan ${NUM[libres] || libres}.`,

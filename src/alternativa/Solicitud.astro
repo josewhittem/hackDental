@@ -5,6 +5,7 @@
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '@fontsource-variable/mona-sans/wdth.css';
+import '@fontsource/covered-by-your-grace/latin-400.css';
 import './base.css';
 import './solicitud.css';
 import './curva.css';
@@ -13,6 +14,7 @@ import Curva from './Curva.astro';
 import Cabecera from './Cabecera.astro';
 import CintaWebs from './CintaWebs.astro';
 import Rodeo from './Rodeo.astro';
+import Lazo from './Lazo.astro';
 import Preguntas from './Preguntas.astro';
 import Pie from './Pie.astro';
 import Ebook from './Ebook.astro';
@@ -32,7 +34,7 @@ import fCarillas from '../assets/alternativa/anuncio-carillas.webp';
 import jose from '../assets/site/jose-face.webp';
 
 /** `curva`: las secciones se doblan unas sobre otras y el presupuesto va sobre fondo oscuro.
-    `viva`: además, más color y las webs pasan por delante de Jose */
+    `viva`: además, más color y las webs cruzan una línea a rotulador y salen rediseñadas */
 interface Props { curva?: boolean; viva?: boolean }
 const { viva = false } = Astro.props;
 const curva = viva || Astro.props.curva;
@@ -193,12 +195,24 @@ const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi 
 
       {curva && <Curva tipo="sube" de="blanco" a={viva ? 'tto' : 'noche'} luz />}
 
-      <section id="cierre" class="oscuro cie">
-        <div class="caja">
-          <h2>Tus pacientes pasan revisión cada año. <span>¿Y tu web?</span></h2>
-          <a class="bt g" href="#formulario" data-ambar data-cta="cierre-formulario">Quiero mejorar mi sitio web<small>Valorado en 5.000&nbsp;€. Gratis.</small></a>
-        </div>
-      </section>
+      {viva ? (
+        <section id="cierre" class="oscuro cj">
+          <div class="caja">
+            <h2><span>Tus pacientes pasan revisión cada año.</span> <strong>¿Y tu web?</strong></h2>
+            <Lazo><a class="bt xl" href="#formulario" data-ambar data-cta="cierre-formulario">Quiero mejorar mi sitio web<small>Valorado en 5.000&nbsp;€. Gratis.</small></a></Lazo>
+          </div>
+          <div class="cj-w" aria-hidden="true">
+            {[webs[1], webs[0], webs[2]].map((w) => <picture><Image class="solo-m" src={w.m} alt="" widths={[260, 520]} sizes="180px" loading="lazy" /><Image class="solo-d" src={w.d} alt="" widths={[620, 1240]} sizes="620px" loading="lazy" /></picture>)}
+          </div>
+        </section>
+      ) : (
+        <section id="cierre" class="oscuro cie">
+          <div class="caja">
+            <h2>Tus pacientes pasan revisión cada año. <span>¿Y tu web?</span></h2>
+            <a class="bt g" href="#formulario" data-ambar data-cta="cierre-formulario">Quiero mejorar mi sitio web<small>Valorado en 5.000&nbsp;€. Gratis.</small></a>
+          </div>
+        </section>
+      )}
     </main>
 
     <Pie inicio={base} enlaces={[['HackDental', base], ['Ebook', '#ebook'], ['Aviso legal', '/politicas'], ['Privacidad', '/politicas'], ['Cookies', '/politicas#cookies-hoy']]} />

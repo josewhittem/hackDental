@@ -5,6 +5,7 @@
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '@fontsource-variable/mona-sans/wdth.css';
+import '@fontsource/covered-by-your-grace/latin-400.css';
 import './base.css';
 import './home.css';
 import './curva.css';
@@ -12,9 +13,10 @@ import './viva.css';
 import Curva from './Curva.astro';
 import Cabecera from './Cabecera.astro';
 import Agenda from './Agenda.astro';
-import AgendaViva from './AgendaViva.astro';
+import Cuaderno from './Cuaderno.astro';
 import CintaAnuncios from './CintaAnuncios.astro';
-import Rodeo from './Rodeo.astro';
+import Lazo from './Lazo.astro';
+import Raya from './Raya.astro';
 import Anuncio from './Anuncio.astro';
 import Preguntas from './Preguntas.astro';
 import Pie from './Pie.astro';
@@ -24,7 +26,6 @@ import { preguntas } from './diagnostico.js';
 import { cupo } from './cupo.js';
 import { site, wa } from '../data/site';
 import jose from '../assets/alternativa/jose-micro.webp';
-import joseAula from '../assets/alternativa/jose-aula.webp';
 import joseFormacion from '../assets/alternativa/jose-formacion.webp';
 import fImplantes from '../assets/alternativa/anuncio-implantes.webp';
 import fImplantes2 from '../assets/alternativa/anuncio-implantes-2.webp';
@@ -38,7 +39,7 @@ import webEjemplo from '../assets/alternativa/web-implantes.webp';
 import webMovil from '../assets/alternativa/web-implantes-movil.webp';
 
 /** `curva`: las secciones se doblan unas sobre otras y el test va sobre fondo oscuro.
-    `viva`: además, más color y una pieza quieta por la que pasa otra en movimiento */
+    `viva`: además, más color y una mano con rotulador que llena la agenda, subraya y rodea el botón del cierre */
 interface Props { curva?: boolean; viva?: boolean }
 const { viva = false } = Astro.props;
 const curva = viva || Astro.props.curva;
@@ -51,6 +52,8 @@ const anuncios = {
   carillas: { foto: fCarillas, claro: true, foto2: fCarillas },
 } as const;
 const lista = Object.entries(tratamientos).map(([k, t]) => ({ k: k as keyof typeof anuncios, ...t, ...anuncios[k as keyof typeof anuncios] }));
+/** Foto de Jose para «Soy Jose» en la versión viva: un recorte con fondo transparente. Mientras no haya, va la nota escrita a mano */
+const retrato: ImageMetadata | null = null;
 const siempre = [{ foto: fGenerico, titular: 'Tu sonrisa, nuestra pasión' }, { foto: fDoctor, titular: 'Tu clínica de confianza' }, { foto: fAmigos, titular: 'Cuidamos de ti y de los tuyos' }];
 const faq = [
   { q: '¿Tengo que tener redes sociales activas?', a: 'No. Para atraer pacientes de tu zona no necesitas seguidores. Necesitas un anuncio por tratamiento y alguien que conteste los mensajes.' },
@@ -82,8 +85,12 @@ const faq = [
             <p class="nota">Hablas con Jose por WhatsApp. Solo clínicas que facturan más de 10.000&nbsp;€ al mes.</p>
           </div>
           <div class="hero-a">
-            {viva ? <AgendaViva /> : <Agenda />}
-            <Image class="hero-j" src={jose} alt="Jose Whittembury, fundador de HackDental, con un micrófono" widths={[420, 640, 880]} sizes="(max-width: 959px) 60vw, 440px" loading="eager" fetchpriority="high" />
+            {viva ? <Cuaderno /> : (
+              <>
+                <Agenda />
+                <Image class="hero-j" src={jose} alt="Jose Whittembury, fundador de HackDental, con un micrófono" widths={[420, 640, 880]} sizes="(max-width: 959px) 60vw, 440px" loading="eager" fetchpriority="high" />
+              </>
+            )}
           </div>
         </div>
         {curva && <Curva tipo="sobre" de="noche" a="blanco" luz />}
@@ -200,14 +207,20 @@ const faq = [
           {viva ? (
             <div class="jp">
               <div class="jp-t" aria-hidden="true">{lista.map((t) => <p data-k={t.k}>{Array.from({ length: 8 }, () => <span>{t.chip}</span>)}</p>)}</div>
-              <Image src={joseAula} alt="Jose Whittembury dando una formación a dentistas" widths={[440, 688]} sizes="(max-width: 959px) 92vw, 560px" loading="lazy" />
+              {retrato ? <Image src={retrato} alt="Jose Whittembury, fundador de HackDental" widths={[440, 688]} sizes="(max-width: 959px) 92vw, 560px" loading="lazy" /> : (
+                <blockquote class="nt">
+                  <p>Marketing dental es <Raya>vender tratamientos.</Raya></p>
+                  <p>No <Raya tacha>la clínica</Raya>, <br>ni <Raya tacha>al dentista</Raya>.</p>
+                  <footer>Jose</footer>
+                </blockquote>
+              )}
             </div>
           ) : <Image src={joseFormacion} alt="Jose Whittembury dando una formación a dentistas" widths={[440, 688]} sizes="(max-width: 959px) 92vw, 520px" loading="lazy" />}
           <div>
             <h2 class="t1">Soy Jose. Tu campaña la diseño yo.</h2>
             <p class="guia">Hablas conmigo, sin gestores de cuenta ni intermediarios. Por eso trabajo con 10 clínicas a la vez y solo en España.</p>
             <p>Soy economista por la University of Toronto y me dedico solo al marketing dental. Cada semana veo lo mismo: dentistas muy buenos con la agenda a medias, porque su publicidad habla de la clínica y no de los tratamientos.</p>
-            <blockquote>Marketing dental es vender tratamientos. No la clínica, ni al dentista.</blockquote>
+            {(!viva || retrato) && <blockquote>Marketing dental es vender tratamientos. No la clínica, ni al dentista.</blockquote>}
           </div>
         </div>
       </section>
@@ -247,15 +260,28 @@ const faq = [
 
       {curva && <Curva tipo="sube" de="blanco" a={viva ? 'tto' : 'noche'} luz />}
 
-      <section id="contacto" class="oscuro fin">
-        <div class="caja">
-          <h2><span>En tu agenda sobran huecos.</span> <span data-cupo="final">{c.final}</span></h2>
-          <div class="pla-w"><ol class="pla" aria-label={c.plazas}>{Array.from({ length: site.cap }, (_, i) => <li class:list={{ libre: i >= site.cap - c.libres }}>{i >= site.cap - c.libres ? 'Libre' : ''}</li>)}</ol>{viva && c.libres > 0 && <Rodeo caja style={`--n:${c.libres}`} />}</div>
-          <p class="guia" data-cupo="guia">{c.guia}</p>
-          <a class="bt g" href={enlaceWa} target="_blank" rel="noopener" data-wa data-ambar data-cta="contacto-whatsapp"><span data-cupo="boton">{c.boton}</span><small>Hablas con Jose por WhatsApp</small></a>
-          <p class="nota rel" id="reloj" hidden={c.lleno}>El grupo de 2027 se cierra en <b><span data-reloj="d">{c.reloj.d}</span> días <span data-reloj="h">{c.reloj.h}</span>:<span data-reloj="m">{c.reloj.m}</span>:<span data-reloj="s">{c.reloj.s}</span></b></p>
-        </div>
-      </section>
+      {viva ? (
+        <section id="contacto" class="oscuro cj">
+          <div class="caja">
+            <h2><span>En tu agenda sobran huecos.</span> <strong data-cupo="final">{c.final}</strong></h2>
+            <Lazo><a class="bt xl" href={enlaceWa} target="_blank" rel="noopener" data-wa data-ambar data-cta="contacto-whatsapp"><span data-cupo="boton">{c.boton}</span><small data-cupo="boton2">{c.boton2}</small></a></Lazo>
+            <div class="cj-d">
+              <div><ol class="pla" aria-label={c.plazas} data-casillas>{Array.from({ length: site.cap }, (_, i) => <li class:list={{ libre: i >= site.cap - c.libres }}></li>)}</ol><p data-cupo="plazas">{c.plazas}</p></div>
+              <p id="reloj" hidden={c.lleno}>El grupo de 2027 se cierra en <b><span data-reloj="d">{c.reloj.d}</span> días <span data-reloj="h">{c.reloj.h}</span>:<span data-reloj="m">{c.reloj.m}</span>:<span data-reloj="s">{c.reloj.s}</span></b></p>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section id="contacto" class="oscuro fin">
+          <div class="caja">
+            <h2><span>En tu agenda sobran huecos.</span> <span data-cupo="final">{c.final}</span></h2>
+            <div class="pla-w"><ol class="pla" aria-label={c.plazas}>{Array.from({ length: site.cap }, (_, i) => <li class:list={{ libre: i >= site.cap - c.libres }}>{i >= site.cap - c.libres ? 'Libre' : ''}</li>)}</ol></div>
+            <p class="guia" data-cupo="guia">{c.guia}</p>
+            <a class="bt g" href={enlaceWa} target="_blank" rel="noopener" data-wa data-ambar data-cta="contacto-whatsapp"><span data-cupo="boton">{c.boton}</span><small>Hablas con Jose por WhatsApp</small></a>
+            <p class="nota rel" id="reloj" hidden={c.lleno}>El grupo de 2027 se cierra en <b><span data-reloj="d">{c.reloj.d}</span> días <span data-reloj="h">{c.reloj.h}</span>:<span data-reloj="m">{c.reloj.m}</span>:<span data-reloj="s">{c.reloj.s}</span></b></p>
+          </div>
+        </section>
+      )}
     </main>
 
     <Pie inicio="#top" enlaces={[['Rediseño web gratis', `${base}/rediseno-solicitud`], ['Ebook', '#ebook'], ['Aviso legal', '/politicas'], ['Privacidad', '/politicas'], ['Cookies', '/politicas#cookies-hoy']]} />

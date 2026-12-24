@@ -17,9 +17,9 @@ function elegir(k) {
   void palabra.offsetWidth;
   palabra.classList.add('va');
   todos('[data-tto-ir]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ttoIr === k)));
-  // La agenda viva se vuelve a llenar de lado a lado con el tratamiento nuevo
-  todos('[data-llena]').forEach((e) => { e.classList.add('quieta'); void e.offsetWidth; e.classList.remove('quieta'); });
   todos('.ci.on').forEach((c) => { c.firstElementChild.textContent = t.cita; c.lastElementChild.textContent = t[c.dataset.k]; });
+  // La mano vuelve a empezar la semana con el rotulador nuevo (cuaderno.js)
+  document.getElementById('agenda').dispatchEvent(new Event('cuaderno'));
   todos('[data-tto-txt]').forEach((e) => { e.textContent = t[e.dataset.ttoTxt]; });
   const url = `https://wa.me/${raiz.dataset.tel}?text=${encodeURIComponent(mensaje(k))}`;
   todos('[data-wa]').forEach((a) => { a.href = url; });
@@ -31,7 +31,7 @@ const d = document.getElementById('site').dataset;
 function plazas() {
   const c = cupo({ now: Date.now(), cap: Number(d.cap), taken: Number(d.taken), deadline: d.deadline });
   todos('[data-cupo]').forEach((e) => { if (e.textContent !== c[e.dataset.cupo]) e.textContent = c[e.dataset.cupo]; });
-  todos('.pla li').forEach((li, i, l) => { const libre = i >= l.length - c.libres; li.classList.toggle('libre', libre); li.textContent = libre ? 'Libre' : ''; });
+  todos('.pla li').forEach((li, i, l) => { const libre = i >= l.length - c.libres; li.classList.toggle('libre', libre); li.textContent = libre && !('casillas' in li.parentElement.dataset) ? 'Libre' : ''; });
   document.getElementById('reloj').hidden = c.lleno;
   todos('[data-reloj]').forEach((e) => { e.textContent = c.reloj[e.dataset.reloj]; });
 }

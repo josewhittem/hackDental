@@ -1,0 +1,21 @@
+---
+// La mano del rotulador: la pieza propia de la versión viva. La punta del rotulador cae justo en el punto (0,0) del elemento,
+// así que para llevarla a un sitio basta con mover el elemento. El tamaño lo da --m, el ancho de la imagen.
+// `tto`: el rotulador lleva el color del tratamiento elegido. Render: /mnt/project-files/propuesta-ui/alternativa/mano/
+import { Image } from 'astro:assets';
+import violeta from '../assets/alternativa/mano-violeta.webp';
+import verde from '../assets/alternativa/mano-verde.webp';
+import coral from '../assets/alternativa/mano-coral.webp';
+import luz from '../assets/alternativa/mano-luz.webp';
+interface Props { color?: 'tto' | 'violeta' | 'luz'; class?: string; carga?: 'eager' | 'lazy' }
+const { color = 'tto', carga = 'lazy', class: clase } = Astro.props;
+const manos = color === 'tto' ? [['implantes', violeta], ['ortodoncia', verde], ['carillas', coral]] as const : [[undefined, color === 'luz' ? luz : violeta]] as const;
+---
+<span class:list={['mano', clase]} aria-hidden="true">
+  {manos.map(([k, src], i) => <Image src={src} alt="" data-solo={k} widths={[700, 1240]} sizes="(max-width: 959px) 500px, 646px" loading={i ? 'lazy' : carga} />)}
+</span>
+<style>
+  /* --px y --py: dónde está la punta dentro de la imagen */
+  .mano { --m: 646px; --px: .0515; --py: .2726; position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+  .mano img { position: absolute; left: calc(var(--m) * var(--px) * -1); top: calc(var(--m) * var(--py) * -1); width: var(--m); max-width: none; height: auto; }
+</style>

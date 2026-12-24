@@ -23,7 +23,7 @@
 /* La curva ya separa: las secciones que la siguen necesitan menos aire arriba */
 .curva .sec:has(+ .cv) { padding-bottom: calc(var(--aire) * .7); }
 .curva .cv + .sec { padding-top: calc(var(--aire) * .62); }
-.curva .cv + :is(.fin, .cie) { padding-top: calc(var(--aire) * .5); }
+.curva .cv + :is(.fin, .cie, .cj) { padding-top: calc(var(--aire) * .5); }
 .curva :is(.hero, .rh) { position: relative; }
 /* Sitio para que la curva crezca sin pisar el texto del hero */
 @media (min-width: 960px) {
