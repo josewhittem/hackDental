@@ -1,0 +1,30 @@
+---
+// Cabecera oscura; en escritorio, siempre a la vista. El botón va en el hueco (slot).
+import logo from '../assets/site/logo-blanco.svg';
+interface Props { inicio: string; enlaces?: [string, string][] }
+const { inicio, enlaces = [] } = Astro.props;
+---
+<header class="cab oscuro">
+  <div class="caja">
+    <a class="cab-l" href={inicio} aria-label="HackDental, inicio"><img src={logo.src} alt="HackDental" width="164" height="24"></a>
+    {enlaces.length > 0 && <nav aria-label="Secciones">{enlaces.map(([t, h]) => <a href={h}>{t}</a>)}</nav>}
+    <slot />
+  </div>
+</header>
+<style>
+  .cab { position: sticky; top: 0; z-index: 30; margin-bottom: -1px; }
+  .caja { display: flex; align-items: center; gap: 24px; height: 76px; }
+  .cab-l { margin-right: auto; padding: 12px 0; }
+  .cab-l img { width: 156px; height: auto; }
+  nav { display: flex; gap: 32px; margin-right: 12px; }
+  nav a { padding: 10px 0; font-size: .9375rem; font-weight: 550; text-decoration: none; color: rgb(255 255 255 / .78); transition: color .15s; }
+  @media (hover: hover) { nav a:hover { color: #fff; } }
+  .cab :global(.bt) { min-height: 46px; padding: 8px 20px; border-radius: 12px; font-size: .9375rem; }
+  /* En el móvil no se queda fija: ahí manda la barra de abajo */
+  @media (max-width: 959.98px) {
+    .cab { position: relative; }
+    .caja { height: 60px; }
+    .cab-l img { width: 138px; }
+    nav, .cab :global(.bt) { display: none; }
+  }
+</style>

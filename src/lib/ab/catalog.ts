@@ -37,8 +37,67 @@ export interface PageDef {
 
 const cta = (key: string, label: string, zone: string, o: Partial<Target> = {}): Target =>
   ({ key, label, zone, sel: `[data-cta="${key}"]`, mode: 'cta', text: true, ...o });
+/** Botón de la alternativa: se mide, pero no entra en pruebas de texto ni de estilo */
+const alt = (key: string, label: string, zone: string): Target => cta(key, label, zone, { text: false });
 const seatHint = 'Usa {n} para el número de plazas libres. Este texto se ve en todos los estados del cupo, también cuando está completo.';
 const hlHint = 'Pon entre *asteriscos* la parte en morado y usa | para un salto de línea.';
+
+// Alternativa de las dos landings (src/alternativa): se mide igual que las actuales; las pruebas de texto y estilo se hacen sobre las actuales
+const alternativa: PageDef[] = [
+  {
+    path: '/alternativa',
+    label: 'Home (alternativa)',
+    sections: [
+      { key: 'top', label: 'Hero con la agenda', sel: '#top' },
+      { key: 'como', label: 'Del anuncio al sillón', sel: '#como' },
+      { key: 'anuncios', label: 'Anuncios', sel: '#anuncios' },
+      { key: 'test', label: 'Test: ¿por qué tu agenda tiene huecos?', sel: '#test' },
+      { key: 'jose', label: 'Soy Jose', sel: '#jose' },
+      { key: 'recursos', label: 'Empieza gratis', sel: '#recursos' },
+      { key: 'faq', label: 'Preguntas', sel: '#faq' },
+      { key: 'contacto', label: 'Cierre', sel: '#contacto' },
+    ],
+    targets: [
+      alt('cabecera-plaza', 'Botón de la cabecera', 'cabecera'),
+      alt('hero-plaza', 'Botón del hero (abre WhatsApp)', 'top'),
+      alt('test-rediseno', 'Test: rediseño gratis', 'test'),
+      alt('test-ebook', 'Test: ebook', 'test'),
+      alt('recursos-rediseno', 'Empieza gratis: rediseño', 'recursos'),
+      alt('recursos-ebook', 'Empieza gratis: ebook', 'recursos'),
+      alt('contacto-whatsapp', 'Botón del cierre (abre WhatsApp)', 'contacto'),
+      alt('barra-plaza', 'Barra del móvil (abre WhatsApp)', 'barra-fija'),
+      alt('popup-enviar', 'Botón del pop-up del ebook', 'popup-ebook'),
+      alt('pie-ebook', 'Pie: «Ebook»', 'pie'),
+    ],
+  },
+  {
+    path: '/alternativa/rediseno-solicitud',
+    label: 'Rediseño web gratis (alternativa)',
+    sections: [
+      { key: 'top', label: 'Hero con el formulario', sel: '#top' },
+      { key: 'ejemplos', label: 'Así se ve una web que da citas', sel: '#ejemplos' },
+      { key: 'recibes', label: 'Presupuesto', sel: '#recibes' },
+      { key: 'faq', label: 'Antes de pedirlo', sel: '#faq' },
+      { key: 'cierre', label: 'Cierre', sel: '#cierre' },
+    ],
+    targets: [
+      alt('cabecera-formulario', 'Botón de la cabecera', 'cabecera'),
+      alt('solicitud-enviar', 'Botón de enviar del formulario', 'top'),
+      alt('filtro-ebook', 'No encaja: ebook', 'top'),
+      alt('filtro-enlace', 'Decide otra persona: copiar el enlace', 'top'),
+      alt('presupuesto-formulario', 'Botón del presupuesto', 'recibes'),
+      alt('cierre-formulario', 'Botón del cierre', 'cierre'),
+      alt('barra-formulario', 'Barra del móvil', 'barra-fija'),
+      alt('popup-enviar', 'Botón del pop-up del ebook', 'popup-ebook'),
+      alt('pie-ebook', 'Pie: «Ebook»', 'pie'),
+    ],
+  },
+];
+/** Las mismas dos páginas en otra versión: con curvas (/alternativa/curva) o viva (/alternativa/viva) */
+const version = (ruta: string, nombre: string): PageDef[] => alternativa.map((p) => ({
+  ...p, path: p.path.replace('/alternativa', `/alternativa/${ruta}`), label: p.label.replace('(alternativa)', `(alternativa ${nombre})`),
+}));
+const alternativas = [...alternativa, ...version('curva', 'con curvas'), ...version('viva', 'viva')];
 
 export const pages: PageDef[] = [
   {
@@ -47,7 +106,7 @@ export const pages: PageDef[] = [
     sections: [
       { key: 'top', label: 'Hero', sel: '#top' },
       { key: 'anuncios', label: 'Anuncios', sel: '#anuncios', movable: true },
-      { key: 'cifras', label: 'Cifras', sel: '#cifras', movable: true },
+      { key: 'cifras', label: 'Qué hacemos por tu clínica', sel: '#cifras', movable: true },
       { key: 'resultados', label: 'Resultados', sel: '#resultados', movable: true },
       { key: 'test', label: 'Test de perfil', sel: '#test', movable: true },
       { key: 'recursos', label: 'Recursos gratis', sel: '#recursos', movable: true },
@@ -65,7 +124,6 @@ export const pages: PageDef[] = [
       cta('test-ebook', 'Test: «Descargar el ebook»', 'test', { style: true }),
       cta('recursos-ebook', 'Recursos: «Descargar el ebook»', 'recursos', { style: true }),
       cta('recursos-rediseno', 'Recursos: «Pedir mi rediseño gratis»', 'recursos', { style: true }),
-      cta('recursos-plaza', 'Recursos: botón de plazas', 'recursos', { style: true, seat: true, hint: seatHint }),
       cta('jose-plaza', 'Botón de «Hola, soy Jose»', 'jose', { style: true, seat: true, hint: seatHint }),
       cta('contacto-whatsapp', 'Botón final (abre WhatsApp)', 'contacto', { seat: true, hint: seatHint }),
       cta('barra-plaza', 'Botón de la barra fija inferior', 'barra-fija', { seat: true, hint: seatHint }),
@@ -77,44 +135,24 @@ export const pages: PageDef[] = [
     ],
   },
   {
-    path: '/rediseno-web',
+    path: '/rediseno-solicitud',
     label: 'Rediseño web gratis',
     sections: [
       { key: 'top', label: 'Hero', sel: '#top' },
-      { key: 'ejemplos', label: 'Ejemplos de páginas', sel: '#ejemplos', movable: true },
-      { key: 'como', label: 'Cómo funciona', sel: '#como', movable: true },
-      { key: 'quien', label: 'Es para ti si…', sel: '#quien', movable: true },
-      { key: 'faq', label: 'Preguntas', sel: '#faq', movable: true },
-      { key: 'pedir', label: 'Mándanos tu web hoy (final)', sel: '#pedir' },
+      { key: 'recibes', label: 'Qué recibes en 7 días', sel: '#recibes', movable: true },
+      { key: 'encaja', label: 'Es para tu clínica si…', sel: '#encaja', movable: true },
+      { key: 'pedir', label: 'Formulario con filtro', sel: '#pedir' },
+      { key: 'faq', label: 'Antes de pedirlo', sel: '#faq', movable: true },
     ],
     targets: [
       { key: 'h1', label: 'Titular del hero', sel: '#top h1', mode: 'heading', zone: 'top', text: true, hint: hlHint },
-      { key: 'sub', label: 'Frase bajo el titular', sel: '#top h1 + p', mode: 'plain', zone: 'top', text: true },
-      cta('cabecera-pedir', 'Botón de la cabecera', 'cabecera', { style: true }),
-      cta('hero-pedir', 'Botón grande del hero', 'top', { style: true }),
-      cta('quien-pedir', 'Botón de «Es para ti si…»', 'quien', { style: true }),
-      cta('pedir-whatsapp', 'Botón final de WhatsApp', 'pedir'),
-      cta('pedir-enviar', 'Botón del formulario', 'pedir'),
-      cta('barra-pedir', 'Botón de la barra fija inferior', 'barra-fija'),
-      { key: 'final-title', label: 'Título del bloque final', sel: '#pedir h2', mode: 'plain', zone: 'pedir', text: true },
+      cta('hero-formulario', 'Botón del hero', 'top', { style: true }),
+      cta('filtro-continuar', 'Botón «Continuar» del filtro', 'pedir'),
+      cta('solicitud-enviar', 'Botón de enviar del formulario', 'pedir'),
+      cta('faq-formulario', 'Botón de «Antes de pedirlo»', 'faq', { style: true }),
     ],
   },
-  {
-    path: '/rediseno-formulario',
-    label: 'Rediseño con formulario',
-    sections: [
-      { key: 'top', label: 'Hero con formulario', sel: '#top' },
-      { key: 'datos', label: 'Cifras y ejemplos', sel: '#datos', movable: true },
-      { key: 'jose', label: 'Hola, soy Jose', sel: '#jose', movable: true },
-    ],
-    targets: [
-      { key: 'h1', label: 'Titular del hero', sel: '#top h1', mode: 'heading', zone: 'top', text: true, hint: hlHint },
-      cta('cabecera-formulario', 'Botón de la cabecera', 'cabecera', { style: true }),
-      cta('hero-enviar', 'Botón de enviar del formulario', 'top', { style: true }),
-      cta('jose-formulario', 'Botón de «Hola, soy Jose»', 'jose', { style: true }),
-    ],
-  },
-
+  ...alternativas,
 ];
 
 /** Zonas fuera de las secciones, para saber dónde se hizo clic */

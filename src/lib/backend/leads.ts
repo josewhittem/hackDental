@@ -21,6 +21,7 @@ export interface Lead {
   fbclid: string; gclid: string; fbp: string; fbc: string; landing: string;
   country: string; city: string; ip: string; ua: string;
   qa: string;                 // respuestas del test, JSON de índices
+  filtro: string;             // respuestas del filtro de /rediseno-solicitud, en texto
   fit: number; intent: number; total: number; grade: string; why: string;
   state: State; stateTs: number; notes: string; value: number;
   qualified: number; ebookOpened: number; resubmits: number; waClicks: number; visits: number;
@@ -32,7 +33,7 @@ export interface Lead {
 export const emptyLead = (): Lead => ({
   id: '', ts: 0, from: '', page: '', name: '', email: '', phone: '', website: '', consent: '', consentText: '', vid: '', ref: '',
   utm_source: '', utm_medium: '', utm_campaign: '', utm_content: '', utm_term: '', fbclid: '', gclid: '', fbp: '', fbc: '', landing: '',
-  country: '', city: '', ip: '', ua: '', qa: '', fit: 0, intent: 0, total: 0, grade: '', why: '', state: 'nuevo', stateTs: 0, notes: '', value: 0,
+  country: '', city: '', ip: '', ua: '', qa: '', filtro: '', fit: 0, intent: 0, total: 0, grade: '', why: '', state: 'nuevo', stateTs: 0, notes: '', value: 0,
   qualified: 0, ebookOpened: 0, resubmits: 0, waClicks: 0, visits: 0, eid: '', capi: '', notified: 0, ebookSent: 0, spam: 0,
 });
 

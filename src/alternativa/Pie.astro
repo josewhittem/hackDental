@@ -1,0 +1,28 @@
+---
+// Pie de página, en el mismo bloque oscuro que el cierre
+import logo from '../assets/site/logo-blanco.svg';
+interface Props { inicio: string; enlaces: [string, string][] }
+const { inicio, enlaces } = Astro.props;
+---
+<footer class="pie oscuro">
+  <div class="caja">
+    <div class="pie-a">
+      <a href={inicio} aria-label="HackDental, inicio"><img src={logo.src} alt="HackDental" width="164" height="24" loading="lazy"></a>
+      <nav aria-label="Pie de página">{enlaces.map(([t, h]) => h === '#ebook' ? <button type="button" data-ebook data-cta="pie-ebook">{t}</button> : <a href={h}>{t}</a>)}</nav>
+    </div>
+    <p>Los anuncios, webs y clínicas que aparecen como ejemplo son ilustrativos. Los resultados dependen de cada clínica y no están garantizados.</p>
+    <p>© 2026 HackDental</p>
+  </div>
+</footer>
+<style>
+  .pie { padding: 0 0 48px; font-size: .9375rem; line-height: 1.55; color: rgb(255 255 255 / .66); }
+  .pie-a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; padding: 36px 0 28px; border-top: 1px solid rgb(255 255 255 / .16); }
+  .pie img { width: 148px; height: auto; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 28px; }
+  .pie-a > a { padding: 11px 0; }
+  .pie :is(nav a, nav button) { padding: 11px 0; text-decoration: none; color: rgb(255 255 255 / .82); }
+  @media (hover: hover) { .pie :is(nav a, nav button):hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; } }
+  .pie p { max-width: 74ch; }
+  .pie p + p { margin-top: 10px; }
+  @media (max-width: 959.98px) { .pie { padding-bottom: 108px; } .pie-a { flex-direction: column; align-items: flex-start; } nav { gap: 0 24px; } }
+</style>

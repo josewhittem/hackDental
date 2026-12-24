@@ -1,0 +1,42 @@
+/* Versión con curvas (/alternativa/curva). Tres intensidades:
+   - Con luz, del color del tratamiento elegido: al salir del hero, alrededor del bloque oscuro central y en el cierre.
+   - Suave, solo con sombra: entre dos secciones claras. */
+.cv { --alto: clamp(92px, 13vw, 230px); position: relative; height: var(--alto); margin-block: -1px; background: var(--fondo); overflow: clip; pointer-events: none; view-timeline: --cv block; }
+.cv-suave { --alto: clamp(56px, 7.5vw, 130px); }
+.cv-sobre { --alto: clamp(80px, min(10vw, 15svh), 180px); position: absolute; z-index: 3; left: 0; right: 0; bottom: -1px; margin: 0; background: none; }
+.cv-baja { transform: scaleY(-1); }
+.cv-m { position: absolute; inset: 0; transform: scaleY(.8); transform-origin: 50% 100%; }
+.cv svg { position: absolute; left: 0; bottom: 0; width: 100%; max-width: none; height: 68%; overflow: visible; }
+.cv-3 { fill: var(--hoja); }
+.cv-1 { height: 84% !important; fill: var(--tto-claro); filter: blur(18px); transition: fill .3s; }
+.cv-2 { height: 75% !important; fill: var(--tto); filter: blur(9px); transition: fill .3s; }
+.cv-suave .cv-2 { height: 80% !important; opacity: .26; filter: blur(12px); }
+/* Tapa la línea de medio píxel entre la curva y su sección en pantallas con decimales */
+.cv::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: var(--hoja); }
+@keyframes cv { from { transform: scaleY(.28); } to { transform: scaleY(1); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cv-m { animation: cv linear both; animation-timeline: --cv; animation-range: cover 0% cover 65%; }
+  }
+}
+
+/* La curva ya separa: las secciones que la siguen necesitan menos aire arriba */
+.curva .sec:has(+ .cv) { padding-bottom: calc(var(--aire) * .7); }
+.curva .cv + .sec { padding-top: calc(var(--aire) * .62); }
+.curva .cv + :is(.fin, .cie, .cj) { padding-top: calc(var(--aire) * .5); }
+.curva :is(.hero, .rh) { position: relative; }
+/* Sitio para que la curva crezca sin pisar el texto del hero */
+@media (min-width: 960px) {
+  .curva .rh-g { padding-bottom: 72px; }
+  .curva .hero-t { padding-bottom: 56px; }
+}
+@media (min-width: 960px) and (max-height: 780px) { .curva .hero-t { padding-bottom: 88px; } }
+
+/* Bloque oscuro central: el test y el presupuesto, con la tarjeta blanca por delante */
+.curva .tes-c { padding: 40px; border-radius: var(--r3); background: #fff; color: var(--tinta); box-shadow: 0 40px 90px -24px rgb(0 0 0 / .65); }
+.curva .tes-c :focus-visible { outline-color: var(--violeta); }
+.curva .oscuro .fas p { color: rgb(255 255 255 / .74); }
+.curva .oscuro .fas li { border-color: rgb(255 255 255 / .2); }
+.curva .oscuro .doc { color: var(--tinta); box-shadow: 0 40px 90px -24px rgb(0 0 0 / .65); }
+.curva .oscuro .doc .nota { color: var(--gris); }
+@media (max-width: 959.98px) { .curva .tes-c { padding: 24px 20px; } }

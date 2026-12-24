@@ -11,6 +11,8 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
     "@astrojs/vercel": "^8.2.11",
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "@fontsource/covered-by-your-grace": "^5.3.1",
     "astro": "^5.17.1"
   },
   "devDependencies": {

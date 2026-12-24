@@ -1,0 +1,62 @@
+---
+// Una fila de webs que no para y una mano quieta que traza la línea con el rotulador. Las de siempre llegan por la izquierda,
+// corregidas a mano, y al cruzar la línea salen rediseñadas.
+import { Image } from 'astro:assets';
+import Mano from './Mano.astro';
+interface Props { webs: { k: string; antes: ImageMetadata; despues: ImageMetadata }[] }
+const { webs } = Astro.props;
+const fila = Array.from({ length: 12 }, (_, i) => webs[i % 3]);
+/** Lo que se rodea en cada web de siempre: el titular (t) o el botón (b) */
+const notas: Record<string, [string, 't' | 'b']> = { implantes: ['¿Y el paciente?', 't'], ortodoncia: ['¿Saber más de qué?', 'b'], carillas: ['Eso dicen todas', 't'] };
+---
+<div class="cw">
+  <p class="cw-l"><span>Tu web hoy</span><span>Tu web en 7&nbsp;días</span></p>
+  <div class="cw-v" role="img" aria-label="Webs de clínicas de ejemplo: llegan con correcciones a rotulador y, al cruzar una línea, salen rediseñadas">
+    <div class="capa"><div class="pista">{fila.map((w) => (
+      <div class="web">
+        <Image src={w.antes} alt="" widths={[560, 1120]} sizes="(max-width: 959px) 280px, 560px" loading="lazy" decoding="async" />
+        <span class={`co co-${notas[w.k][1]}`}>
+          <svg class="ro-w" viewBox="0 0 300 120" preserveAspectRatio="none"><path d="M214 14C150 -2 52 6 20 40C-12 76 54 110 146 112C236 114 298 88 290 52C282 20 196 6 108 16"></path></svg>
+          <b>{notas[w.k][0]}</b>
+        </span>
+      </div>
+    ))}</div></div>
+    <div class="capa nueva"><div class="pista">{fila.map((w) => <div class="web"><Image src={w.despues} alt="" widths={[560, 1120]} sizes="(max-width: 959px) 280px, 560px" loading="lazy" decoding="async" /></div>)}</div></div>
+  </div>
+  <div class="raya">
+    <svg viewBox="0 0 20 400" preserveAspectRatio="none" aria-hidden="true"><path d="M11 2C5 60 14 120 9 190C5 250 13 320 10 398"></path></svg>
+    <Mano color="violeta" carga="eager" />
+  </div>
+</div>
+<style>
+  .cw { --w: clamp(400px, 34vw, 560px); --sep: 26px; --paso: calc(var(--w) + var(--sep)); --alto: calc(var(--w) * .625); position: relative; }
+  .cw::before { content: ''; position: absolute; left: 50%; top: 0; width: 1100px; max-width: 100%; height: calc(var(--alto) * 1.3); translate: -50% 0; background: radial-gradient(closest-side, var(--tto-vivo), transparent); opacity: .8; }
+  .cw-l { position: relative; display: grid; grid-template-columns: 1fr 1fr; max-width: calc(1320px + var(--lado) * 2); margin: 0 auto 18px !important; padding: 0 var(--lado) !important; font: 2.25rem/1 var(--mano); text-align: center; }
+  .cw-l span:first-child { color: rgb(255 255 255 / .72); }
+  .cw-v { position: relative; height: calc(var(--alto) + 60px); overflow: clip; }
+  .capa { position: absolute; inset: 0; }
+  .pista { position: absolute; left: calc(50% - var(--paso) * 7.5); top: 8px; display: flex; gap: var(--sep); width: max-content; animation: corre 42s linear infinite; }
+  .web { position: relative; flex: none; width: var(--w); height: var(--alto); font-size: var(--w); }
+  .web img { width: 100%; height: 100%; max-width: none; border-radius: 14px; box-shadow: 0 0 0 1px rgb(255 255 255 / .16), 0 30px 60px -20px rgb(0 0 0 / .7); }
+  @keyframes corre { to { transform: translateX(calc(var(--paso) * 3)); } }
+  @media (hover: hover) { .cw-v:hover .pista { animation-play-state: paused; } }
+
+  /* Correcciones a mano sobre la web de siempre */
+  .co b { position: absolute; left: 50%; top: 63%; translate: -50% 0; font: 400 .098em/1 var(--mano); color: var(--violeta); white-space: nowrap; background: #fff; border-radius: 14px 9px 16px 8px / 9px 15px 8px 16px; padding: .06em .22em 0; box-shadow: 0 10px 24px -10px rgb(0 0 0 / .5); }
+  .co-t b { top: 60%; }
+  .ro-w { position: absolute; left: 24%; top: 21%; width: 52%; height: 19%; max-width: none; overflow: visible; fill: none; stroke: #a06bff; stroke-width: 5; stroke-linecap: round; }
+  .co-b .ro-w { left: 41%; top: 37%; width: 18%; height: 13%; }
+  .ro-w path, .raya path { vector-effect: non-scaling-stroke; }
+
+  /* El cambio ocurre en la línea del centro */
+  .nueva { clip-path: inset(0 0 0 50%); }
+  .raya { position: absolute; z-index: 2; left: 50%; bottom: 40px; width: 20px; height: calc(var(--alto) + 44px); margin-left: -10px; pointer-events: none; }
+  .raya svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke: #a06bff; stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 14px var(--tto-vivo)); }
+  /* La mano baja por la línea con el scroll */
+  .raya :global(.mano) { left: 50%; top: 70%; }
+  @keyframes baja { from { top: var(--de, 8%); } to { top: 88%; } }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) { .raya :global(.mano) { animation: baja linear both; animation-timeline: view(block); animation-range: entry 0% exit 20%; } }
+  }
+  @media (max-width: 959.98px) { .cw { --w: 286px; --sep: 16px; } .cw-l { font-size: 1.625rem; margin-bottom: 14px !important; } .raya :global(.mano) { --m: 392px; --de: 34%; } .raya svg { stroke-width: 6; } }
+</style>

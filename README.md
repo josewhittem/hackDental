@@ -14,7 +14,7 @@ Landing page de alta conversión para clínicas dentales que buscan potenciar su
 
 - **[Astro](https://astro.build/)** - Páginas estáticas + funciones de Vercel para `/ab` y `/api/*`
 - **Upstash Redis** - Leads, visitas y pruebas A/B
-- **Google Fonts** - Poppins
+- **Google Fonts** - Poppins (la alternativa usa Mona Sans, servida desde el propio sitio)
 
 ## 📁 Estructura del Proyecto
 
@@ -23,7 +23,7 @@ Landing page de alta conversión para clínicas dentales que buscan potenciar su
 ├── src/
 │   ├── layouts/SiteLayout.astro   # Layout de la home y las landings (SEO, cookies, A/B)
 │   ├── layouts/AbLayout.astro     # Layout del panel privado /ab
-│   ├── views/                     # Secciones HTML de cada página (escritorio y móvil)
+│   ├── views/                     # Secciones HTML de cada página (una sola estructura adaptable)
 │   ├── scripts/                   # Lógica del navegador (formularios, test, medición)
 │   ├── lib/ab/                    # Pruebas A/B (Redis, catálogo)
 │   ├── lib/backend/               # Leads, puntuación, Meta CAPI, avisos
@@ -35,15 +35,29 @@ Landing page de alta conversión para clínicas dentales que buscan potenciar su
 
 ## 🟣 Home y landing «Rediseño web gratis» (diseño morado)
 
-Las páginas `/` y `/rediseno-web` llevan los estilos en línea (sin frameworks CSS). Cada una tiene dos vistas completas, escritorio (desde 960 px) y móvil, y solo una queda en el documento a la vez.
+Hay dos páginas públicas de venta: la home `/` y la landing `/rediseno-solicitud`. Las dos tienen UNA sola estructura adaptable (cambio de móvil a escritorio en 960 px), sin frameworks CSS.
 
 - `src/data/site.ts`: plazas del grupo, plazas ocupadas, fecha de cierre y teléfono. Es lo único que hay que tocar para cambiar el cupo.
-- `src/views/home/` y `src/views/rediseno/`: una sección por archivo (`escritorio/` y `movil/`), con los estilos en línea. `index.js` fija el orden de las secciones.
-- `src/scripts/home-logica.js` y `rediseno-logica.js`: textos y estados que cambian (cuenta atrás, test de perfil, lista «Es para ti si…»). Se usan al construir la página y en el navegador.
+- `src/views/home/`: una sección por archivo (`01-cabecera.html` … `13-popup.html`); `index.js` fija el orden. Los estilos de cada sección están en `secciones.css` (lo común en la clase, lo que cambia por tamaño en `@media`); las piezas compartidas (`hm-*`, botones, animaciones) en `home.css`. Lo que solo existe en un tamaño lleva `.solo-d` (escritorio) o `.solo-m` (móvil).
+- `src/scripts/home-logica.js`: textos y estados que cambian (cuenta atrás, test de perfil). Se usa al construir la página y en el navegador.
 - `src/lib/vistas/render.js` y `src/scripts/vistas.js`: pintan esos valores en el HTML y los mantienen al día.
-- Los formularios (ebook, «déjanos tu web» y la landing con formulario) envían a `/api/lead`, una función de Vercel del propio repo: guarda el lead en Upstash Redis, lo puntúa (A/B/C), avisa a Jose y manda los eventos a Meta. Todo está explicado en `docs/backend.md`. No hay n8n.
+- `/rediseno-solicitud`: formulario en dos pasos que filtra (España, clínica independiente, más de 10.000 € al mes, decide quien escribe). Página en `src/pages/rediseno-solicitud.astro`; estilos en `src/views/solicitud/` (`base.css` piezas comunes, `solicitud.css` la página, `pie.html` el pie); reglas del filtro en `src/scripts/solicitud-logica.js`. Envía a `/api/lead` con origen `rediseno-solicitud` y las respuestas en `filtro`.
+- Las antiguas `/rediseno-web` y `/rediseno-formulario` ya no existen: redirigen (301) a `/rediseno-solicitud` desde `vercel.json`.
+- Los formularios (ebook y la landing) envían a `/api/lead`, una función de Vercel del propio repo: guarda el lead en Upstash Redis, lo puntúa (A/B/C), avisa a Jose y manda los eventos a Meta. Todo está explicado en `docs/backend.md`. No hay n8n.
 - Botones principales marcados con `data-cta="sección-destino"` y secciones con `id`, para medición y pruebas A/B.
-- `/rediseno-formulario`: landing corta con formulario (nombre, WhatsApp y web), alternativa para probar contra `/rediseno-web`. Secciones en `src/views/formulario/`, lógica en `src/scripts/formulario.js`. Envía `{ nombre, telefono, website }` a `/api/lead` con `from: 'rediseno-formulario'` y lleva `noindex`.
+
+## 🆚 Alternativa de las dos landings
+
+Segunda versión completa de la home y de la landing, con y sin curvas entre secciones, para compararla con la actual. No se indexa, no está en el sitemap y no toca las páginas actuales.
+
+- `/comparar`: dos versiones a elegir (actual, alternativa, con curvas, viva) lado a lado, en escritorio y en móvil.
+- `/alternativa` y `/alternativa/rediseno-solicitud`: las dos páginas (`src/alternativa/Home.astro` y `Solicitud.astro`). Envían los formularios a la misma `/api/lead` y se miden en `/ab` como páginas propias.
+- `/alternativa/curva` y `/alternativa/curva/rediseno-solicitud`: las mismas páginas con la opción `curva`. Las curvas son `Curva.astro` y `curva.css`; crecen con el scroll y se quedan quietas si el navegador no lo admite o si se pide menos movimiento.
+- `/alternativa/viva` y `/alternativa/viva/rediseno-solicitud`: la versión con curvas más color, movimiento y un estilo propio, el rotulador (opción `viva`, colores en `viva.css`). Una mano 3D (`Mano.astro`) llena la agenda del hero (`Cuaderno.astro` y `cuaderno.js`), separa la web de hoy de la nueva (`CintaWebs.astro`) y rodea el botón de los cierres (`Lazo.astro` y `lazo.js`). `Rodeo.astro` y `Raya.astro` rodean, subrayan y tachan. En `CintaAnuncios.astro` los anuncios pasan por un móvil. La letra manuscrita (`--mano`) es solo para lo que está «escrito». La foto de Jose en «Soy Jose» se pone en la constante `retrato` de `Home.astro`; mientras no haya, sale su frase escrita a mano. Sin JavaScript o con menos movimiento se ve todo ya dibujado.
+- `src/alternativa/base.css`: letra (Mona Sans, servida desde el propio sitio), paleta, espacios, sombras y botones. Las medidas y los colores se cambian ahí, en las variables del principio.
+- `src/alternativa/tratamientos.js`: textos, colores y agenda de implantes, ortodoncia y carillas. El tratamiento elegido en el hero cambia la página y el mensaje de WhatsApp.
+- `src/alternativa/diagnostico.js`: preguntas y resultados del test. `cupo.js`: plazas y cuenta atrás (los datos siguen en `src/data/site.ts`).
+- `src/assets/alternativa/`: fotos y las tres webs de ejemplo (clínicas ficticias).
 
 ## 🚀 Instalación
 

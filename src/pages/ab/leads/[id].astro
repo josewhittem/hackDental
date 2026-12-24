@@ -18,6 +18,7 @@ const rows: [string, string][] = [
   ['Campaña', [l.utm_source && `${l.utm_source}${l.utm_medium ? '/' + l.utm_medium : ''}`, l.utm_campaign, l.utm_content, l.utm_term].filter(Boolean).join(' · ') || (l.fbclid ? 'Clic en un anuncio de Meta' : l.gclid ? 'Clic en un anuncio de Google' : 'Directo o sin etiquetar')],
   ['Llegó por', l.landing || '—'],
   ['Test de perfil', l.qa ? qaText(l.qa) : 'No lo hizo'],
+  ['Filtro de la solicitud', l.filtro || 'No lo pasó por ese formulario'],
   ['Visitas / clics a WhatsApp', `${Math.max(l.visits, Number(v.visits) || 0)} / ${Math.max(l.waClicks, Number(v.waClicks) || 0)}`],
   ['Desde', [l.city, l.country].filter(Boolean).join(', ') || '—'],
   ['Cookies', l.consent === 'all' ? 'Aceptadas (Meta recibe sus eventos)' : l.consent === 'none' ? 'Rechazadas (no se envía nada a Meta)' : 'Sin decidir'],

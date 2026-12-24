@@ -1,0 +1,54 @@
+---
+// La agenda de la semana: la pieza protagonista del hero. Se llena con el tratamiento elegido.
+import { tratamientos, dias, horas, citas, otras } from './tratamientos.js';
+const t = tratamientos.implantes;
+const orden = [...citas].sort((a, b) => a.d * 10 + a.h - (b.d * 10 + b.h));
+---
+<div class="ag" id="agenda"><div class="ag-i">
+  <div class="ag-b">
+    <p id="ag-q">¿Qué quieres llenar?</p>
+    <div class="ag-c" role="group" aria-labelledby="ag-q">
+      {Object.entries(tratamientos).map(([k, v]) => <button type="button" data-tto-ir={k} aria-pressed={k === 'implantes' ? 'true' : 'false'}>{v.chip}</button>)}
+    </div>
+  </div>
+  <div class="ag-g" role="img" aria-label="Ejemplo de agenda semanal de una clínica con los huecos ocupados por el tratamiento elegido">
+    {dias.map((d, i) => <span class:list={['ag-d', { m: i > 2 }]} style={`grid-column:${i + 2}`}>{d}</span>)}
+    {horas.map((h, i) => <span class="hora" style={`grid-row:${i + 2}`}>{h}</span>)}
+    {horas.map((_, i) => <i class:list={['raya', { com: i === 4 }]} style={`grid-row:${i + 2}`}></i>)}
+    {otras.map((o) => <span class:list={['ci', { m: o.d > 2 }]} style={`grid-column:${o.d + 2};grid-row:${o.h + 2}`}>{o.t}</span>)}
+    {orden.map((c, i) => (
+      <span class:list={['ci', 'on', { m: c.d > 2 }]} data-k={c.k} style={`grid-column:${c.d + 2};grid-row:${c.h + 2}/span ${c.n};--i:${i}`}><b>{t.cita}</b><span>{t[c.k as 'v']}</span></span>
+    ))}
+  </div>
+</div></div>
+<style>
+  /* Llega hasta el borde de abajo del hero, como un panel de pared */
+  .ag { container-type: inline-size; position: relative; height: 100%; background: var(--blanco); color: var(--tinta); border-radius: var(--r3) var(--r3) 0 0; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 30px 90px -20px rgb(0 0 0 / .7); overflow: clip; }
+  .ag-i { display: flex; flex-direction: column; height: 100%; }
+  .ag-b { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 18px 18px 18px 24px; border-bottom: 1px solid var(--linea); }
+  .ag-b p { font-size: 1.0625rem; font-weight: 680; letter-spacing: -.018em; white-space: nowrap; }
+  .ag-c { display: flex; gap: 6px; }
+  .ag-c button { min-height: 44px; padding: 0 18px; border-radius: 99px; font-size: .9375rem; font-weight: 620; color: var(--gris); background: var(--niebla); transition: background-color .2s, color .2s; }
+  .ag-c button[aria-pressed='true'] { background: var(--tto); color: var(--blanco); }
+  @media (hover: hover) { .ag-c button:not([aria-pressed='true']):hover { background: #e8e4f1; color: var(--tinta); } }
+  .ag-g { flex: 1; display: grid; grid-template-columns: 66px repeat(5, minmax(0, 1fr)); grid-template-rows: 44px repeat(8, minmax(0, 1fr)); padding-right: 14px; }
+  .ag-d { grid-row: 1; align-self: center; justify-self: center; font-size: .875rem; font-weight: 620; color: var(--gris); }
+  .hora { grid-column: 1; justify-self: end; padding-right: 14px; font-size: .8125rem; font-weight: 500; line-height: 1; color: #736d89; transform: translateY(-.4em); }
+  .raya { grid-column: 2 / -1; border-top: 1px solid var(--linea); }
+  .raya.com { border-top: 2px solid #cfc9de; }
+  .ci { display: flex; flex-direction: column; justify-content: center; margin: 4px 3px 3px; padding: 0 11px; border-radius: 10px; background: #edeaf3; color: #655f7c; font-size: .8125rem; font-weight: 550; line-height: 1.3; min-width: 0; overflow: hidden; white-space: nowrap; z-index: 1; }
+  .ci.on { background: var(--tto); color: var(--blanco); transition: background-color .3s calc(var(--i) * 22ms); animation: entra .42s cubic-bezier(.2, .9, .3, 1.15) calc(.35s + var(--i) * 70ms) backwards; }
+  .ci.on b { font-size: .9375rem; font-weight: 680; letter-spacing: -.015em; }
+  .ci.on span { font-size: .75rem; opacity: .88; }
+  @keyframes entra { from { opacity: 0; transform: scale(.82); } }
+  /* Panel estrecho (móvil, tableta y portátil pequeño): tres días y los botones debajo de la pregunta */
+  @container (max-width: 579.98px) {
+    .ag-b { flex-direction: column; align-items: stretch; gap: 12px; padding: 18px 16px 16px; }
+    .ag-c button { flex: 1 1 auto; padding: 0 8px; text-align: center; }
+    .ag-g { grid-template-columns: 56px repeat(3, minmax(0, 1fr)); padding-right: 10px; }
+    .m { display: none; }
+    .hora { padding-right: 10px; }
+  }
+  @container (max-width: 299.98px) { .ag-g { grid-template-columns: 46px repeat(3, minmax(0, 1fr)); } .hora { padding-right: 6px; } .ci { padding: 0 6px; font-size: .75rem; } .ci.on b { font-size: .8125rem; } .ag-c button { padding: 0 4px; font-size: .875rem; } }
+  @media (max-width: 959.98px) { .ag { height: 640px; } }
+</style>

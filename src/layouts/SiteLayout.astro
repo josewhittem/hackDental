@@ -12,8 +12,10 @@ interface Props {
   description: string;
   /** Páginas de prueba que no deben salir en Google */
   noindex?: boolean;
+  /** 'propias': la página trae su tipografía (no se pide Poppins a Google) */
+  fuentes?: 'google' | 'propias';
 }
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, fuentes = 'google' } = Astro.props;
 const base = (Astro.site?.toString() || 'https://hackdental.com/').replace(/\/+$/, '');
 const canonical = `${base}${Astro.url.pathname.replace(/\/+$/, '') || '/'}`;
 const og = `${base}${ogImage.src}`;
@@ -51,11 +53,12 @@ const jsonLd = {
   <meta name="twitter:description" content={description}>
   <meta name="twitter:image" content={og}>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  {fuentes === 'google' && <link rel="preconnect" href="https://fonts.googleapis.com" />}
+  {fuentes === 'google' && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}
+  <slot name="head" />
   <!-- Pruebas A/B: versiones activas (lo gestiona el dashboard /ab) -->
   <script is:inline src="/api/ab/config.js"></script>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Patrick+Hand+SC&display=swap">
+  {fuentes === 'google' && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Patrick+Hand+SC&display=swap" />}
   <style is:global>
     /* Antes de que el script retire la vista que no toca, se oculta con CSS para que no parpadee */
     @media (min-width: 960px) { [data-view="mob"] { display: none !important; } }

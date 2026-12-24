@@ -1,9 +1,10 @@
 ---
-// Home (diseño morado). Las secciones están en src/views/home, una por archivo y por vista (escritorio / móvil).
+// Home (diseño morado). Las secciones están en src/views/home, una por archivo; una sola estructura que se adapta con CSS.
 // Plazas, fecha de cierre y teléfono se cambian en src/data/site.ts.
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../views/home/home.css';
-import { escritorio, movil } from '../views/home/index.js';
+import '../views/home/secciones.css';
+import { secciones } from '../views/home/index.js';
 import { imageConsts, renderView } from '../lib/vistas/render.js';
 import { homeVals } from '../scripts/home-logica.js';
 import { site, wa } from '../data/site';
@@ -19,8 +20,7 @@ const fijos = {
   title="HackDental · Marketing dental para clínicas en España"
   description="Más implantes y ortodoncia para clínicas dentales de +500.000 €. Un anuncio por tratamiento, en tu zona y con el WhatsApp contestado. Solo 10 clínicas por grupo, solo en España."
 >
-  <div data-view="desk" style={escritorio.estilo} set:html={renderView(escritorio, vals, fijos)} />
-  <div data-view="mob" style={movil.estilo} set:html={renderView(movil, vals, fijos)} />
+  <div data-view="uno" class="hm" set:html={renderView({ secciones }, vals, fijos)} />
   <script>
     import '../scripts/home.js';
   </script>

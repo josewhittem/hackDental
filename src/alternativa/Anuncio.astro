@@ -1,0 +1,36 @@
+---
+// Un anuncio como se ve en el móvil del paciente: titular sobre la foto y un solo botón.
+import { Image } from 'astro:assets';
+interface Props { foto: ImageMetadata; titular: string; zona: string; boton?: string; donde?: 'arriba' | 'abajo'; claro?: boolean; tto?: string; viejo?: boolean }
+const { foto, titular, zona, boton = 'Enviar WhatsApp', donde = 'abajo', claro = true, tto, viejo = false } = Astro.props;
+---
+<figure class:list={['an', donde, { claro, viejo }]} data-tto={tto}>
+  <div class="an-h"><i aria-hidden="true"></i><span><b>Tu clínica</b><small>Publicidad · {zona}</small></span></div>
+  <div class="an-f"><Image src={foto} alt="" widths={[360, 560, 720]} sizes="(max-width: 959px) 78vw, 340px" loading="lazy" decoding="async" /><p>{titular}</p></div>
+  <div class="an-b"><span>{boton}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></div>
+</figure>
+<style>
+  .an { background: var(--blanco); border-radius: var(--r2); box-shadow: var(--s2); overflow: hidden; }
+  .an-h { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+  .an-h i { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--tto) radial-gradient(circle at 50% 50%, #fff 0 4px, transparent 4.5px); }
+  .an-h span { display: grid; line-height: 1.3; }
+  .an-h b { font-size: .875rem; font-weight: 650; }
+  .an-h small { font-size: .8125rem; color: var(--gris); }
+  .an-f { position: relative; }
+  .an-f :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  .an-f::after { content: ''; position: absolute; inset: 0; }
+  .an-f p { position: absolute; left: 0; right: 0; z-index: 1; padding: 20px; font-size: 1.75rem; font-weight: 750; font-stretch: 88%; line-height: 1.04; letter-spacing: -.028em; text-wrap: balance; color: var(--tinta); }
+  .an.abajo .an-f p { bottom: 0; }
+  .an.arriba .an-f p { top: 0; }
+  .an.claro .an-f p { color: #fff; }
+  .an.claro.abajo .an-f::after { background: linear-gradient(0deg, rgb(20 10 30 / .82), rgb(20 10 30 / .5) 22%, transparent 48%); }
+  .an.claro.arriba .an-f::after { background: linear-gradient(180deg, rgb(20 10 30 / .74), rgb(20 10 30 / .4) 24%, transparent 48%); }
+  .an-b { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px 13px 16px; background: var(--tto); color: #fff; font-size: .9375rem; font-weight: 650; }
+  .an-b svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  /* El anuncio de siempre: gris y sin nada que mirar */
+  .viejo { box-shadow: none; border: 1px solid var(--linea); filter: grayscale(1); }
+  .viejo .an-h i { background-color: #8f8aa0; }
+  .viejo .an-f :global(img) { opacity: .8; }
+  .viejo .an-b { background: #e5e2ec; color: var(--gris); }
+  .viejo .an-f p { font-size: 1.3125rem; font-weight: 600; font-stretch: 100%; text-align: center; padding: 18px 14px; }
+</style>

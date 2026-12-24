@@ -1,0 +1,7 @@
+---
+// Subraya o tacha a rotulador unas palabras. Se dibuja al llegar con el scroll (viva.css)
+interface Props { tacha?: boolean }
+const { tacha = false } = Astro.props;
+const d = tacha ? 'M3 12C60 6 130 14 197 7' : 'M4 10C50 3 130 2 196 6C150 7 90 10 44 18';
+---
+<span class:list={['ry', { tacha }]}><slot /><svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d={d}></path></svg></span>

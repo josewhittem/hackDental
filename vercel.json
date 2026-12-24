@@ -18,7 +18,7 @@
     },
     {
       "source": "/contacto",
-      "destination": "/rediseno-web",
+      "destination": "/rediseno-solicitud",
       "permanent": true
     },
     {
@@ -34,6 +34,16 @@
     {
       "source": "/gracias-auditoria",
       "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/rediseno-web",
+      "destination": "/rediseno-solicitud",
+      "permanent": true
+    },
+    {
+      "source": "/rediseno-formulario",
+      "destination": "/rediseno-solicitud",
       "permanent": true
     }
   ],

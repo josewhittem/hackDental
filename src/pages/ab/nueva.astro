@@ -6,7 +6,9 @@ import { redisReady } from '../../lib/ab/redis';
 import { pages, stylePresets, goals, testTypes } from '../../lib/ab/catalog';
 export const prerender = false;
 if (!(await isAuthed(Astro.cookies))) return Astro.redirect('/ab/login');
-const cat = { pages, stylePresets, goals, testTypes };
+// Solo las páginas con algo que probar (la alternativa se mide, pero no admite pruebas)
+const probables = pages.filter((p) => p.targets.some((t) => t.text || t.style) || p.sections.some((s) => s.movable));
+const cat = { pages: probables, stylePresets, goals, testTypes };
 ---
 <AbLayout title="Nueva prueba" nav="nueva">
   {!redisReady() && <p class="note warn">Falta conectar Upstash Redis en Vercel: no se podrá guardar la prueba.</p>}
@@ -14,7 +16,7 @@ const cat = { pages, stylePresets, goals, testTypes };
   <form id="f" class="card form" novalidate>
     <label class="f"><span>Nombre</span><input type="text" name="name" maxlength="80" placeholder="Ej.: Texto del botón del hero" required></label>
     <div class="two">
-      <label class="f"><span>Página</span><select name="page">{pages.map((p) => <option value={p.path}>{p.label}</option>)}</select></label>
+      <label class="f"><span>Página</span><select name="page">{probables.map((p) => <option value={p.path}>{p.label}</option>)}</select></label>
       <label class="f"><span>Qué quieres probar</span><select name="type">{Object.entries(testTypes).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
     </div>
     <label class="f" id="target-f"><span id="target-l">Elemento</span><select name="target"></select><small id="hint"></small></label>

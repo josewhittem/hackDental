@@ -1,0 +1,99 @@
+---
+// El gráfico del hero en la versión viva: una agenda de papel que una mano va llenando a rotulador (cuaderno.js).
+// El HTML ya trae la semana llena: así se ve sin JavaScript y con el movimiento reducido.
+import { tratamientos, semana, dias, tramos } from './tratamientos.js';
+import Mano from './Mano.astro';
+const t = tratamientos.implantes;
+const sitio = (c: { d: number; h: number; n?: number }) => `grid-area:${c.h + 2}/${c.d + 2}/span ${c.n ?? 1}/auto`;
+---
+<div class="cua" id="agenda">
+  <div class="cua-b">
+    <p id="ag-q">¿Qué quieres llenar?</p>
+    <div class="cua-r" role="group" aria-labelledby="ag-q">
+      {Object.entries(tratamientos).map(([k, v]) => <button type="button" data-tto={k} data-tto-ir={k} aria-pressed={k === 'implantes' ? 'true' : 'false'}>{v.chip}</button>)}
+    </div>
+  </div>
+  <div class="cua-p" role="img" aria-label="Ejemplo de agenda de una clínica: una mano escribe citas del tratamiento elegido en los huecos hasta llenar la semana">
+    {[false, true].map((llena) => (
+      <div class:list={['hoja', { arriba: llena }]}>
+        <p class="hoja-t"><span>Tu semana</span>{llena && <b class="fin-s">¡Llena!<svg viewBox="0 0 200 20" preserveAspectRatio="none"><path pathLength="1" d="M4 12C50 5 130 3 196 7C150 7 90 10 40 17"></path></svg></b>}</p>
+        <div class="rej">
+          {dias.map((d, i) => <span class="d" style={`grid-column:${i + 2}`}>{d}</span>)}
+          {tramos.map((h, i) => <span class="h" style={`grid-row:${i + 2}`}>{h}</span>)}
+          {semana.map((c) => c.t
+            ? <span class="ci" data-d={c.d} style={sitio(c)}>{c.t}</span>
+            : llena && <span class="ci on" data-d={c.d} data-k={c.k} style={sitio(c)}><b>{t.cita}</b><span>{t[c.k as 'v']}</span></span>)}
+        </div>
+      </div>
+    ))}
+    <i class="espiral"></i>
+    <Mano carga="eager" />
+  </div>
+</div>
+<script>
+  import './cuaderno.js';
+</script>
+<style>
+  .cua { container-type: inline-size; display: flex; flex-direction: column; gap: 34px; height: 100%; }
+
+  /* Se elige rotulador, no pestaña: cuerpo, tapa del color del tratamiento y brillo a lo largo */
+  .cua-b { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; }
+  .cua-b p { font-family: var(--mano); font-size: 1.75rem; line-height: 1; white-space: nowrap; }
+  .cua-r { display: flex; gap: 10px; }
+  .cua-r button { --cuerpo: linear-gradient(#fff, #f1edf9 45%, #cfc6e4); position: relative; min-height: 46px; padding: 0 18px 1px 50px; border-radius: 12px 16px 16px 12px; background: var(--cuerpo); color: var(--tinta); font-size: 1rem; font-weight: 680; letter-spacing: -.015em; box-shadow: 0 14px 22px -10px rgb(0 0 0 / .7); transition: translate .2s; }
+  .cua-r button::before { content: ''; position: absolute; left: 0; top: -2px; bottom: -2px; width: 38px; border-radius: 9px 5px 5px 9px; background: linear-gradient(rgb(255 255 255 / .5), rgb(255 255 255 / .12) 28%, transparent 50%, rgb(0 0 0 / .3)), var(--tto-vivo); box-shadow: 1.5px 0 0 rgb(23 15 46 / .28); }
+  .cua-r button::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 7px; border-radius: 0 16px 16px 0; background: linear-gradient(rgb(255 255 255 / .4), transparent 45%, rgb(0 0 0 / .3)), var(--tto-vivo); }
+  .cua-r button[aria-pressed='true'] { --cuerpo: linear-gradient(rgb(255 255 255 / .26), transparent 26%, rgb(0 0 0 / .22)), var(--tto); color: #fff; translate: 0 -5px; box-shadow: 0 0 0 2.5px #fff, 0 20px 30px -10px rgb(0 0 0 / .8); }
+  @media (hover: hover) { .cua-r button:hover { translate: 0 -5px; } }
+
+  /* Papel */
+  .cua-p { position: relative; flex: 1; min-height: 0; perspective: 1700px; }
+  .hoja { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 34px 20px calc(24px + 2.6vw) 8px; border-radius: 14px 14px 0 0; background: linear-gradient(#f3f0f9, #fff 60px); color: var(--tinta); transform-origin: 50% 0; backface-visibility: hidden; }
+  .hoja:first-child { box-shadow: 6px 5px 0 -1px #e4deef, 12px 10px 0 -2px #cdc4e0, 0 30px 110px -10px var(--tto-vivo); }
+  .hoja-t { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 6px 0 16px; font-size: 1.25rem; font-weight: 700; letter-spacing: -.025em; }
+  .fin-s { position: relative; font: 400 2.625rem/1 var(--mano); letter-spacing: 0; color: var(--tto); }
+  .fin-s svg { position: absolute; left: -4%; bottom: -10px; width: 108%; height: 14px; max-width: none; overflow: visible; fill: none; stroke: var(--tto-vivo); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .fin-s path { vector-effect: non-scaling-stroke; }
+  .rej { flex: 1; min-height: 0; display: grid; grid-template-columns: 58px repeat(5, minmax(0, 1fr)); grid-template-rows: 38px repeat(6, minmax(0, 1fr)); margin-top: 8px; background: linear-gradient(var(--linea) 1.5px, transparent 1.5px) 0 38px / 100% calc((100% - 38px) / 6), linear-gradient(90deg, transparent calc(100% - 1px), #ece8f4 0) 58px 0 / calc((100% - 58px) / 5) 100%; }
+  .d { grid-row: 1; align-self: center; justify-self: center; font-size: .9375rem; font-weight: 650; color: var(--gris); }
+  .h { grid-column: 1; justify-self: end; padding: 9px 10px 0 0; font-size: .8125rem; font-weight: 550; line-height: 1; color: #6d6783; }
+  .ci { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 2px 4px 0 12px; font-family: var(--mano); font-size: 1.5rem; line-height: 1; color: #787291; white-space: nowrap; min-width: 0; }
+  .ci > * { position: relative; width: max-content; }
+  .ci.on { color: var(--tto); }
+  .ci.on b { font-size: calc(min(1.9375rem, 4.75cqi) * var(--ajuste, 1)); font-weight: 400; line-height: 1; }
+  .ci.on span { font-size: min(1.375rem, 3.4cqi); line-height: 1; color: color-mix(in srgb, var(--tto) 72%, var(--tinta)); }
+  :global([data-tto='ortodoncia']) .ci { --ajuste: .9; } /* la palabra más larga */
+  /* Lo escrito se remarca con una pasada de rotulador claro */
+  .ci.on::before { content: ''; position: absolute; inset: 6px 5px 5px 5px; border-radius: 15px 7px 12px 8px / 8px 13px 7px 14px; background: var(--tto-luz); clip-path: inset(0 calc(100% - var(--pasada, 100%)) 0 0); }
+
+  .espiral { position: absolute; left: 14px; right: 14px; top: -19px; height: 44px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='44'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.45' stop-color='%23b9aed4'/%3E%3Cstop offset='1' stop-color='%236d5f93'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='11' y='29' width='18' height='11' rx='5.500' fill='%23221744'/%3E%3Cpath d='M15 35V9a4 4 0 0 1 8 0' fill='none' stroke='url(%23g)' stroke-width='4.500' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 40px 44px round no-repeat; pointer-events: none; }
+
+  /* Donde se queda la mano si no hay movimiento. Con movimiento la lleva cuaderno.js desde la esquina */
+  .cua-p :global(.mano) { z-index: 2; left: 94%; top: 136px; }
+  .cua.lista :global(.mano) { left: 0; top: 0; }
+
+  @container (max-width: 579.98px) {
+    .cua-b { flex-direction: column; align-items: stretch; gap: 14px; }
+    .cua-r { gap: 8px; }
+    .cua-r button { flex: 1 1 auto; padding: 0 12px 1px 28px; font-size: .9375rem; text-align: center; }
+    .cua-r button::before { width: 20px; }
+    .hoja { padding: 30px 12px 34px 2px; }
+    /* En el móvil, media semana por página */
+    .rej { grid-template-columns: 50px repeat(3, minmax(0, 1fr)); background-size: 100% calc((100% - 38px) / 6), calc((100% - 50px) / 3) 100%; background-position: 0 38px, 50px 0; }
+    .d:nth-child(4), .d:nth-child(5), .ci:is([data-d='3'], [data-d='4']) { display: none; }
+    .ci { padding-left: 11px; font-size: 1.25rem; }
+    .ci.on b { font-size: calc(min(1.625rem, 7cqi) * var(--ajuste, 1)); }
+    .ci.on span { font-size: 1.1875rem; }
+    .cua-p :global(.mano) { --m: 508px; }
+  }
+  @container (max-width: 339.98px) { .cua-r { gap: 6px; } .cua-r button { padding: 0 8px 1px 18px; font-size: .875rem; } .cua-r button::before { width: 13px; } .ci { padding-left: 9px; font-size: 1.0625rem; } .ci.on span { font-size: 1.0625rem; } }
+  @media (max-width: 959.98px) { .cua { height: 700px; } }
+
+  /* Pantallas bajas: en las citas de una hora cabe solo el tratamiento */
+  @media (min-width: 960px) and (max-height: 720px) { .cua { gap: 28px; } .hoja { padding-top: 26px; } .hoja-t { min-height: 38px; } .fin-s { font-size: 2.125rem; } .ci.on:not([data-k='t']) span { display: none; } }
+
+  /* Mientras carga el movimiento, la página empieza a medio escribir (cuaderno.js escribe el resto) */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .cua:not(.lista) .ci.on:nth-of-type(n + 20), .cua:not(.lista) .fin-s { visibility: hidden; }
+  }
+</style>

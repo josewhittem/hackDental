@@ -1,0 +1,164 @@
+---
+// Landing del rediseño gratis (la única): formulario en dos pasos que filtra
+// (clínica en España, independiente, más de 10.000 € al mes y habla quien decide). Quien no encaja no deja datos y se lleva el ebook.
+// Una sola estructura que se adapta con CSS (src/views/solicitud/solicitud.css y base.css).
+// Sin botón en la cabecera: solo el logo centrado. El camino es el botón grande del hero.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../views/solicitud/base.css';
+import '../views/solicitud/solicitud.css';
+import pie from '../views/solicitud/pie.html?raw';
+import { imageConsts, renderView } from '../lib/vistas/render.js';
+import { wa } from '../data/site';
+
+const fijos = imageConsts();
+const parte = (html: string) => renderView({ secciones: [html] }, {}, fijos);
+const img = (f: string) => fijos['img/' + f];
+const ejemplos = ['landing-implantes.webp', 'landing-ortodoncia.webp', 'landing-blanqueamiento.webp', 'landing-doctor.webp'];
+const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi web es: ');
+
+const criterios = [
+  { t: 'Está en España', d: 'Solo trabajamos con clínicas dentales españolas.', i: 'espana' },
+  { t: 'Es independiente', d: 'Es tuya. No trabajamos con franquicias ni cadenas.', i: 'independiente' },
+  { t: 'Factura más de 10.000\u00a0€ al mes', d: 'Para que una web mejor se note en la agenda.', i: 'f3' },
+  { t: 'Decides tú', d: 'Hablamos con quien decide el marketing de la clínica.', i: 'yo' },
+];
+const pasos = [
+  { t: 'Nos mandas tu web', d: 'El enlace de tu web y el tratamiento que quieres llenar: implantes, ortodoncia o el que elijas.' },
+  { t: 'En 7 días ves el diseño', d: 'Tu nueva home y la página de ese tratamiento, en tu móvil. Las repasamos juntos en una llamada corta.' },
+  { t: 'El diseño es tuyo', d: 'Lo implementas con tu desarrollador, con tu agencia o con nosotros.' },
+];
+const preguntas = [
+  { q: 'pais', t: '¿Dónde está tu clínica?', ops: [['es', 'En España', 'espana'], ['fuera', 'Fuera de España', 'fuera']] },
+  { q: 'tipo', t: '¿Cómo es tu clínica?', ops: [['ind', 'Independiente', 'independiente'], ['cadena', 'Franquicia o cadena', 'cadena']] },
+  { q: 'factura', t: '¿Cuánto factura al mes?', ops: [['lt10', 'Menos de 10.000\u00a0€', 'f1'], ['10a40', '10.000 a 40.000\u00a0€', 'f2'], ['gt40', 'Más de 40.000\u00a0€', 'f3']] },
+  { q: 'decide', t: '¿Quién decide el marketing?', ops: [['yo', 'Yo', 'yo'], ['socios', 'Yo, con mis socios', 'socios'], ['otro', 'Otra persona', 'otro']] },
+];
+const faq = [
+  { q: '¿De verdad es gratis?', a: 'Sí. Es un trabajo valorado en 5.000 €: la nueva home y la página de un tratamiento, diseñadas para captar pacientes. Te lo hacemos gratis y sin compromiso. Si después quieres que lo implementemos nosotros, te pasamos un presupuesto aparte.' },
+  { q: '¿Quién tiene que estar en la llamada?', a: 'Quien decide el marketing de la clínica. Si lo decidís entre varios socios, tenéis que estar todos.' },
+  { q: '¿Y si mi clínica no encaja?', a: 'Te lo decimos en el momento, antes de pedirte ningún dato, y te llevas nuestro ebook gratis.' },
+  { q: '¿Qué tengo que hacer yo?', a: 'Mandar el enlace de tu web y decirnos qué tratamiento quieres llenar. Los textos y la estructura los hacemos nosotros; las fotos de la propuesta son de ejemplo hasta que la implementes con las tuyas.' },
+];
+const check = 'M5 12.5l4.5 4.5L19 7.5';
+---
+<SiteLayout
+  title="HackDental · Rediseño gratis de la web de tu clínica dental"
+  description="Para clínicas dentales independientes en España que facturan más de 10.000 € al mes: el diseño de tu nueva home y de la página de un tratamiento en 7 días, gratis y sin compromiso."
+>
+  <div class="sol">
+    <div class="sol-glow">
+      <header class="sol-top"><a href="/" aria-label="HackDental, volver al inicio"><img src={img('logo-tinta.svg')} alt="HackDental" width="164" height="24"></a></header>
+
+      {/* En escritorio el hero va en dos columnas (texto y, al lado, la persona con el carrusel) para que quepa en una pantalla */}
+      <div class="sol-h2">
+      <section id="top" class="sol-hero">
+        <span class="sol-pill"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#c60b1e"></rect><rect y="5" width="30" height="10" fill="#ffc400"></rect></svg>Clínicas independientes en España</span>
+        <h1>Recibe una web hecha por <span class="mor">especialistas en marketing dental</span></h1>
+        <p class="b">El diseño de tu nueva home y de la página de un tratamiento, listo en 7&nbsp;días.</p>
+        <a href="#formulario" class="sol-big press" data-cta="hero-formulario"><span class="t" data-ab-t>Quiero Mejorar mi Sitio Web <u>Gratis</u></span><span class="s">Valorado en 5.000&nbsp;€ · sin compromiso</span></a>
+        <p class="n">Para clínicas que facturan más de 10.000&nbsp;€ al mes.</p>
+      </section>
+
+      <div class="sol-ej">
+        {/* Persona recortada que se apoya en el carrusel y señala los ejemplos; va por encima de las tarjetas */}
+        <img class="sol-guia" src={img('senala-ejemplos.webp')} alt="" width="520" height="276" decoding="async">
+        <div class="sol-marq"><div class="marq">
+          {[...ejemplos, ...ejemplos, ...ejemplos, ...ejemplos].map((f, i) => <img src={img(f)} alt="" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />)}
+        </div></div>
+        <small>Ejemplos de páginas por tratamiento</small>
+      </div>
+      </div>
+    </div>
+
+    <section id="recibes" class="sol-sec" style="--prev: #efefee; --bg: #ffffff">
+      <div class="sol-hill"><div class="sol-in">
+        <h2>Qué recibes <span class="mor">en 7 días</span></h2>
+        <ol class="sol-steps">
+          {pasos.map((p, i) => (
+            <li class="sol-card sol-step"><span class="n" aria-hidden="true">{'0' + (i + 1)}</span><b>{p.t}</b><span>{p.d}</span></li>
+          ))}
+        </ol>
+        <p class="sol-nota">Lo decimos antes de empezar: <b>el diseño es gratis y es tuyo</b>. Implementarlo va aparte.</p>
+      </div></div>
+    </section>
+
+    <section id="encaja" class="sol-sec" style="--prev: #ffffff; --bg: #efefee">
+      <div class="sol-hill"><div class="sol-in">
+        <h2>Es para tu clínica <span class="mor">si…</span></h2>
+        <ul class="sol-crit">
+          {criterios.map((c) => (
+            <li class="sol-card">
+              <img class="ic" src={img('filtro-' + c.i + '.webp')} alt="" width="96" height="96" loading="lazy" decoding="async">
+              <div><b>{c.t}</b><span>{c.d}</span></div>
+            </li>
+          ))}
+        </ul>
+        <p class="sol-nota">Si no encaja, te lo decimos en el momento y <b>te llevas el ebook gratis</b>.</p>
+      </div></div>
+    </section>
+
+    <section id="pedir" class="sol-sec sol-ink" style="--prev: #efefee">
+      <div class="sol-hill"><div class="sol-in">
+        <h2>¿Tu clínica <span style="color: #b99cf7">encaja?</span></h2>
+        <p class="sol-sub">Cuatro preguntas y tus datos. Menos de un minuto.</p>
+        <div id="formulario" class="sol-form">
+          <div class="sol-paso" id="s-paso"><span id="s-paso-t">Paso 1 de 2 · Tu clínica</span><i aria-hidden="true"></i></div>
+          <form id="sform" novalidate>
+            <input type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="sol-hp">
+            <fieldset id="s-1">
+              {preguntas.map((p) => (
+                <div class="sol-q" data-q={p.q} role="radiogroup" aria-labelledby={'q-' + p.q}>
+                  <b id={'q-' + p.q}>{p.t}</b>
+                  <div class="ops" style={'--n: ' + p.ops.length}>{p.ops.map(([v, t, i]) => <label><input type="radio" name={p.q} value={v}><img src={img('filtro-' + i + '.webp')} alt="" width="96" height="96" loading="lazy" decoding="async"><span>{t}</span></label>)}</div>
+                  <span class="err">Elige una opción.</span>
+                </div>
+              ))}
+              <button type="button" id="s-sig" class="sol-btn press" data-cta="filtro-continuar">Continuar</button>
+            </fieldset>
+            <fieldset id="s-2" hidden>
+              <label class="sol-f" for="s-nom">Tu nombre<input id="s-nom" type="text" name="nombre" placeholder="Nombre y apellido" autocomplete="name" required></label>
+              <label class="sol-f" for="s-tel">Tu WhatsApp<input id="s-tel" type="tel" name="telefono" placeholder="+34" autocomplete="tel" required></label>
+              <label class="sol-f" for="s-web">Web de tu clínica<input id="s-web" type="text" name="website" placeholder="www.tuclinica.es" autocomplete="url" inputmode="url" required></label>
+              <label class="sol-ck" for="s-dec"><input id="s-dec" type="checkbox" name="decide_ok" required><span>Confirmo que en la llamada estaremos quienes decidimos el marketing de la clínica.</span></label>
+              <label class="sol-ck" for="s-ok"><input id="s-ok" type="checkbox" name="acepto" required><span>Acepto que HackDental me escriba por WhatsApp sobre mi rediseño, según la <a href="/politicas" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+              <button type="submit" class="sol-btn press" data-cta="solicitud-enviar">Quiero Mejorar mi Sitio Web</button>
+              <p class="sol-err" id="s-err" role="alert" hidden>No se ha podido enviar. <a href={waWeb} target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.</p>
+              <button type="button" class="sol-link" data-volver>Cambiar mis respuestas</button>
+            </fieldset>
+          </form>
+          <div class="sol-fin no" id="s-no" role="status" hidden>
+            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></span>
+            <b class="t">Ahora mismo no encaja</b>
+            <ul id="s-motivos"></ul>
+            <p>Llévate nuestro ebook gratis para empezar con el marketing de tu clínica.</p>
+            <a href="/#recursos" class="sol-btn press" data-cta="filtro-ebook">Ver el ebook gratis</a>
+            <button type="button" class="sol-link" data-volver>Cambiar mis respuestas</button>
+          </div>
+          <div class="sol-fin" id="s-ok-fin" role="status" hidden>
+            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={check}></path></svg></span>
+            <b class="t">¡Recibido!</b>
+            <p>Tu clínica encaja. Te escribimos por WhatsApp en menos de 24 horas.</p>
+          </div>
+          <div class="sol-pie"><img src={img('jose-face.webp')} alt="" width="46" height="46" class="sol-av" style="flex: none; display: block; width: 46px; height: 46px; object-fit: cover; border-radius: 50%; border: 2px solid #ffffff; background: #e9e2f8; box-shadow: 0 0 0 1px rgba(31, 22, 74, .1)"><span><b>Jose Whittembury</b><small>Fundador de HackDental</small></span></div>
+        </div>
+      </div></div>
+    </section>
+
+    <section id="faq" class="sol-sec sol-ult" style="--prev: #0e1020; --bg: #efefee">
+      <div class="sol-hill"><div class="sol-in">
+        <h2>Antes de <span class="mor">pedirlo</span></h2>
+        <div class="sol-faq">
+          {faq.map((f) => (
+            <details class="sol-card"><summary><span>{f.q}</span><span class="faq-ic" aria-hidden="true">+</span></summary><p>{f.a}</p></details>
+          ))}
+        </div>
+        <div class="sol-cta"><a href="#formulario" class="sol-big press" data-cta="faq-formulario"><span class="t" data-ab-t>Quiero Mejorar mi Sitio Web <u>Gratis</u></span><span class="s">Valorado en 5.000&nbsp;€ · sin compromiso</span></a></div>
+      </div></div>
+    </section>
+
+    <Fragment set:html={parte(pie)} />
+  </div>
+  <script>
+    import '../scripts/solicitud.js';
+  </script>
+</SiteLayout>

@@ -33,12 +33,9 @@ export function homeVals(st, env, set = () => {}) {
   const mm = Math.floor(diff / 6e4) % 60;
   const ss = Math.floor(diff / 1e3) % 60;
   const clock = (dd > 0 ? dd + 'd ' : '') + hh + 'h ' + pad(mm) + 'm';
-  const cta = (label) => (full ? 'Entra en la lista de espera' : urg ? 'Solicita una de las ' + left + ' plazas' : label);
-  const seats = [];
   const seatsInv = [];
   for (let i = 0; i < cap; i++) {
     const free = !full && i >= taken;
-    seats.push({ bg: free ? '#905ff1' : '#c8cbe0', cls: free ? 'ping' : '' });
     seatsInv.push({ bg: free ? '#ffffff' : 'rgba(255, 255, 255, .32)' });
   }
   const quedan = urg ? 'Quedan ' + left + ' de ' + cap + ' plazas' : left + ' de ' + cap + ' plazas libres';
@@ -86,7 +83,8 @@ export function homeVals(st, env, set = () => {}) {
     barPe: env.barOn ? 'auto' : 'none',
     barLabelD: full ? 'Cupo completo · lista de espera' : quedan + ' · Grupo 2027 · solo España',
     barLabel: full ? 'Cupo completo · lista de espera' : quedan,
-    barCta: full ? 'Lista de espera' : 'Pedir plaza',
+    barCta: full ? 'Lista de espera' : 'Quiero crecer mi clínica',
+    barCtaM: full ? 'Lista de espera' : 'Quiero crecer',
     // Ventana del ebook
     popShow: st.pop ? 'flex' : 'none',
     popFormShow: st.popSent ? 'none' : 'flex',
@@ -104,20 +102,18 @@ export function homeVals(st, env, set = () => {}) {
       set(st.popError ? { pop: false, popSent: false, popError: false, popErrorText: '' } : { pop: false });
     },
     // Botones y textos de plazas
-    ctaHero: cta('Solicita tu plaza'),
-    ctaJose: cta('Pregúntame si hay plaza'),
-    ctaCard: cta('Pedir plaza'),
-    ctaFinal: cta('Pedir plaza'),
-    seats,
+    // Botón principal (dos líneas): «Quiero Crecer mi Clínica Dental», con la palabra subrayada aparte
+    ctaA: full ? 'Entra en la ' : 'Quiero ',
+    ctaU: full ? 'lista de espera' : 'Crecer',
+    ctaB: full ? '' : ' mi Clínica Dental',
+    ctaSub: full ? 'Cupo completo · Grupo 2027' : quedan + ' · cierra en ' + clock,
+    quedanLine: full ? 'Cupo completo · lista de espera' : quedan + ' · Grupo 2027 · solo España',
     seatsInv,
-    leftLabel: full ? 'Cupo completo · lista de espera' : 'Quedan ' + left + ' de ' + cap,
-    clockLine: full ? '' : 'Cierra en ' + clock,
     cdD: full ? '00' : pad(dd),
     cdH: full ? '00' : pad(hh),
     cdM: full ? '00' : pad(mm),
     cdS: full ? '00' : pad(ss),
     doorLabel: full ? 'Plazo cerrado' : 'La puerta se cierra en',
-    badgeHot: full ? 'Cupo completo' : urg ? 'Últimas plazas' : 'Solo ' + cap + ' plazas',
     // Test
     qzAsk: asking,
     qzDone: !asking,
