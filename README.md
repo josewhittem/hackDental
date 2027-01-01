@@ -35,12 +35,12 @@ Landing page de alta conversión para clínicas dentales que buscan potenciar su
 
 ## 🟠 Páginas publicadas y camino del usuario
 
-La persona llega por un anuncio a una de las dos landings de regalo y pasa después por la home para saber quién es HackDental. Las tres usan el estilo del rotulador de `src/alternativa/`.
+La persona llega por un anuncio a una de las dos landings de regalo y pasa después por la home para saber quién es HackDental. Las tres usan el mismo estilo, en `src/alternativa/`: una foto o un aparato quieto, una cinta que pasa y cambia al llegar, y trazos a rotulador para subrayar y rodear. Sin piezas 3D.
 
-- `/` (`Inicio.astro`, `inicio.css`, `inicio.js`): qué es HackDental, qué hace, quién es Jose y cómo se empieza. El gráfico del hero es `Ficha.astro`. Ofrece el regalo que la persona aún no tiene.
+- `/` (`Inicio.astro`, `inicio.css`, `inicio.js`): qué es HackDental, qué hace, quién es Jose y cómo se empieza. El gráfico del hero es `CintaCitas.astro`: el retrato de Jose y una cinta de anuncios que salen convertidos en citas. Ofrece el regalo que la persona aún no tiene.
 - `/ebook` (`PaginaEbook.astro`, `ebook.css`, `ebook.js`): landing del ebook. Los siete secretos y el número de páginas están en `secretos.js`. Envía a `/api/lead` con origen `ebook-landing`.
 - `/ebook/gracias` (`GraciasEbook.astro`): descarga y siguiente paso. No se indexa; quien llega sin haber pedido el ebook va a `/ebook`.
-- `/rediseno-solicitud` (`Solicitud.astro` con `viva` y `publica`): landing del rediseño gratis.
+- `/rediseno-solicitud` (`Solicitud.astro` con `viva` y `publica`): landing del rediseño gratis. Las webs pasan por un portátil en `CintaWebs.astro`.
 - `src/scripts/regalo.js`: recuerda en el navegador (`hd_regalo`) qué regalo tiene cada visitante. En la home, lo que lleva `data-si="nada ebook web dos no leido"` solo sale en esas situaciones.
 - El PDF es `public/descargables/Ebook.pdf` (20 páginas). Si cambia, actualiza `secretos.js` y las páginas de `src/assets/ebook/`.
 - Las versiones anteriores siguen en `/anterior` y `/anterior/rediseno-solicitud`, sin indexar, para compararlas en `/comparar`.
@@ -62,10 +62,10 @@ Son `/anterior` y `/anterior/rediseno-solicitud`. Las dos tienen UNA sola estruc
 
 Segunda versión completa de la home y de la landing, con y sin curvas entre secciones, para comparar. No se indexa ni está en el sitemap.
 
-- `/comparar`: dos versiones a elegir (nueva, anterior, alternativa, con curvas, viva) lado a lado, en escritorio y en móvil.
+- `/comparar`: dos versiones a elegir (nueva, anterior, alternativa, con curvas) lado a lado, en escritorio y en móvil.
 - `/alternativa` y `/alternativa/rediseno-solicitud`: las dos páginas (`src/alternativa/Home.astro` y `Solicitud.astro`). Envían los formularios a la misma `/api/lead` y se miden en `/ab` como páginas propias.
 - `/alternativa/curva` y `/alternativa/curva/rediseno-solicitud`: las mismas páginas con la opción `curva`. Las curvas son `Curva.astro` y `curva.css`; crecen con el scroll y se quedan quietas si el navegador no lo admite o si se pide menos movimiento.
-- `/alternativa/viva` y `/alternativa/viva/rediseno-solicitud`: la versión con curvas más color, movimiento y un estilo propio, el rotulador (opción `viva`, colores en `viva.css`). Una mano 3D (`Mano.astro`) llena la agenda del hero (`Cuaderno.astro` y `cuaderno.js`), separa la web de hoy de la nueva (`CintaWebs.astro`) y rodea el botón de los cierres (`Lazo.astro` y `lazo.js`). `Rodeo.astro` y `Raya.astro` rodean, subrayan y tachan. En `CintaAnuncios.astro` los anuncios pasan por un móvil. La letra manuscrita (`--mano`) es solo para lo que está «escrito». La foto de Jose en «Soy Jose» se pone en la constante `retrato` de `Home.astro`; mientras no haya, sale su frase escrita a mano. Sin JavaScript o con menos movimiento se ve todo ya dibujado.
+- `viva.css`: colores y movimiento de las páginas publicadas. Una pieza quieta y otra que pasa: `CintaCitas.astro`, `CintaAnuncios.astro`, `CintaWebs.astro` y `CintaPaginas.astro`. Trazos a rotulador: `Raya.astro` (subraya y tacha), `Rodeo.astro` (círculo) y `Lazo.astro` con `lazo.js` (botón de los cierres). La letra `--mano` es solo para lo «escrito». `/alternativa/viva` ya no existe: redirige a la home.
 - `src/alternativa/base.css`: letra (Mona Sans, servida desde el propio sitio), paleta, espacios, sombras y botones. Las medidas y los colores se cambian ahí, en las variables del principio.
 - `src/alternativa/tratamientos.js`: textos, colores y agenda de implantes, ortodoncia y carillas. El tratamiento elegido en el hero cambia la página y el mensaje de WhatsApp.
 - `src/alternativa/diagnostico.js`: preguntas y resultados del test. `cupo.js`: plazas y cuenta atrás (los datos siguen en `src/data/site.ts`).

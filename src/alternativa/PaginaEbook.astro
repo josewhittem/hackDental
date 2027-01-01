@@ -44,8 +44,7 @@ const faq = [
             <p class="guia">Siete secretos de marketing dental, explicados desde cero. Cada uno termina con algo que puedes hacer hoy.</p>
           </div>
           <div class="eh-l" aria-hidden="true">
-            <Image class="h3" src={hoja('12')} alt="" width={432} loading="eager" />
-            <Image class="h2" src={hoja('04')} alt="" width={432} loading="eager" />
+            {[['04', '08', '12'], ['05', '11', '18']].map((col) => <div class="co-h"><div>{[...col, ...col].map((n) => <Image src={hoja(n)} alt="" width={300} loading="lazy" decoding="async" />)}</div></div>)}
             <div class="lib"><Image src={portada} alt="" widths={[260, 520, 864]} sizes="(max-width: 959px) 130px, 430px" loading="eager" fetchpriority="high" /></div>
           </div>
           <form class="ef" id="formulario" data-ambar>

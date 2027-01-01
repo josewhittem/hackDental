@@ -14,8 +14,8 @@ import './viva.css';
 import './inicio.css';
 import Curva from './Curva.astro';
 import Cabecera from './Cabecera.astro';
-import Ficha from './Ficha.astro';
-import Rotuladores from './Rotuladores.astro';
+import CintaCitas from './CintaCitas.astro';
+import Tratamientos from './Tratamientos.astro';
 import CintaAnuncios from './CintaAnuncios.astro';
 import Lazo from './Lazo.astro';
 import Raya from './Raya.astro';
@@ -48,6 +48,8 @@ const anuncios = {
   carillas: { foto: fCarillas, claro: true, foto2: fCarillas },
 } as const;
 const lista = Object.entries(tratamientos).map(([k, t]) => ({ k: k as keyof typeof anuncios, ...t, ...anuncios[k as keyof typeof anuncios] }));
+/** Las citas de ejemplo del hero */
+const citas = { implantes: { dia: 'Martes', hora: '10:30' }, ortodoncia: { dia: 'Jueves', hora: '17:00' }, carillas: { dia: 'Viernes', hora: '12:00' } };
 const siempre = [{ foto: fGenerico, titular: 'Tu sonrisa, nuestra pasión' }, { foto: fDoctor, titular: 'Tu clínica de confianza' }, { foto: fAmigos, titular: 'Cuidamos de ti y de los tuyos' }];
 const visitas = [
   { t: 'Nos cuentas qué te duele', d: 'Escribes a Jose por WhatsApp con tu zona y el tratamiento que quieres llenar. Te dice si hay plaza.' },
@@ -97,7 +99,7 @@ const faq = [
               <a class="otro" href={enlaceWa} target="_blank" rel="noopener" data-si="ebook web" data-wa data-cta="hero-hablar">O habla con Jose por WhatsApp</a>
             </div>
           </div>
-          <div class="hero-a"><Ficha plazas={c.plazas} libres={c.libres} total={site.cap} /></div>
+          <div class="hero-a"><CintaCitas anuncios={lista.map((t) => ({ k: t.k, foto: t.foto2, titular: t.titular2, cita: t.cita, ...citas[t.k] }))} /></div>
         </div>
         <Curva tipo="sobre" de="noche" a="blanco" luz />
       </section>
@@ -108,7 +110,7 @@ const faq = [
             <h2 class="t1">Esto es lo que montamos en tu clínica.</h2>
             <p class="guia">Un camino entero, del anuncio al sillón. Funciona también un domingo por la noche.</p>
           </div>
-          <div class="eli"><Rotuladores /></div>
+          <div class="eli"><Tratamientos /></div>
           <ol class="mom">
             <li>
               <p class="mom-h"><span>Domingo</span><b>21:40</b></p>
@@ -178,7 +180,12 @@ const faq = [
               <p>Una conversación con Jose sobre tu clínica. Te dice si hay plaza en tu zona y por dónde empezaría.</p>
               <p class="pide"><span>Te pide</span> <b>un rato</b>. <b data-cupo="plazas">{c.plazas}</b></p>
               <a class="bt tinta" href={enlaceWa} target="_blank" rel="noopener" data-wa data-cta="empezar-hablar">Escribir a Jose</a>
-              <div class="pel-i" aria-hidden="true"><Image src={retrato} alt="" width={392} loading="lazy" /></div>
+              <div class="pel-i" aria-hidden="true">
+                <p class="hb jo"><Image src={retrato} alt="" width={120} loading="lazy" /><b>Jose Whittembury</b></p>
+                <p class="hb yo">Hola Jose, quiero saber si hay plaza para mi clínica.</p>
+                <p class="hb">Hola. ¿En qué zona está y qué tratamiento quieres llenar?</p>
+                <p class="hb yo">En Triana. Ortodoncia.</p>
+              </div>
             </article>
           </div>
         </div>

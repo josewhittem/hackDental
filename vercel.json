@@ -12,6 +12,16 @@
   ],
   "redirects": [
     {
+      "source": "/alternativa/viva",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/alternativa/viva/rediseno-solicitud",
+      "destination": "/rediseno-solicitud",
+      "permanent": false
+    },
+    {
       "source": "/auditoria",
       "destination": "/",
       "permanent": true

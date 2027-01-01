@@ -1,0 +1,85 @@
+---
+// El gráfico del hero de la home: Jose, quieto, y una cinta que pasa por delante. Por la izquierda entran anuncios; al cruzar la línea
+// del centro, cada uno sale convertido en una cita de ese tratamiento. Las dos filas llevan la misma animación, así que la cita cae
+// justo encima de su anuncio (como en CintaAnuncios y CintaWebs). Con el movimiento reducido se queda quieta y se entiende igual.
+import { Image } from 'astro:assets';
+import retrato from '../assets/alternativa/jose-retrato.webp';
+interface Props { anuncios: { k: string; foto: ImageMetadata; titular: string; cita: string; dia: string; hora: string }[] }
+const { anuncios } = Astro.props;
+const n = anuncios.length;
+const fila = Array.from({ length: n * 4 }, (_, i) => anuncios[i % n]);
+---
+<div class="cc" role="img" aria-label="Jose Whittembury, que dirige HackDental. Delante pasan anuncios de implantes, ortodoncia y carillas que salen convertidos en citas" style={`--n:${n}`}>
+  <div class="cc-j">
+    <Image src={retrato} alt="" width={392} loading="eager" fetchpriority="high" />
+    <p><b>Jose Whittembury</b> Dirige HackDental</p>
+  </div>
+  <div class="cc-v">
+    <div class="capa anuncios"><div class="pista">{fila.map((a) => (
+      <div class="ta an" data-tto={a.k}>
+        <p class="ta-h"><i></i><b>Tu clínica</b><small>Publicidad</small></p>
+        <div class="ta-f"><Image src={a.foto} alt="" width={440} loading="eager" decoding="async" /><p>{a.titular}</p></div>
+      </div>
+    ))}</div></div>
+    <div class="capa citas"><div class="pista">{fila.map((a) => (
+      <div class="ta ci" data-tto={a.k}>
+        <p class="ci-h"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.500 4.500L19 7.500"></path></svg>Cita confirmada</p>
+        <p class="ci-d">{a.dia}<b>{a.hora}</b></p>
+        <p class="ci-t"><b>{a.cita}</b>Primera visita</p>
+      </div>
+    ))}</div></div>
+    <i class="linea"></i>
+  </div>
+</div>
+<style>
+  /* --caja: alto de la pieza · --foto: ancho del retrato · --bajo: de la cinta al pie, donde va el nombre */
+  .cc { --w: 204px; --sep: 16px; --paso: calc(var(--w) + var(--sep)); --alto: 224px; --panel: 420px; --foto: 384px; --caja: 620px; --bajo: 96px; container-type: inline-size; position: relative; height: var(--caja); }
+  /* La foto: sobre un panel de color, con la cabeza por encima del borde */
+  .cc-j { position: absolute; left: 50%; top: 84px; bottom: 62px; width: var(--panel); translate: -50% 0; border-radius: 28px; background: linear-gradient(#8a4bff, #5c17d3 60%, #4a10ae); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 40px 80px -40px rgb(0 0 0 / .8); }
+  .cc-j :global(img) { position: absolute; left: 50%; top: -84px; width: var(--foto); max-width: none; height: auto; translate: -50% 0; -webkit-mask: linear-gradient(#000 62%, transparent 78%); mask: linear-gradient(#000 62%, transparent 78%); }
+  .cc-j p { position: absolute; left: 0; right: 0; top: calc(100% + 16px); text-align: center; font-size: .9375rem; line-height: 1.35; color: rgb(255 255 255 / .78); }
+  .cc-j b { margin-right: .5em; font-weight: 680; letter-spacing: -.015em; color: #fff; }
+
+  .cc-v { --corte: calc(40px + 50cqw); position: absolute; left: -40px; right: calc(-1 * max(var(--lado), (100vw - 1320px) / 2)); bottom: calc(var(--bajo) - 30px); height: calc(var(--alto) + 50px); overflow: clip; -webkit-mask: linear-gradient(90deg, transparent, #000 70px); mask: linear-gradient(90deg, transparent, #000 70px); }
+  .capa { position: absolute; inset: 0; }
+  .citas { clip-path: inset(0 0 0 var(--corte)); }
+  .anuncios { clip-path: inset(0 calc(100% - var(--corte)) 0 0); }
+  .pista { position: absolute; top: 20px; left: calc(var(--corte) - var(--paso) * 5 + var(--sep) / 2); display: flex; gap: var(--sep); width: max-content; animation: pasa-citas 27s linear infinite; }
+  @keyframes pasa-citas { to { transform: translateX(calc(var(--paso) * var(--n))); } }
+  @media (hover: hover) { .cc-v:hover .pista { animation-play-state: paused; } }
+  .linea { position: absolute; left: var(--corte); top: 4px; bottom: 14px; width: 2px; margin-left: -1px; border-radius: 2px; background: #fff; box-shadow: 0 0 22px 3px rgb(191 163 255 / .9); }
+
+  .ta { flex: none; width: var(--w); height: var(--alto); border-radius: 16px; background: #fff; color: var(--tinta); overflow: hidden; box-shadow: 0 18px 34px -18px rgb(10 4 30 / .8); }
+  .ta-h { display: grid; grid-template-columns: 26px 1fr; align-items: center; column-gap: 8px; padding: 9px 12px; font-size: .8125rem; line-height: 1.2; }
+  .ta-h i { grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; background: var(--tto) radial-gradient(circle, #fff 0 3px, transparent 3.5px); }
+  .ta-h b { font-weight: 660; }
+  .ta-h small { font-size: .75rem; color: var(--gris); }
+  .ta-f { position: relative; height: calc(var(--alto) - 48px); }
+  .ta-f :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .ta-f::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(20 10 30 / .86), rgb(20 10 30 / .5) 30%, transparent 62%); }
+  .ta-f p { position: absolute; z-index: 1; left: 14px; right: 12px; bottom: 14px; color: #fff; font-size: 1.1875rem; font-weight: 720; font-stretch: 90%; line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
+
+  .ci { display: flex; flex-direction: column; }
+  .ci-h { display: flex; align-items: center; gap: 7px; padding: 12px 14px; background: var(--tto); color: #fff; font-size: .875rem; font-weight: 660; line-height: 1.2; white-space: nowrap; }
+  .ci-h svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .ci-d { padding: 14px 16px 0; font-size: 1rem; font-weight: 560; line-height: 1.2; color: var(--gris); }
+  .ci-d b { display: block; margin-top: 2px; font-size: 3.125rem; font-weight: 740; line-height: 1; letter-spacing: -.055em; color: var(--tinta); }
+  .ci-t { margin: auto 16px 16px !important; padding-top: 13px !important; border-top: 1px solid var(--linea) !important; font-size: .875rem; line-height: 1.35; color: var(--gris); }
+  .ci-t b { display: block; font-size: 1.1875rem; font-weight: 700; letter-spacing: -.02em; color: var(--tto); }
+
+  @media (min-width: 960px) and (max-height: 820px) { .cc { --caja: 528px; --panel: 364px; --foto: 332px; --alto: 196px; --w: 184px; --bajo: 84px; } .cc-j { top: 70px; bottom: 54px; } .cc-j :global(img) { top: -70px; } .cc-j p { top: calc(100% + 12px); } .ci-d { padding-top: 10px; } .ci-d b { font-size: 2.625rem; } .ci-t { margin-bottom: 12px !important; padding-top: 9px !important; } .ta-f p { font-size: 1.0625rem; } }
+  @media (max-width: 959.98px) {
+    .cc { --w: 164px; --sep: 12px; --alto: 192px; --panel: min(310px, 80vw); --foto: min(290px, 75vw); --caja: 486px; --bajo: 76px; }
+    .cc-v { left: calc(50% - 50vw); right: calc(50% - 50vw); --corte: 50vw; -webkit-mask: none; mask: none; }
+    .cc-j { top: 60px; bottom: 48px; border-radius: 24px; }
+    .cc-j :global(img) { top: -60px; }
+    .cc-j p { top: calc(100% + 12px); }
+    .ta-h { padding: 8px 10px; }
+    .ta-f p { left: 12px; bottom: 12px; font-size: 1rem; }
+    .ci-h { gap: 5px; padding: 10px 12px; font-size: .8125rem; }
+    .ci-d { padding: 10px 13px 0; font-size: .9375rem; }
+    .ci-d b { font-size: 2.5rem; }
+    .ci-t { margin: auto 13px 11px !important; padding-top: 9px !important; font-size: .8125rem; }
+    .ci-t b { font-size: 1.0625rem; }
+  }
+</style>

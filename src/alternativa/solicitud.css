@@ -42,9 +42,11 @@
 .ops { display: grid; gap: 10px; margin-top: 22px; }
 .ops button { display: flex; align-items: center; gap: 18px; min-height: 92px; padding: 12px 18px 12px 14px; border-radius: var(--r2); background: #fff; box-shadow: inset 0 0 0 1.5px #cbc5da; font-size: 1.1875rem; font-weight: 620; line-height: 1.25; letter-spacing: -.016em; transition: box-shadow .15s, background-color .15s; }
 .ops.cuatro button { min-height: 76px; padding-block: 8px; }
-.ops img, .ops .mas { flex: none; width: 66px; height: 66px; object-fit: contain; }
-.ops img.foto { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; }
-.ops .mas { position: relative; width: 60px; height: 60px; border-radius: 12px; background: var(--niebla); }
+.ops :is(img, .mas, .ic) { flex: none; width: 60px; height: 60px; border-radius: 12px; }
+.ops img { object-fit: cover; }
+.ops .mas { position: relative; background: var(--niebla); }
+.ops .ic { display: grid; place-items: center; background: var(--lila); }
+.ops .ic svg { width: 30px; height: 30px; stroke: var(--violeta) !important; stroke-width: 1.9; translate: none !important; }
 .ops .mas::before, .ops .mas::after { content: ''; position: absolute; left: 20px; right: 20px; top: 28.5px; height: 3px; border-radius: 3px; background: var(--gris); }
 .ops .mas::after { rotate: 90deg; }
 .ops span { flex: 1; }
@@ -88,8 +90,7 @@
   .ops { margin-top: 16px; gap: 8px; }
   .ops button { min-height: 80px; gap: 14px; padding: 8px 14px 8px 10px; font-size: 1.125rem; }
   .ops.cuatro button { min-height: 68px; }
-  .ops img { width: 58px; height: 58px; }
-  .ops img.foto, .ops .mas { width: 52px; height: 52px; }
+  .ops :is(img, .mas, .ic) { width: 52px; height: 52px; }
   .ops .mas::before, .ops .mas::after { left: 17px; right: 17px; top: 24.5px; }
 }
 

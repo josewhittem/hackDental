@@ -9,8 +9,7 @@ const todos = (sel, en = raiz) => [...en.querySelectorAll(sel)];
 
 /* ---- Tratamiento: cambia el titular, la agenda, el recorrido y el mensaje de WhatsApp ---- */
 const palabra = document.getElementById('palabra');
-/** `solo`: lo cambia la mano de la ficha, no la persona. El mensaje de WhatsApp se queda como está */
-function elegir(k, solo = false) {
+function elegir(k) {
   const t = tratamientos[k];
   raiz.dataset.tto = k;
   if (palabra) {
@@ -21,16 +20,11 @@ function elegir(k, solo = false) {
   }
   todos('[data-tto-ir]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ttoIr === k)));
   todos('.ci.on').forEach((c) => { c.firstElementChild.textContent = t.cita; c.lastElementChild.textContent = t[c.dataset.k]; });
-  // La mano vuelve a empezar la semana con el rotulador nuevo (cuaderno.js)
-  document.getElementById('agenda')?.dispatchEvent(new Event('cuaderno'));
   todos('[data-tto-txt]').forEach((e) => { e.textContent = t[e.dataset.ttoTxt]; });
-  if (solo) return;
-  raiz.dataset.elegido = k;
   const url = `https://wa.me/${raiz.dataset.tel}?text=${encodeURIComponent(mensaje(k))}`;
   todos('[data-wa]').forEach((a) => { a.href = url; });
 }
 todos('[data-tto-ir]').forEach((b) => b.addEventListener('click', () => elegir(b.dataset.ttoIr)));
-raiz.addEventListener('tratamiento', (e) => elegir(e.detail, true));
 
 /* ---- Plazas y cuenta atrás ---- */
 const d = document.getElementById('site').dataset;

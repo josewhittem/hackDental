@@ -93,11 +93,11 @@ const alternativa: PageDef[] = [
     ],
   },
 ];
-/** Las mismas dos páginas en otra versión: con curvas (/alternativa/curva) o viva (/alternativa/viva) */
+/** Las mismas dos páginas en otra versión: con curvas (/alternativa/curva) */
 const version = (ruta: string, nombre: string): PageDef[] => alternativa.map((p) => ({
   ...p, path: p.path.replace('/alternativa', `/alternativa/${ruta}`), label: p.label.replace('(alternativa)', `(alternativa ${nombre})`),
 }));
-const alternativas = [...alternativa, ...version('curva', 'con curvas'), ...version('viva', 'viva')];
+const alternativas = [...alternativa, ...version('curva', 'con curvas')];
 
 /** Páginas publicadas: home, landing del ebook con su página de gracias y landing del rediseño */
 const publicadas: PageDef[] = [
@@ -105,7 +105,7 @@ const publicadas: PageDef[] = [
     path: '/',
     label: 'Home',
     sections: [
-      { key: 'top', label: 'Hero con la ficha', sel: '#top' },
+      { key: 'top', label: 'Hero con la cinta de citas', sel: '#top' },
       { key: 'como', label: 'Qué hacemos', sel: '#como' },
       { key: 'empezar', label: 'Leer, ver, hablar', sel: '#empezar' },
       { key: 'anuncios', label: 'Anuncios', sel: '#anuncios' },
