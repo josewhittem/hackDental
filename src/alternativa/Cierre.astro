@@ -1,0 +1,118 @@
+---
+// Cierre de la home. Quien llega aquí ya sabe qué hacemos y quiere saber dos cosas: si hay plaza y qué pasa si escribe.
+// La agenda de Jose contesta la primera: las plazas ocupadas están llenas y el botón ocupa el hueco de las libres. Debajo, qué pasa
+// después de pulsarlo. Y para quien aún no quiere hablar, el regalo que todavía no tiene (data-si, src/scripts/regalo.js).
+// Al llegar se van llenando las plazas y el botón cae en su hueco (cierre.js). Plazas y fecha: src/data/site.ts.
+import Raya from './Raya.astro';
+import Plaza from './Plaza.astro';
+import { site } from '../data/site';
+interface Props { c: ReturnType<typeof import('./cupo.js').cupo>; enlaceWa: string; rediseno: string }
+const { c, enlaceWa, rediseno } = Astro.props;
+// Dos filas de cinco. El hueco de las libres va centrado en la segunda; si hay más de cinco libres, las que no caben quedan a la vista
+const libres = Math.min(Math.max(c.libres, 0), 5);
+const ocupadas = site.cap - c.libres;
+const arriba = Math.max(0, ocupadas - (5 - libres));
+const izquierda = Math.ceil((5 - libres) / 2);
+const antes = Array.from({ length: arriba + Math.min(izquierda, ocupadas - arriba) }, (_, i) => i + 1);
+const despues = Array.from({ length: ocupadas - antes.length }, (_, i) => antes.length + i + 1);
+// Si el grupo se cierra con la página ya publicada, las libres pasan a ocupadas y el botón, a la lista de espera (home.js)
+const tarde = Array.from({ length: c.libres }, (_, i) => ocupadas + i + 1);
+const pasos = [
+  { t: 'Me escribes', d: 'WhatsApp se abre con el mensaje empezado. Solo añades dónde está tu clínica.' },
+  { t: c.paso2, d: c.paso2d, k: 'paso2' },
+  { t: 'Hablamos', d: 'Si la hay y te interesa, buscamos hora. El precio te lo doy en esa llamada, antes de que decidas.' },
+];
+---
+<section id="contacto" class="oscuro cj">
+  <div class="caja">
+    <h2><span>En tu agenda sobran huecos.</span> <strong>En la mía <Raya><span data-cupo="final2">{c.final2}</span></Raya></strong></h2>
+
+    <div class="agj" data-lleno={c.lleno ? '' : undefined}>
+      <div class="agj-h">
+        <p><b>Mi agenda</b> <span data-cupo="plazas">{c.plazas}</span></p>
+        <p id="reloj" hidden={c.lleno}>El grupo de 2027 se cierra en <b><span data-reloj="d">{c.reloj.d}</span> días <span data-reloj="h">{c.reloj.h}</span>:<span data-reloj="m">{c.reloj.m}</span>:<span data-reloj="s">{c.reloj.s}</span></b></p>
+      </div>
+      <div class="agj-r" style={`--libres:${libres || 5}`}>
+        {antes.map((n) => <Plaza n={n} />)}
+        {Array.from({ length: c.libres - libres }, () => <p class="oc vacia" aria-hidden="true"><em>Libre</em></p>)}
+        <a class:list={['bt', 'xl', { uno: libres === 1 }]} href={enlaceWa} target="_blank" rel="noopener" data-wa data-ambar data-cta="contacto-whatsapp"><span data-cupo="boton">{c.boton}</span><small data-cupo="boton2">{c.boton2}</small></a>
+        {despues.map((n) => <Plaza n={n} />)}
+        {tarde.map((n) => <Plaza n={n} tarde />)}
+      </div>
+    </div>
+
+    <ol class="agj-p">{pasos.map((p, i) => <li><i aria-hidden="true">{i + 1}</i><div><h3 class="t2" data-cupo={p.k}>{p.t}</h3><p data-cupo={p.k && `${p.k}d`}>{p.d}</p></div></li>)}</ol>
+
+    <p class="agj-n" data-si="nada ebook web no">¿Aún no es el momento? Llévate antes <a href={rediseno} data-si="nada ebook" data-cta="contacto-rediseno">el rediseño de tu web</a><span data-si="nada"> o </span><a href="/ebook" data-si="nada web no" data-descarga data-cta="contacto-ebook">el ebook</a>. Gratis.</p>
+  </div>
+</section>
+<script>
+  import './cierre.js';
+</script>
+<style>
+  .cj { padding-bottom: calc(var(--aire) * .8); }
+  .cj h2 { letter-spacing: -.05em; }
+  .cj h2 > span, .cj h2 strong { display: block; margin: 0; font-size: clamp(2.5rem, 1.1rem + 5.2vw, 6.25rem); font-weight: 740; line-height: 1; letter-spacing: -.05em; text-wrap: balance; }
+  .cj h2 > span { color: var(--tto-claro); }
+  .cj h2 :global(.ry svg) { stroke: var(--tto-claro); }
+
+  /* La agenda */
+  .agj { margin-top: clamp(3.25rem, 2.4rem + 2.8vw, 5rem); padding: 16px; border-radius: 38px; background: #eee7ff; color: var(--tinta); box-shadow: inset 0 2px 0 #fff, 0 60px 110px -50px rgb(10 4 30 / .9), 0 0 140px -20px var(--tto-vivo); text-align: left; }
+  .agj-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 32px; padding: 14px 20px 22px; font-size: 1.125rem; font-weight: 560; line-height: 1.35; letter-spacing: -.012em; }
+  .agj-h p:first-child b { margin-right: .5em; font-size: 1.75rem; font-weight: 740; letter-spacing: -.035em; }
+  .agj-h #reloj b { margin-left: .2em; font-weight: 740; white-space: nowrap; }
+  /* Ancho fijo por pareja: las cifras tabulares de esta letra llevan el cero cruzado */
+  .agj-h #reloj span:not([data-reloj='d']) { display: inline-block; width: 1.3em; text-align: center; }
+  .agj-r { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .agj :global(.oc) { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 164px; padding: 18px 20px; border-radius: 24px; background: linear-gradient(165deg, var(--tto-texto), var(--tto) 70%); line-height: 1.2; color: #fff; }
+  .agj :global(.oc b) { font-size: 1.1875rem; font-weight: 640; letter-spacing: -.015em; }
+  .agj :global(.oc em) { font-style: normal; font-size: 1.625rem; font-weight: 720; letter-spacing: -.035em; }
+  .agj :global(.oc svg) { position: absolute; right: 16px; top: 14px; width: 32px; height: 32px; padding: 7px; border-radius: 50%; background: #fff; fill: none; stroke: var(--tto); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .agj .bt.xl { grid-column: span var(--libres); min-height: 164px; width: 100%; padding: 20px 24px 24px; border-radius: 24px; box-shadow: inset 0 2px 0 rgb(255 255 255 / .8), inset 0 -3px 0 rgb(160 88 0 / .3), 0 18px 34px -16px rgb(160 88 0 / .7); font-size: clamp(1.75rem, .6rem + 2.55vw, 3.125rem); }
+  .agj .bt.xl small { font-size: clamp(1rem, .7rem + .55vw, 1.25rem); }
+
+  .agj .bt.uno { font-size: 1.625rem; padding-inline: 14px; }
+  .agj .oc.vacia { justify-content: flex-end; background: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tto) 34%, transparent); color: var(--tto); }
+  .agj :global(.oc.tarde) { display: none; }
+  .agj[data-lleno] :global(.oc.tarde) { display: flex; }
+  .agj[data-lleno] .bt.xl { order: 1; grid-column: 1 / -1; }
+
+  /* Qué pasa al escribir */
+  .agj-p { display: grid; gap: 28px 48px; margin-top: clamp(2.5rem, 2rem + 2vw, 3.75rem) !important; text-align: left; }
+  .agj-p li { display: grid; grid-template-columns: 38px 1fr; gap: 16px; }
+  .agj-p li > i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fff; color: var(--tinta); font-style: normal; font-size: 1.125rem; font-weight: 720; line-height: 1; }
+  .agj-p h3 { padding-top: 4px; }
+  .agj-p li p { margin-top: 8px; color: rgb(255 255 255 / .84); text-wrap: pretty; }
+  .agj-n { margin-top: clamp(2.5rem, 2rem + 2vw, 3.75rem) !important; padding-top: 28px !important; border-top: 1px solid rgb(255 255 255 / .2) !important; font-size: 1.1875rem; line-height: 1.5; color: rgb(255 255 255 / .88); text-wrap: balance; }
+  .agj-n a { font-weight: 680; color: #fff; text-underline-offset: 5px; text-decoration-thickness: 2px; text-decoration-color: rgb(255 255 255 / .5); }
+  @media (hover: hover) { .agj-n a:hover { text-decoration-color: currentColor; } }
+
+  @media (min-width: 960px) { .agj-p { grid-template-columns: repeat(3, 1fr); padding-inline: 20px !important; } }
+  @media (min-width: 960px) and (max-width: 1179.98px) { .agj :global(.oc) { min-height: 132px; padding: 15px 16px; } .agj :global(.oc b) { font-size: 1rem; } .agj :global(.oc em) { font-size: 1.25rem; } .agj :global(.oc svg) { width: 26px; height: 26px; padding: 6px; right: 13px; top: 12px; } .agj .bt.xl { min-height: 132px; } }
+  /* En estrecho: las ocupadas en una fila, como casillas, y el botón a lo ancho en su hueco */
+  @media (max-width: 959.98px) {
+    .cj h2 > span, .cj h2 strong { font-size: clamp(2.5rem, 12.2vw, 5.5rem); }
+    .agj { padding: 10px; border-radius: 28px; }
+    .agj-h { padding: 12px 12px 16px; font-size: 1.0625rem; }
+    .agj-h p:first-child { display: flex; align-items: baseline; justify-content: space-between; width: 100%; }
+    .agj-h p:first-child b { font-size: 1.5rem; margin: 0; }
+    .agj-h #reloj b { display: block; margin: 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.03em; }
+    .agj-r { display: flex; flex-wrap: wrap; gap: 6px; }
+    .agj :global(.oc) { flex: 1 1 0; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 74px; padding: 8px 2px; border-radius: 13px; }
+    .agj :global(.oc b) { font-size: 1.125rem; letter-spacing: -.02em; }
+    .agj :global(.oc :is(span, em)) { display: none; }
+    .agj :global(.oc svg) { position: static; width: 22px; height: 22px; padding: 5px; }
+    .agj .bt.xl { order: 1; flex: 1 0 100%; min-height: 164px; border-radius: 19px; font-size: clamp(1.75rem, 8.6vw, 2.5rem); }
+  }
+
+  /* Al llegar: se llenan las plazas, una a una, y el botón cae en el hueco */
+  @media (prefers-reduced-motion: no-preference) {
+    .agj.va :global(.oc svg) { animation: marca .45s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(.25s + var(--i) * .11s); }
+    .agj.va :global(.oc) { animation: llena .5s ease-out backwards; animation-delay: calc(.2s + var(--i) * .11s); }
+    .agj.va .bt.xl { animation: cae .7s cubic-bezier(.2, 1.25, .4, 1) backwards; animation-delay: 1.05s; }
+    .agj.espera :global(:is(.oc, .bt.xl)) { opacity: 0; }
+  }
+  @keyframes llena { from { opacity: 0; } }
+  @keyframes marca { from { scale: 0; } }
+  @keyframes cae { from { opacity: 0; scale: .92; } }
+</style>

@@ -1,0 +1,6 @@
+---
+// Una plaza ocupada de la agenda del cierre. Los estilos están en Cierre.astro.
+interface Props { n: number; tarde?: boolean }
+const { n, tarde = false } = Astro.props;
+---
+<p class:list={['oc', { tarde }]} style={`--i:${n - 1}`} aria-hidden="true"><b><span>Plaza </span>{n}</b><em>Ocupada</em><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"></path></svg></p>

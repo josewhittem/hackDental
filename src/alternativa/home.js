@@ -31,7 +31,8 @@ const d = document.getElementById('site').dataset;
 function plazas() {
   const c = cupo({ now: Date.now(), cap: Number(d.cap), taken: Number(d.taken), deadline: d.deadline });
   todos('[data-cupo]').forEach((e) => { if (e.textContent !== c[e.dataset.cupo]) e.textContent = c[e.dataset.cupo]; });
-  todos('.pla').forEach((lista) => [...lista.children].forEach((li, i, l) => { const libre = i >= l.length - c.libres; li.classList.toggle('libre', libre); li.textContent = libre && !('casillas' in li.parentElement.dataset) ? 'Libre' : ''; }));
+  todos('.pla').forEach((lista) => [...lista.children].forEach((li, i, l) => { const libre = i >= l.length - c.libres; li.classList.toggle('libre', libre); li.textContent = libre ? 'Libre' : ''; }));
+  document.querySelector('.agj')?.toggleAttribute('data-lleno', c.lleno);
   document.getElementById('reloj').hidden = c.lleno;
   todos('[data-reloj]').forEach((e) => { e.textContent = c.reloj[e.dataset.reloj]; });
 }

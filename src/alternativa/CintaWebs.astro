@@ -1,6 +1,6 @@
 ---
 // Las webs de siempre pasan por un portátil quieto, corregidas a mano. Dentro de la pantalla, la misma web ya rediseñada.
-// Las dos filas llevan la misma animación, así que cada web de dentro cae justo encima de la de fuera (como CintaAnuncios).
+// Las dos filas llevan la misma animación, así que cada web de dentro cae justo encima de la de fuera (como en CintaCitas).
 import { Image } from 'astro:assets';
 interface Props { webs: { k: string; antes: ImageMetadata; despues: ImageMetadata }[] }
 const webs = ['carillas', 'ortodoncia', 'implantes'].map((k) => Astro.props.webs.find((w) => w.k === k)!);

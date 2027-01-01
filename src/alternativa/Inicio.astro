@@ -16,8 +16,8 @@ import Curva from './Curva.astro';
 import Cabecera from './Cabecera.astro';
 import CintaCitas from './CintaCitas.astro';
 import Tratamientos from './Tratamientos.astro';
-import CintaAnuncios from './CintaAnuncios.astro';
-import Lazo from './Lazo.astro';
+import Anuncios from './Anuncios.astro';
+import Cierre from './Cierre.astro';
 import Raya from './Raya.astro';
 import Anuncio from './Anuncio.astro';
 import Preguntas from './Preguntas.astro';
@@ -30,9 +30,6 @@ import fImplantes from '../assets/alternativa/anuncio-implantes.webp';
 import fImplantes2 from '../assets/alternativa/anuncio-implantes-2.webp';
 import fOrtodoncia from '../assets/alternativa/anuncio-ortodoncia.webp';
 import fCarillas from '../assets/alternativa/anuncio-carillas.webp';
-import fGenerico from '../assets/alternativa/anuncio-generico.webp';
-import fDoctor from '../assets/site/ad-doc.webp';
-import fAmigos from '../assets/site/ad-friends.webp';
 import portada from '../assets/ebook/p01.webp';
 import pagina from '../assets/ebook/p08.webp';
 import webEjemplo from '../assets/alternativa/web-implantes.webp';
@@ -50,7 +47,6 @@ const anuncios = {
 const lista = Object.entries(tratamientos).map(([k, t]) => ({ k: k as keyof typeof anuncios, ...t, ...anuncios[k as keyof typeof anuncios] }));
 /** Las citas de ejemplo del hero */
 const citas = { implantes: { dia: 'Martes', hora: '10:30' }, ortodoncia: { dia: 'Jueves', hora: '17:00' }, carillas: { dia: 'Viernes', hora: '12:00' } };
-const siempre = [{ foto: fGenerico, titular: 'Tu sonrisa, nuestra pasión' }, { foto: fDoctor, titular: 'Tu clínica de confianza' }, { foto: fAmigos, titular: 'Cuidamos de ti y de los tuyos' }];
 const visitas = [
   { t: 'Nos cuentas qué te duele', d: 'Escribes a Jose por WhatsApp con tu zona y el tratamiento que quieres llenar. Te dice si hay plaza.' },
   { t: 'Diagnóstico', d: 'Una llamada con quien decide en la clínica. Vemos tu web, tus anuncios y quién contesta los mensajes.' },
@@ -191,20 +187,7 @@ const faq = [
         </div>
       </section>
 
-      <Curva tipo="sube" de="niebla" a="blanco" />
-
-      <section id="anuncios" class="sec">
-        <div class="caja">
-          <div class="tit ancho">
-            <h2 class="t1">Tu paciente no busca dentista. <br>Busca arreglar un problema.</h2>
-            <p class="guia">Por eso cada tratamiento lleva su propio anuncio.</p>
-          </div>
-          <div class="ct-l"><p>El de siempre habla de la clínica.</p><p>Los nuestros, de lo que le pasa al paciente.</p></div>
-        </div>
-        <CintaAnuncios nuestros={lista.map((t) => ({ k: t.k, foto: t.foto2, titular: t.titular2, zona: t.zona }))} siempre={siempre} />
-      </section>
-
-      <Curva tipo="sube" de="blanco" a="niebla" />
+      <Anuncios />
 
       <section id="jose" class="sec niebla">
         <div class="caja jos">
@@ -287,16 +270,7 @@ const faq = [
 
       <Curva tipo="sube" de="blanco" a="tto" luz />
 
-      <section id="contacto" class="oscuro cj">
-        <div class="caja">
-          <h2><span>En tu agenda sobran huecos.</span> <strong data-cupo="final">{c.final}</strong></h2>
-          <Lazo><a class="bt xl" href={enlaceWa} target="_blank" rel="noopener" data-wa data-ambar data-cta="contacto-whatsapp"><span data-cupo="boton">{c.boton}</span><small data-cupo="boton2">{c.boton2}</small></a></Lazo>
-          <div class="cj-d">
-            <div><ol class="pla" aria-label={c.plazas} data-casillas>{Array.from({ length: site.cap }, (_, i) => <li class:list={{ libre: i >= site.cap - c.libres }}></li>)}</ol><p data-cupo="plazas">{c.plazas}</p></div>
-            <p id="reloj" hidden={c.lleno}>El grupo de 2027 se cierra en <b><span data-reloj="d">{c.reloj.d}</span> días <span data-reloj="h">{c.reloj.h}</span>:<span data-reloj="m">{c.reloj.m}</span>:<span data-reloj="s">{c.reloj.s}</span></b></p>
-          </div>
-        </div>
-      </section>
+      <Cierre c={c} enlaceWa={enlaceWa} rediseno={REDISENO} />
     </main>
 
     <Pie inicio="#top" enlaces={[['Rediseño web gratis', REDISENO], ['Ebook gratis', '/ebook'], ['Aviso legal', '/politicas'], ['Privacidad', '/politicas'], ['Cookies', '/politicas#cookies-hoy']]} />

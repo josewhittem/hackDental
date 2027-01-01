@@ -17,7 +17,11 @@ export function cupo({ now, cap, taken, deadline }) {
     botonCorto: lleno ? 'Lista de espera' : 'Quiero crecer mi clínica',
     plazas: lleno ? 'Cupo completo' : libres === 1 ? `Queda 1 de ${cap} plazas` : `Quedan ${libres} de ${cap} plazas`,
     final: lleno ? 'En la mía no queda ninguno.' : libres === 1 ? 'En la mía queda uno.' : `En la mía quedan ${NUM[libres] || libres}.`,
+    /** El final sin «En la mía», para subrayarlo aparte */
+    final2: lleno ? 'ni uno.' : libres === 1 ? 'queda uno.' : `quedan ${NUM[libres] || libres}.`,
     guia: `Cuéntame qué tratamiento quieres llenar y te ${lleno ? 'aviso cuando se abra una plaza' : 'digo si hay plaza'} en tu zona.`,
+    paso2: lleno ? 'Te apunto en la lista' : 'Te digo si hay plaza',
+    paso2d: lleno ? 'Me quedo con tu zona y tu tratamiento, y te aviso cuando se abra una plaza.' : 'Miro tu zona y el tratamiento que quieres llenar, y te contesto yo.',
     reloj: { d: String(Math.floor(falta / 864e5)), h: dos(Math.floor(falta / 36e5) % 24), m: dos(Math.floor(falta / 6e4) % 60), s: dos(Math.floor(falta / 1e3) % 60) },
   };
 }
