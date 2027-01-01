@@ -50,10 +50,16 @@ Hay dos páginas públicas de venta: la home `/` y la landing `/rediseno-solicit
 
 Segunda versión completa de la home y de la landing, con y sin curvas entre secciones, para compararla con la actual. No se indexa, no está en el sitemap y no toca las páginas actuales.
 
-- `/comparar`: dos versiones a elegir (actual, alternativa, con curvas, viva) lado a lado, en escritorio y en móvil.
+- `/comparar`: dos versiones a elegir (actual, alternativa, con curvas, viva, camino) lado a lado, en escritorio y en móvil.
 - `/alternativa` y `/alternativa/rediseno-solicitud`: las dos páginas (`src/alternativa/Home.astro` y `Solicitud.astro`). Envían los formularios a la misma `/api/lead` y se miden en `/ab` como páginas propias.
 - `/alternativa/curva` y `/alternativa/curva/rediseno-solicitud`: las mismas páginas con la opción `curva`. Las curvas son `Curva.astro` y `curva.css`; crecen con el scroll y se quedan quietas si el navegador no lo admite o si se pide menos movimiento.
 - `/alternativa/viva` y `/alternativa/viva/rediseno-solicitud`: la versión con curvas más color, movimiento y un estilo propio, el rotulador (opción `viva`, colores en `viva.css`). Una mano 3D (`Mano.astro`) llena la agenda del hero (`Cuaderno.astro` y `cuaderno.js`), separa la web de hoy de la nueva (`CintaWebs.astro`) y rodea el botón de los cierres (`Lazo.astro` y `lazo.js`). `Rodeo.astro` y `Raya.astro` rodean, subrayan y tachan. En `CintaAnuncios.astro` los anuncios pasan por un móvil. La letra manuscrita (`--mano`) es solo para lo que está «escrito». La foto de Jose en «Soy Jose» se pone en la constante `retrato` de `Home.astro`; mientras no haya, sale su frase escrita a mano. Sin JavaScript o con menos movimiento se ve todo ya dibujado.
+- `/alternativa/camino`, `/alternativa/camino/ebook` y `/alternativa/camino/ebook/gracias`: la home, la landing del ebook y su página de gracias según el camino del usuario. Todo está en `src/alternativa/camino/`.
+  - `regalos.js` recuerda en el navegador (`hd_regalos`) qué tiene ya cada persona: `ebook`, `web` (pidió su rediseño), `diseno` (ya lo vio) o `fuera` (el filtro dijo que no encaja). La home cambia con eso el botón del hero, los escalones y el resultado del test. Los enlaces de correos y de WhatsApp pueden decirlo con `?tengo=ebook`, `?tengo=web` o `?tengo=diseno`.
+  - En `Home.astro`, `data-para="ebook web"` enseña un texto solo a esos visitantes y `data-si="si|no"` según tengan ya ese escalón.
+  - `Sillon.astro` y `sillon.js`: el sillón del hero, al que se van sentando pacientes. Son cuatro capas (el sillón y tres pacientes) con el mismo recorte.
+  - La landing del ebook envía a `/api/lead` con origen `ebook-landing` y pasa a la página de gracias, que trae puesta la web que la persona escribió. La casilla de consejos por correo se guarda en `mailOk`.
+  - `rutas.js`: las direcciones de estas páginas, para cambiarlas en un solo sitio cuando pasen a ser las oficiales.
 - `src/alternativa/base.css`: letra (Mona Sans, servida desde el propio sitio), paleta, espacios, sombras y botones. Las medidas y los colores se cambian ahí, en las variables del principio.
 - `src/alternativa/tratamientos.js`: textos, colores y agenda de implantes, ortodoncia y carillas. El tratamiento elegido en el hero cambia la página y el mensaje de WhatsApp.
 - `src/alternativa/diagnostico.js`: preguntas y resultados del test. `cupo.js`: plazas y cuenta atrás (los datos siguen en `src/data/site.ts`).

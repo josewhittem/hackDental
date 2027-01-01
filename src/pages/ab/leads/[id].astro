@@ -23,6 +23,7 @@ const rows: [string, string][] = [
   ['Desde', [l.city, l.country].filter(Boolean).join(', ') || '—'],
   ['Cookies', l.consent === 'all' ? 'Aceptadas (Meta recibe sus eventos)' : l.consent === 'none' ? 'Rechazadas (no se envía nada a Meta)' : 'Sin decidir'],
   ['Consentimiento', l.consentText || '—'],
+  ['Correos comerciales', l.mailOk ? `Los aceptó el ${df.format(new Date(l.mailOk))}` : 'No los ha aceptado: solo se le puede mandar lo que pidió'],
   ['Código WhatsApp', l.ref || '—'],
   ['Meta (API de conversiones)', l.capi || 'nada enviado'],
   ['Aviso / ebook', `${l.notified ? 'avisado ' + df.format(new Date(l.notified)) : 'sin aviso'} · ${l.ebookSent ? 'ebook enviado' : 'ebook no enviado'}${l.ebookOpened ? ' · abrió el ebook' : ''}`],

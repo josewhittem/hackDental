@@ -97,7 +97,75 @@ const alternativa: PageDef[] = [
 const version = (ruta: string, nombre: string): PageDef[] => alternativa.map((p) => ({
   ...p, path: p.path.replace('/alternativa', `/alternativa/${ruta}`), label: p.label.replace('(alternativa)', `(alternativa ${nombre})`),
 }));
-const alternativas = [...alternativa, ...version('curva', 'con curvas'), ...version('viva', 'viva')];
+/** Las páginas del camino del usuario (src/alternativa/camino) */
+const camino: PageDef[] = [
+  {
+    path: '/alternativa/camino',
+    label: 'Home (camino del usuario)',
+    sections: [
+      { key: 'top', label: 'Hero con el sillón', sel: '#top' },
+      { key: 'como', label: 'Del anuncio al sillón', sel: '#como' },
+      { key: 'empezar', label: 'Leer, ver, hablar', sel: '#empezar' },
+      { key: 'anuncios', label: 'Anuncios', sel: '#anuncios' },
+      { key: 'jose', label: 'Soy Jose', sel: '#jose' },
+      { key: 'escribir', label: '¿Y si te escribo, qué pasa?', sel: '#escribir' },
+      { key: 'test', label: 'Test: ¿por dónde empieza tu clínica?', sel: '#test' },
+      { key: 'faq', label: 'Preguntas', sel: '#faq' },
+      { key: 'contacto', label: 'Cierre', sel: '#contacto' },
+    ],
+    targets: [
+      alt('cabecera-whatsapp', 'Botón de la cabecera (abre WhatsApp)', 'cabecera'),
+      alt('hero-rediseno', 'Hero: rediseño gratis', 'top'),
+      alt('hero-ebook', 'Hero: ebook, a quien no encaja', 'top'),
+      alt('hero-ebook-directo', 'Hero: ebook sin formulario, a quien espera su diseño', 'top'),
+      alt('hero-whatsapp', 'Hero: WhatsApp, a quien ya vio su diseño', 'top'),
+      alt('hero-ebook-2', 'Hero, segundo enlace: ebook', 'top'),
+      alt('hero-whatsapp-2', 'Hero, segundo enlace: WhatsApp', 'top'),
+      alt('empezar-ebook', 'Leer: pedir el ebook', 'empezar'),
+      alt('empezar-ebook-directo', 'Leer: abrir el ebook', 'empezar'),
+      alt('empezar-rediseno', 'Ver: rediseño gratis', 'empezar'),
+      alt('empezar-whatsapp', 'Hablar: WhatsApp', 'empezar'),
+      alt('encaja-ebook', 'Encajamos si…: ebook', 'escribir'),
+      alt('test-rediseno', 'Test: rediseño gratis', 'test'),
+      alt('test-ebook', 'Test: pedir el ebook', 'test'),
+      alt('test-ebook-directo', 'Test: abrir el ebook', 'test'),
+      alt('test-whatsapp', 'Test: WhatsApp', 'test'),
+      alt('contacto-whatsapp', 'Botón del cierre (abre WhatsApp)', 'contacto'),
+      alt('barra-whatsapp', 'Barra del móvil (abre WhatsApp)', 'barra-fija'),
+      alt('popup-enviar', 'Botón del pop-up del ebook', 'popup-ebook'),
+    ],
+  },
+  {
+    path: '/alternativa/camino/ebook',
+    label: 'Ebook (landing)',
+    sections: [
+      { key: 'top', label: 'Hero con el formulario', sel: '#top' },
+      { key: 'dentro', label: 'Ábrelo por donde más te duela', sel: '#dentro' },
+      { key: 'faq', label: 'Quién lo escribe y dudas', sel: '#faq' },
+      { key: 'cierre', label: 'Cierre', sel: '#cierre' },
+    ],
+    targets: [
+      alt('ebook-enviar', 'Botón de enviar del formulario', 'top'),
+      alt('cierre-formulario', 'Botón del cierre', 'cierre'),
+      alt('barra-formulario', 'Barra del móvil', 'barra-fija'),
+    ],
+  },
+  {
+    path: '/alternativa/camino/ebook/gracias',
+    label: 'Ebook: gracias',
+    sections: [
+      { key: 'top', label: 'Descarga', sel: '#top' },
+      { key: 'puente', label: 'Ahora míralo aplicado a tu clínica', sel: '#puente' },
+    ],
+    targets: [
+      alt('gracias-descargar', 'Descargar el ebook', 'top'),
+      alt('gracias-rediseno', 'Rediseño gratis', 'puente'),
+      alt('gracias-home', 'Ver qué hace HackDental', 'puente'),
+      alt('gracias-whatsapp', 'Escribir a Jose', 'puente'),
+    ],
+  },
+];
+const alternativas = [...alternativa, ...version('curva', 'con curvas'), ...version('viva', 'viva'), ...camino];
 
 export const pages: PageDef[] = [
   {

@@ -15,7 +15,8 @@ export interface Lead {
   id: string; ts: number; from: string; page: string;
   name: string; email: string; phone: string; website: string;
   consent: string;            // all | none | '' (cookies)
-  consentText: string;        // qué aceptó en el formulario y cuándo
+  consentText: string;        // qué aceptó en el último formulario y cuándo
+  mailOk: number;             // cuándo aceptó recibir correos comerciales (0: no lo ha aceptado)
   vid: string; ref: string;   // visitante y código de WhatsApp
   utm_source: string; utm_medium: string; utm_campaign: string; utm_content: string; utm_term: string;
   fbclid: string; gclid: string; fbp: string; fbc: string; landing: string;
@@ -31,13 +32,13 @@ export interface Lead {
 }
 
 export const emptyLead = (): Lead => ({
-  id: '', ts: 0, from: '', page: '', name: '', email: '', phone: '', website: '', consent: '', consentText: '', vid: '', ref: '',
+  id: '', ts: 0, from: '', page: '', name: '', email: '', phone: '', website: '', consent: '', consentText: '', mailOk: 0, vid: '', ref: '',
   utm_source: '', utm_medium: '', utm_campaign: '', utm_content: '', utm_term: '', fbclid: '', gclid: '', fbp: '', fbc: '', landing: '',
   country: '', city: '', ip: '', ua: '', qa: '', filtro: '', fit: 0, intent: 0, total: 0, grade: '', why: '', state: 'nuevo', stateTs: 0, notes: '', value: 0,
   qualified: 0, ebookOpened: 0, resubmits: 0, waClicks: 0, visits: 0, eid: '', capi: '', notified: 0, ebookSent: 0, spam: 0,
 });
 
-const NUM = new Set(['ts', 'fit', 'intent', 'total', 'stateTs', 'value', 'qualified', 'ebookOpened', 'resubmits', 'waClicks', 'visits', 'notified', 'ebookSent', 'spam']);
+const NUM = new Set(['ts', 'fit', 'intent', 'total', 'stateTs', 'value', 'qualified', 'ebookOpened', 'resubmits', 'waClicks', 'visits', 'notified', 'ebookSent', 'spam', 'mailOk']);
 
 export function fromHash(h: Record<string, string>): Lead | null {
   if (!h.id) return null;

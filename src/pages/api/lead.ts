@@ -9,7 +9,7 @@ import { rescore, afterLead, ebookLink } from '../../lib/backend/process';
 
 export const prerender = false;
 
-const FROM = new Set(['ebook-home', 'rediseno-web', 'rediseno-formulario', 'rediseno-solicitud']);
+const FROM = new Set(['ebook-home', 'ebook-landing', 'rediseno-web', 'rediseno-formulario', 'rediseno-solicitud']);
 const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
 const json = (o: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers } });
@@ -59,12 +59,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   } else {
     l.resubmits += 1;
     // Un rediseño pedido pesa más que un ebook; nunca se baja
-    if (from.startsWith('rediseno') || l.from === 'ebook-home') l.from = from;
+    if (from.startsWith('rediseno') || l.from.startsWith('ebook')) l.from = from;
     if (l.state === 'descartado') l.state = 'nuevo';
   }
   Object.assign(l, {
     page: clean(b.page, 80) || l.page, name: name || l.name, email: email || l.email, phone: phone || l.phone, website: website || l.website,
-    consent: consent || l.consent, consentText: clean(b.consentText, 200) || l.consentText, vid: vid || l.vid,
+    consent: consent || l.consent, consentText: clean(b.consentText, 200) || l.consentText, mailOk: l.mailOk || (b.correos ? Date.now() : 0), vid: vid || l.vid,
     landing: clean(attr.landing, 200) || clean(vis.landing, 200) || l.landing,
     fbclid: clean(attr.fbclid, 200) || clean(vis.fbclid, 200) || l.fbclid, gclid: clean(attr.gclid, 200) || clean(vis.gclid, 200) || l.gclid,
     country: countryOf(request) || l.country, city: cityOf(request) || l.city, ip: ip || l.ip, ua: clean(ua, 200) || l.ua,
@@ -90,11 +90,14 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   let steps: Record<string, string> = {};
-  try { steps = await afterLead(l, request, { isNew }); } catch (err) { console.error('lead after', err); steps = { error: String(err) }; }
+  try { steps = await afterLead(l, request, { isNew, ebook: from.startsWith('ebook') }); } catch (err) { console.error('lead after', err); steps = { error: String(err) }; }
 
   cookies.set('hd_lid', l.id, { httpOnly: true, secure: import.meta.env.PROD, sameSite: 'lax', path: '/', maxAge: 365 * 86400 });
   const out: Record<string, unknown> = { ok: true, id: l.id, grade: l.grade, eid: l.eid, stored: redisReady() };
-  if (from === 'ebook-home') out.ebookUrl = await ebookLink(l.id, request);
+  if (from.startsWith('ebook')) {
+    out.ebookUrl = await ebookLink(l.id, request);
+    out.mailed = Boolean(l.ebookSent);
+  }
   if (import.meta.env.DEV || b.debug) out.steps = steps;
   return json(out);
 };
