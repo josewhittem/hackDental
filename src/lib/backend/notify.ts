@@ -49,13 +49,17 @@ export async function notifyLead(text: string, html: string, subject: string) {
 /** Email con el enlace del ebook. */
 export async function sendEbook(to: string, name: string, link: string) {
   const hi = name ? `Hola, ${esc(name.split(' ')[0])}` : 'Hola';
-  const text = `${hi}.\n\nAquí tienes el ebook: ${link}\n\nEs una guía para que un dentista sin experiencia en marketing pueda empezar desde cero. Si al leerla te surge una duda, responde a este correo y te contesto yo.\n\nJose Whittembury\nHackDental`;
-  const html = `<div style="font: 16px/1.55 -apple-system, Segoe UI, Roboto, sans-serif; color: #131628; max-width: 560px">
+  // ?r=ebook: la web reconoce a quien ya lo tiene aunque abra el correo en otro navegador
+  const site = new URL(link).origin;
+  const casa = `${site}/?r=ebook`;
+  const text = `${hi}.\n\nAquí tienes el ebook: ${link}\n\nSon siete secretos y cada uno termina con algo que puedes hacer hoy. Si tienes poco tiempo, ve a la página 19: es la lista de la semana.\n\nSi te surge una duda al leerlo, responde a este correo y te contesto yo.\n\nJose Whittembury\nHackDental: ${casa}`;
+  const html = `<div style="font: 16px/1.55 -apple-system, Segoe UI, Roboto, sans-serif; color: #1b1433; max-width: 560px">
 <p>${hi}.</p>
 <p>Aquí tienes el ebook:</p>
-<p><a href="${esc(link)}" style="display: inline-block; padding: 14px 22px; background: #5c17d3; color: #fff; border-radius: 99px; text-decoration: none; font-weight: 700">Descargar el ebook</a></p>
-<p>Es una guía para que un dentista sin experiencia en marketing pueda empezar desde cero. Si al leerla te surge una duda, responde a este correo y te contesto yo.</p>
-<p>Jose Whittembury<br>HackDental</p>
+<p><a href="${esc(link)}" style="display: inline-block; padding: 16px 24px; background: #ffc22e; color: #1b1433; border-radius: 14px; text-decoration: none; font-weight: 700">Abrir el ebook</a></p>
+<p>Son siete secretos y cada uno termina con algo que puedes hacer hoy. Si tienes poco tiempo, ve a la página 19: es la lista de la semana.</p>
+<p>Si te surge una duda al leerlo, responde a este correo y te contesto yo.</p>
+<p>Jose Whittembury<br><a href="${esc(casa)}" style="color: #5c17d3">HackDental</a></p>
 <p style="color: #7a7f93; font-size: 13px">Si no pediste este ebook, ignora este correo.</p></div>`;
   return sendMail({ to, subject: 'Tu ebook de HackDental', html, text });
 }

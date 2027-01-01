@@ -99,10 +99,77 @@ const version = (ruta: string, nombre: string): PageDef[] => alternativa.map((p)
 }));
 const alternativas = [...alternativa, ...version('curva', 'con curvas'), ...version('viva', 'viva')];
 
-export const pages: PageDef[] = [
+/** Páginas publicadas: home, landing del ebook con su página de gracias y landing del rediseño */
+const publicadas: PageDef[] = [
   {
     path: '/',
     label: 'Home',
+    sections: [
+      { key: 'top', label: 'Hero con la ficha', sel: '#top' },
+      { key: 'como', label: 'Qué hacemos', sel: '#como' },
+      { key: 'empezar', label: 'Leer, ver, hablar', sel: '#empezar' },
+      { key: 'anuncios', label: 'Anuncios', sel: '#anuncios' },
+      { key: 'jose', label: 'Soy Jose', sel: '#jose' },
+      { key: 'trabajar', label: 'Cómo es trabajar juntos', sel: '#trabajar' },
+      { key: 'test', label: 'Test: ¿por qué tu agenda tiene huecos?', sel: '#test' },
+      { key: 'faq', label: 'Preguntas', sel: '#faq' },
+      { key: 'contacto', label: 'Cierre', sel: '#contacto' },
+    ],
+    targets: [
+      alt('cabecera-plaza', 'Botón de la cabecera (abre WhatsApp)', 'cabecera'),
+      alt('hero-rediseno', 'Hero: rediseño gratis', 'top'),
+      alt('hero-ebook', 'Hero: ebook', 'top'),
+      alt('hero-ebook-2', 'Hero: «O empieza por el ebook»', 'top'),
+      alt('hero-ebook-abrir', 'Hero: abrir mi ebook', 'top'),
+      alt('hero-plaza', 'Hero: hablar con Jose (abre WhatsApp)', 'top'),
+      alt('hero-hablar', 'Hero: enlace para hablar', 'top'),
+      alt('empezar-ebook', 'Leer: ebook', 'empezar'),
+      alt('empezar-rediseno', 'Ver: rediseño gratis', 'empezar'),
+      alt('empezar-hablar', 'Hablar: WhatsApp', 'empezar'),
+      alt('test-rediseno', 'Test: rediseño gratis', 'test'),
+      alt('test-ebook', 'Test: ebook', 'test'),
+      alt('test-hablar', 'Test: WhatsApp', 'test'),
+      alt('contacto-whatsapp', 'Botón del cierre (abre WhatsApp)', 'contacto'),
+      alt('barra-rediseno', 'Barra del móvil: rediseño', 'barra-fija'),
+      alt('barra-ebook', 'Barra del móvil: ebook', 'barra-fija'),
+      alt('barra-plaza', 'Barra del móvil: WhatsApp', 'barra-fija'),
+    ],
+  },
+  {
+    path: '/ebook',
+    label: 'Ebook gratis',
+    sections: [
+      { key: 'top', label: 'Hero con el formulario', sel: '#top' },
+      { key: 'dentro', label: 'Páginas por dentro', sel: '#dentro' },
+      { key: 'secretos', label: 'Los siete secretos', sel: '#secretos' },
+      { key: 'faq', label: 'Jose y preguntas', sel: '#faq' },
+      { key: 'cierre', label: 'Cierre', sel: '#cierre' },
+    ],
+    targets: [
+      cta('ebook-enviar', 'Botón de enviar del formulario', 'top'),
+      alt('cabecera-ebook', 'Botón de la cabecera', 'cabecera'),
+      alt('cierre-ebook', 'Botón del cierre', 'cierre'),
+      alt('barra-ebook', 'Barra del móvil', 'barra-fija'),
+    ],
+  },
+  {
+    path: '/ebook/gracias',
+    label: 'Gracias del ebook',
+    sections: [{ key: 'top', label: 'Descarga', sel: '#top' }, { key: 'siguiente', label: 'Siguiente paso: rediseño', sel: '#siguiente' }],
+    targets: [
+      alt('gracias-abrir', 'Abrir el ebook', 'top'),
+      alt('gracias-rediseno', 'Rediseño gratis', 'siguiente'),
+      alt('gracias-home', 'Quién es HackDental', 'siguiente'),
+    ],
+  },
+  { ...alternativa[1], path: '/rediseno-solicitud', label: 'Rediseño web gratis' },
+];
+
+export const pages: PageDef[] = [
+  ...publicadas,
+  {
+    path: '/anterior',
+    label: 'Home (anterior)',
     sections: [
       { key: 'top', label: 'Hero', sel: '#top' },
       { key: 'anuncios', label: 'Anuncios', sel: '#anuncios', movable: true },
@@ -135,8 +202,8 @@ export const pages: PageDef[] = [
     ],
   },
   {
-    path: '/rediseno-solicitud',
-    label: 'Rediseño web gratis',
+    path: '/anterior/rediseno-solicitud',
+    label: 'Rediseño web gratis (anterior)',
     sections: [
       { key: 'top', label: 'Hero', sel: '#top' },
       { key: 'recibes', label: 'Qué recibes en 7 días', sel: '#recibes', movable: true },
