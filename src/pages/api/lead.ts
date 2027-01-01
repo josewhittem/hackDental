@@ -1,4 +1,4 @@
-// /api/lead: recibe los tres formularios (ebook, rediseño web, rediseño con formulario). Sustituye al webhook de n8n.
+// /api/lead: recibe los formularios del ebook y del rediseño. Sustituye al webhook de n8n.
 // Orden: filtrar robots → normalizar → GUARDAR en Redis → puntuar → Meta (si hay consentimiento) → aviso a Jose → ebook.
 // Si Redis no está conectado, el lead solo se procesa (aviso + ebook) y se avisa en el panel.
 import type { APIRoute } from 'astro';
@@ -64,7 +64,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
   Object.assign(l, {
     page: clean(b.page, 80) || l.page, name: name || l.name, email: email || l.email, phone: phone || l.phone, website: website || l.website,
-    consent: consent || l.consent, consentText: clean(b.consentText, 200) || l.consentText, mailOk: l.mailOk || (b.correos ? Date.now() : 0), vid: vid || l.vid,
+    consent: consent || l.consent, consentText: clean(b.consentText, 200) || l.consentText, vid: vid || l.vid,
     landing: clean(attr.landing, 200) || clean(vis.landing, 200) || l.landing,
     fbclid: clean(attr.fbclid, 200) || clean(vis.fbclid, 200) || l.fbclid, gclid: clean(attr.gclid, 200) || clean(vis.gclid, 200) || l.gclid,
     country: countryOf(request) || l.country, city: cityOf(request) || l.city, ip: ip || l.ip, ua: clean(ua, 200) || l.ua,
@@ -94,10 +94,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
   cookies.set('hd_lid', l.id, { httpOnly: true, secure: import.meta.env.PROD, sameSite: 'lax', path: '/', maxAge: 365 * 86400 });
   const out: Record<string, unknown> = { ok: true, id: l.id, grade: l.grade, eid: l.eid, stored: redisReady() };
-  if (from.startsWith('ebook')) {
-    out.ebookUrl = await ebookLink(l.id, request);
-    out.mailed = Boolean(l.ebookSent);
-  }
+  // También a quien pide el rediseño: así la home le da el ebook sin otro formulario
+  out.ebookUrl = await ebookLink(l.id, request);
+  if (from.startsWith('ebook')) out.correo = steps.ebook === 'email ok';
   if (import.meta.env.DEV || b.debug) out.steps = steps;
   return json(out);
 };

@@ -2,7 +2,7 @@
 // En cuanto una respuesta no encaja se dice y no se pide ningún dato. Si encaja, se envía a /api/lead como la landing actual.
 import './comun.js';
 import { enviarLead } from '../scripts/lead.js';
-import { apuntar } from './camino/regalos.js';
+import { guardar, leer } from '../scripts/regalo.js';
 import { encaja, resumenFiltro } from '../scripts/solicitud-logica.js';
 
 const $ = (id) => document.getElementById(id);
@@ -15,6 +15,8 @@ const CLINICA = { ind: { pais: 'es', tipo: 'ind' }, cadena: { pais: 'es', tipo: 
 const VALIDAS = { pais: 'es', tipo: 'ind', factura: '10a40', decide: 'yo' };
 const resp = {};
 let en = 0;
+const sitio = leer().sitio; // la web que ya dejó al pedir el ebook
+if (sitio) form.elements.website.value = sitio;
 
 const enfocar = (caja) => {
   if (tarjeta.getBoundingClientRect().top < 0) tarjeta.scrollIntoView({ block: 'start' });
@@ -46,20 +48,16 @@ form.addEventListener('click', (e) => {
   clearTimeout(espera);
   espera = setTimeout(() => {
     const v = encaja(filtro());
-    if (v.ok) return ver(Number(paso.dataset.paso) + 1);
+    if (v.ok) { if (leer().no) guardar({ no: 0 }); return ver(Number(paso.dataset.paso) + 1); }
     // Si decide otra persona, lo útil es pasarle el enlace; en el resto, el ebook
     const otra = paso.dataset.q === 'decide';
+    if (!otra) guardar({ no: Date.now() }); // la home deja de ofrecerle el rediseño
     $('s-no-t').textContent = otra ? 'Pásaselo a quien decide' : 'Ahora mismo no encaja';
     $('s-motivo').textContent = otra ? 'La llamada para repasar el diseño es con quien decide el marketing de la clínica.' : v.motivos[0];
-    if (!otra) apuntar('fuera');
     document.querySelectorAll('[data-no]').forEach((x) => { x.hidden = (x.dataset.no === 'enlace') !== otra; });
     ver('no');
   }, 220);
 });
-/* Quien viene de pedir el ebook ya dejó su web: no se le pregunta otra vez */
-const suWeb = new URLSearchParams(location.search).get('web');
-if (suWeb) $('s-web').value = suWeb.slice(0, 200);
-
 $('s-atras').addEventListener('click', () => ver(en - 1));
 $('s-cambiar').addEventListener('click', () => ver(en));
 $('s-copiar').addEventListener('click', async (e) => {
@@ -83,7 +81,6 @@ form.addEventListener('submit', async (e) => {
       nombre: d.nombre, telefono: d.telefono, website: d.website, acepto: d.acepto || '', hp: d.hp || '',
       filtro: `Quiere llenar: ${resp.tto} · ${resumenFiltro(filtro())}`,
     }, 'rediseno-solicitud');
-    apuntar('web');
     ver('fin');
     document.dispatchEvent(new CustomEvent('hd:lead', { detail: { form: '#sform' } }));
   } catch {

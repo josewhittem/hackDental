@@ -11,8 +11,8 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [
     sitemap({
-      // Ni el panel ni la alternativa que se está comparando
-      filter: (page) => !/\/(ab|api|alternativa|comparar)(\/|$)/.test(page),
+      // Ni el panel, ni las versiones que se comparan, ni la página de gracias
+      filter: (page) => !/\/(ab|api|alternativa|comparar|anterior|gracias)(\/|$)/.test(page),
       // Mismas direcciones que la canónica: sin barra final (salvo la portada)
       serialize: (item) => ({ ...item, url: item.url.replace(/^(https?:\/\/[^/]+)\/(.+?)\/+$/, '$1/$2') }),
     }),

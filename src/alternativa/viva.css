@@ -73,16 +73,11 @@
 .ry { position: relative; display: inline-block; white-space: nowrap; }
 .ry svg { position: absolute; left: -3%; bottom: -.12em; width: 106%; height: .26em; max-width: none; overflow: visible; pointer-events: none; fill: none; stroke: var(--ro, var(--tto-vivo)); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .ry.tacha svg { bottom: .34em; }
-.ry path { vector-effect: non-scaling-stroke; }
+.ry path { vector-effect: non-scaling-stroke; stroke-dasharray: 1; }
 @keyframes traza { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .ro path { animation: traza linear both; animation-timeline: view(); animation-range: entry 100% cover 48%; }
-    .ry svg { animation: destapa linear both; animation-timeline: view(); animation-range: entry 100% cover 48%; }
-  }
+  @media (prefers-reduced-motion: no-preference) { :is(.ro, .ry) path { animation: traza linear both; animation-timeline: view(); animation-range: entry 100% cover 48%; } }
 }
-/* Con vector-effect el guion se mide en píxeles de pantalla: en palabras anchas dejaba la raya a medias. Por eso se destapa */
-@keyframes destapa { from { clip-path: inset(-100% 103% -100% -3%); } to { clip-path: inset(-100% -3%); } }
 
 /* ---------- Rediseño web ---------- */
 @media (min-width: 960px) { .viva .rh-g { min-height: calc(min(100svh, 940px) - 76px - 230px); padding-bottom: 32px; } }

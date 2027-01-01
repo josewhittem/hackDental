@@ -8,17 +8,17 @@ otro servicio intermedio.
 
 | Pieza | Archivo | Qué hace |
 | --- | --- | --- |
-| Formularios | `src/scripts/lead.js` → `POST /api/lead` | Recibe el ebook (email + web de la clínica), y la solicitud del rediseño (`/rediseno-solicitud`, con las respuestas del filtro). Antispam (campo trampa `hp`, envío en menos de 2 s, 6 envíos por IP cada 10 min). Normaliza email, teléfono (+34 por defecto) y web. Si la persona ya existía, une los datos. `mailOk` guarda cuándo aceptó recibir correos comerciales: sin esa fecha solo se le puede mandar lo que pidió. |
+| Formularios | `src/scripts/lead.js` → `POST /api/lead` | Recibe el ebook (email y, si quiere, web de la clínica; origen `ebook-landing` desde `/ebook`), y la solicitud del rediseño (`/rediseno-solicitud`, con las respuestas del filtro). Antispam (campo trampa `hp`, envío en menos de 2 s, 6 envíos por IP cada 10 min). Normaliza email, teléfono (+34 por defecto) y web. Si la persona ya existía, une los datos. |
 | Puntuación | `src/lib/backend/score.ts` | Encaje (hasta 60: facturación del test, web propia, correo de empresa, móvil español, visita desde España) + intención (hasta 40: canal, test hecho, clics en WhatsApp, visitas, ebook abierto). **A ≥ 70, B 40–69, C < 40.** |
 | Medición propia | `src/scripts/hd-core.js`, `hd-track.js` → `POST /api/evento` | Guarda por visitante (id anónimo `hd_vid`) el origen (UTM, fbclid, gclid, 30 días), las respuestas del test de perfil y los clics en WhatsApp. |
 | Código de WhatsApp | `hd-track.js` | Cada clic a wa.me añade «(ref ABCD)» al mensaje. Con ese código, el panel une la conversación de WhatsApp con la visita (origen, test, puntuación). |
 | Cookies y píxel | `src/components/site/Consent.astro` | Aviso con «Aceptar» y «Rechazar» iguales (AEPD). El píxel de Meta solo se carga con «Aceptar» (cookie `hd_consent=all`). |
 | Meta Conversions API | `src/lib/backend/meta.ts`, `process.ts` | Con consentimiento: `Lead` (navegador + servidor con el mismo `event_id`), `Contact` al pulsar WhatsApp, `LeadCalificado` para notas A o al marcar «cualificado», `Schedule` al pasar a «reunión», `Purchase` con valor al pasar a «cliente». Email y teléfono van cifrados (SHA-256). |
 | Avisos | `src/lib/backend/notify.ts` | Telegram y/o correo (Resend) a Jose con cada lead A o B (los C solo si son nuevos). Si falla, se reintenta en el cron. |
-| Ebook | `GET /api/ebook?l=…&s=…` | Enlace firmado que marca «ebook abierto» y redirige al PDF. Se envía por correo y se muestra en la propia pop-up o en la página de gracias. `mailed` en la respuesta dice si el correo salió de verdad. |
+| Ebook | `GET /api/ebook?l=…&s=…` | Enlace firmado que marca «ebook abierto» y redirige al PDF. Se envía por correo y se muestra en `/ebook/gracias`. |
 | Panel «Leads» | `/ab/leads`, `/ab/leads/[id]` | Lista con filtros, ficha con estados (nuevo → contactado → reunión → cliente / descartado), valor, notas, alta manual de leads de WhatsApp con su código, exportar CSV, subir audiencias ahora. |
 | Cron diario | `GET /api/cron/diario` (04:00 UTC, `vercel.json`) | Reintenta avisos/eventos fallidos y sube a Meta tres audiencias: semilla (clientes + leads A), todos los leads (excluir), leads C (excluir). |
-| SEO | `SiteLayout.astro`, `astro.config.mjs`, `public/robots.txt`, `vercel.json` | Canónica, Open Graph, JSON-LD, `sitemap-index.xml`, robots (permite buscadores de IA), 301 de las páginas antiguas (`/auditoria`, `/contacto`, `/ebook`, `/gracias-*`), cabeceras de seguridad. |
+| SEO | `SiteLayout.astro`, `astro.config.mjs`, `public/robots.txt`, `vercel.json` | Canónica, Open Graph, JSON-LD, `sitemap-index.xml`, robots (permite buscadores de IA), 301 de las páginas antiguas (`/auditoria`, `/contacto`, `/gracias-*`), cabeceras de seguridad. |
 
 Datos en Redis: `lead:{id}` (hash), `leads:all` (zset por fecha), `lead:em:{email}` / `lead:ph:{tel}` (índices),
 `vis:{vid}` (visitante), `wa:{código}` → visitante, `tasks` (cola de reintentos), `cron:last`, `meta:aud`.

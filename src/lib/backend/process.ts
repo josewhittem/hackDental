@@ -18,7 +18,7 @@ export const qaText = (qa: string) => {
 };
 export const qaArr = (qa: string): number[] => { try { const a = JSON.parse(qa || '[]'); return Array.isArray(a) ? a.map(Number) : []; } catch { return []; } };
 
-export const fromLabel: Record<string, string> = { 'ebook-home': 'Ebook (home)', 'ebook-landing': 'Ebook (landing)', 'rediseno-web': 'Rediseño web', 'rediseno-formulario': 'Rediseño (formulario)', 'rediseno-solicitud': 'Rediseño (solicitud con filtro)', whatsapp: 'WhatsApp', panel: 'Añadido a mano' };
+export const fromLabel: Record<string, string> = { 'ebook-home': 'Ebook (ventana)', 'ebook-landing': 'Ebook (página)', 'rediseno-web': 'Rediseño web', 'rediseno-formulario': 'Rediseño (formulario)', 'rediseno-solicitud': 'Rediseño (solicitud con filtro)', whatsapp: 'WhatsApp', panel: 'Añadido a mano' };
 
 /** Recalcula la puntuación con lo que se sabe del lead y del visitante */
 export async function rescore(l: Lead) {
@@ -103,7 +103,7 @@ export async function afterLead(l: Lead, req: Request, opts: { isNew: boolean; q
     if (r.ok) l.notified = Date.now(); else await fail('notify', r.info);
   } else out.aviso = notifyReady() ? 'no toca' : 'sin canal configurado (Telegram o email)';
 
-  // 3. Ebook por email, también a quien ya había pedido el rediseño
+  // 3. Ebook por email
   if ((opts.ebook || l.from.startsWith('ebook')) && l.email && !l.ebookSent) {
     if (mailReady()) {
       const r = await sendEbook(l.email, l.name, await ebookLink(l.id, req));

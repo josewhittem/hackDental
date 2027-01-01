@@ -22,13 +22,8 @@
       "permanent": true
     },
     {
-      "source": "/ebook",
-      "destination": "/?ebook=1",
-      "permanent": true
-    },
-    {
       "source": "/gracias-ebook",
-      "destination": "/?ebook=1",
+      "destination": "/ebook",
       "permanent": true
     },
     {

@@ -1,6 +1,5 @@
-// Lo que comparten las páginas de la alternativa: un solo botón ámbar a la vista y la ventana del ebook (si la página la tiene).
+// Lo que comparten la home y las landings: un solo botón ámbar a la vista y la ventana del ebook.
 import { enviarLead } from '../scripts/lead.js';
-import { apuntar } from './camino/regalos.js';
 
 const raiz = document.getElementById('alt');
 
@@ -12,7 +11,7 @@ const io = new IntersectionObserver((es) => {
 }, { rootMargin: '-76px 0px 0px' });
 raiz.querySelectorAll('[data-ambar]').forEach((b) => io.observe(b));
 
-/* Ebook */
+/* Ventana del ebook (solo en las páginas que la llevan) */
 const pop = document.getElementById('pop');
 if (pop) ventana();
 function ventana() {
@@ -32,14 +31,12 @@ function ventana() {
     b.disabled = true;
     err.hidden = true;
     try {
-      const r = await enviarLead({ email: v.email, website: v.website || '', correos: v.correos || '', hp: v.hp || '' }, 'ebook-home');
+      const r = await enviarLead({ email: v.email, website: v.website || '', hp: v.hp || '' }, 'ebook-home');
       const a = ok.querySelector('a');
       a.hidden = !r.ebookUrl;
       if (r.ebookUrl) a.href = r.ebookUrl;
       form.hidden = true;
       ok.hidden = false;
-      ok.querySelector('p').hidden = !r.mailed;
-      document.dispatchEvent(new CustomEvent('hd:regalos', { detail: apuntar('ebook') }));
       document.dispatchEvent(new CustomEvent('hd:lead', { detail: { form: '#pop-form' } }));
     } catch (x) {
       err.textContent = x && /correo|envíos/.test(x.message) ? x.message : 'No se ha podido enviar. Vuelve a intentarlo en un momento.';

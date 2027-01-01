@@ -97,80 +97,79 @@ const alternativa: PageDef[] = [
 const version = (ruta: string, nombre: string): PageDef[] => alternativa.map((p) => ({
   ...p, path: p.path.replace('/alternativa', `/alternativa/${ruta}`), label: p.label.replace('(alternativa)', `(alternativa ${nombre})`),
 }));
-/** Las páginas del camino del usuario (src/alternativa/camino) */
-const camino: PageDef[] = [
+const alternativas = [...alternativa, ...version('curva', 'con curvas'), ...version('viva', 'viva')];
+
+/** Páginas publicadas: home, landing del ebook con su página de gracias y landing del rediseño */
+const publicadas: PageDef[] = [
   {
-    path: '/alternativa/camino',
-    label: 'Home (camino del usuario)',
+    path: '/',
+    label: 'Home',
     sections: [
-      { key: 'top', label: 'Hero con el sillón', sel: '#top' },
-      { key: 'como', label: 'Del anuncio al sillón', sel: '#como' },
+      { key: 'top', label: 'Hero con la ficha', sel: '#top' },
+      { key: 'como', label: 'Qué hacemos', sel: '#como' },
       { key: 'empezar', label: 'Leer, ver, hablar', sel: '#empezar' },
       { key: 'anuncios', label: 'Anuncios', sel: '#anuncios' },
       { key: 'jose', label: 'Soy Jose', sel: '#jose' },
-      { key: 'escribir', label: '¿Y si te escribo, qué pasa?', sel: '#escribir' },
-      { key: 'test', label: 'Test: ¿por dónde empieza tu clínica?', sel: '#test' },
+      { key: 'trabajar', label: 'Cómo es trabajar juntos', sel: '#trabajar' },
+      { key: 'test', label: 'Test: ¿por qué tu agenda tiene huecos?', sel: '#test' },
       { key: 'faq', label: 'Preguntas', sel: '#faq' },
       { key: 'contacto', label: 'Cierre', sel: '#contacto' },
     ],
     targets: [
-      alt('cabecera-whatsapp', 'Botón de la cabecera (abre WhatsApp)', 'cabecera'),
+      alt('cabecera-plaza', 'Botón de la cabecera (abre WhatsApp)', 'cabecera'),
       alt('hero-rediseno', 'Hero: rediseño gratis', 'top'),
-      alt('hero-ebook', 'Hero: ebook, a quien no encaja', 'top'),
-      alt('hero-ebook-directo', 'Hero: ebook sin formulario, a quien espera su diseño', 'top'),
-      alt('hero-whatsapp', 'Hero: WhatsApp, a quien ya vio su diseño', 'top'),
-      alt('hero-ebook-2', 'Hero, segundo enlace: ebook', 'top'),
-      alt('hero-whatsapp-2', 'Hero, segundo enlace: WhatsApp', 'top'),
-      alt('empezar-ebook', 'Leer: pedir el ebook', 'empezar'),
-      alt('empezar-ebook-directo', 'Leer: abrir el ebook', 'empezar'),
+      alt('hero-ebook', 'Hero: ebook', 'top'),
+      alt('hero-ebook-2', 'Hero: «O empieza por el ebook»', 'top'),
+      alt('hero-ebook-abrir', 'Hero: abrir mi ebook', 'top'),
+      alt('hero-plaza', 'Hero: hablar con Jose (abre WhatsApp)', 'top'),
+      alt('hero-hablar', 'Hero: enlace para hablar', 'top'),
+      alt('empezar-ebook', 'Leer: ebook', 'empezar'),
       alt('empezar-rediseno', 'Ver: rediseño gratis', 'empezar'),
-      alt('empezar-whatsapp', 'Hablar: WhatsApp', 'empezar'),
-      alt('encaja-ebook', 'Encajamos si…: ebook', 'escribir'),
+      alt('empezar-hablar', 'Hablar: WhatsApp', 'empezar'),
       alt('test-rediseno', 'Test: rediseño gratis', 'test'),
-      alt('test-ebook', 'Test: pedir el ebook', 'test'),
-      alt('test-ebook-directo', 'Test: abrir el ebook', 'test'),
-      alt('test-whatsapp', 'Test: WhatsApp', 'test'),
+      alt('test-ebook', 'Test: ebook', 'test'),
+      alt('test-hablar', 'Test: WhatsApp', 'test'),
       alt('contacto-whatsapp', 'Botón del cierre (abre WhatsApp)', 'contacto'),
-      alt('barra-whatsapp', 'Barra del móvil (abre WhatsApp)', 'barra-fija'),
-      alt('popup-enviar', 'Botón del pop-up del ebook', 'popup-ebook'),
+      alt('barra-rediseno', 'Barra del móvil: rediseño', 'barra-fija'),
+      alt('barra-ebook', 'Barra del móvil: ebook', 'barra-fija'),
+      alt('barra-plaza', 'Barra del móvil: WhatsApp', 'barra-fija'),
     ],
   },
   {
-    path: '/alternativa/camino/ebook',
-    label: 'Ebook (landing)',
+    path: '/ebook',
+    label: 'Ebook gratis',
     sections: [
       { key: 'top', label: 'Hero con el formulario', sel: '#top' },
-      { key: 'dentro', label: 'Ábrelo por donde más te duela', sel: '#dentro' },
-      { key: 'faq', label: 'Quién lo escribe y dudas', sel: '#faq' },
+      { key: 'dentro', label: 'Páginas por dentro', sel: '#dentro' },
+      { key: 'secretos', label: 'Los siete secretos', sel: '#secretos' },
+      { key: 'faq', label: 'Jose y preguntas', sel: '#faq' },
       { key: 'cierre', label: 'Cierre', sel: '#cierre' },
     ],
     targets: [
-      alt('ebook-enviar', 'Botón de enviar del formulario', 'top'),
-      alt('cierre-formulario', 'Botón del cierre', 'cierre'),
-      alt('barra-formulario', 'Barra del móvil', 'barra-fija'),
+      cta('ebook-enviar', 'Botón de enviar del formulario', 'top'),
+      alt('cabecera-ebook', 'Botón de la cabecera', 'cabecera'),
+      alt('cierre-ebook', 'Botón del cierre', 'cierre'),
+      alt('barra-ebook', 'Barra del móvil', 'barra-fija'),
     ],
   },
   {
-    path: '/alternativa/camino/ebook/gracias',
-    label: 'Ebook: gracias',
-    sections: [
-      { key: 'top', label: 'Descarga', sel: '#top' },
-      { key: 'puente', label: 'Ahora míralo aplicado a tu clínica', sel: '#puente' },
-    ],
+    path: '/ebook/gracias',
+    label: 'Gracias del ebook',
+    sections: [{ key: 'top', label: 'Descarga', sel: '#top' }, { key: 'siguiente', label: 'Siguiente paso: rediseño', sel: '#siguiente' }],
     targets: [
-      alt('gracias-descargar', 'Descargar el ebook', 'top'),
-      alt('gracias-rediseno', 'Rediseño gratis', 'puente'),
-      alt('gracias-home', 'Ver qué hace HackDental', 'puente'),
-      alt('gracias-whatsapp', 'Escribir a Jose', 'puente'),
+      alt('gracias-abrir', 'Abrir el ebook', 'top'),
+      alt('gracias-rediseno', 'Rediseño gratis', 'siguiente'),
+      alt('gracias-home', 'Quién es HackDental', 'siguiente'),
     ],
   },
+  { ...alternativa[1], path: '/rediseno-solicitud', label: 'Rediseño web gratis' },
 ];
-const alternativas = [...alternativa, ...version('curva', 'con curvas'), ...version('viva', 'viva'), ...camino];
 
 export const pages: PageDef[] = [
+  ...publicadas,
   {
-    path: '/',
-    label: 'Home',
+    path: '/anterior',
+    label: 'Home (anterior)',
     sections: [
       { key: 'top', label: 'Hero', sel: '#top' },
       { key: 'anuncios', label: 'Anuncios', sel: '#anuncios', movable: true },
@@ -203,8 +202,8 @@ export const pages: PageDef[] = [
     ],
   },
   {
-    path: '/rediseno-solicitud',
-    label: 'Rediseño web gratis',
+    path: '/anterior/rediseno-solicitud',
+    label: 'Rediseño web gratis (anterior)',
     sections: [
       { key: 'top', label: 'Hero', sel: '#top' },
       { key: 'recibes', label: 'Qué recibes en 7 días', sel: '#recibes', movable: true },

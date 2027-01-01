@@ -3,16 +3,12 @@
 // El HTML ya trae la semana llena: así se ve sin JavaScript y con el movimiento reducido.
 import { tratamientos, semana, dias, tramos } from './tratamientos.js';
 import Mano from './Mano.astro';
+import Rotuladores from './Rotuladores.astro';
 const t = tratamientos.implantes;
 const sitio = (c: { d: number; h: number; n?: number }) => `grid-area:${c.h + 2}/${c.d + 2}/span ${c.n ?? 1}/auto`;
 ---
 <div class="cua" id="agenda">
-  <div class="cua-b">
-    <p id="ag-q">¿Qué quieres llenar?</p>
-    <div class="cua-r" role="group" aria-labelledby="ag-q">
-      {Object.entries(tratamientos).map(([k, v]) => <button type="button" data-tto={k} data-tto-ir={k} aria-pressed={k === 'implantes' ? 'true' : 'false'}>{v.chip}</button>)}
-    </div>
-  </div>
+  <Rotuladores />
   <div class="cua-p" role="img" aria-label="Ejemplo de agenda de una clínica: una mano escribe citas del tratamiento elegido en los huecos hasta llenar la semana">
     {[false, true].map((llena) => (
       <div class:list={['hoja', { arriba: llena }]}>
@@ -35,16 +31,6 @@ const sitio = (c: { d: number; h: number; n?: number }) => `grid-area:${c.h + 2}
 </script>
 <style>
   .cua { container-type: inline-size; display: flex; flex-direction: column; gap: 34px; height: 100%; }
-
-  /* Se elige rotulador, no pestaña: cuerpo, tapa del color del tratamiento y brillo a lo largo */
-  .cua-b { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; }
-  .cua-b p { font-family: var(--mano); font-size: 1.75rem; line-height: 1; white-space: nowrap; }
-  .cua-r { display: flex; gap: 10px; }
-  .cua-r button { --cuerpo: linear-gradient(#fff, #f1edf9 45%, #cfc6e4); position: relative; min-height: 46px; padding: 0 18px 1px 50px; border-radius: 12px 16px 16px 12px; background: var(--cuerpo); color: var(--tinta); font-size: 1rem; font-weight: 680; letter-spacing: -.015em; box-shadow: 0 14px 22px -10px rgb(0 0 0 / .7); transition: translate .2s; }
-  .cua-r button::before { content: ''; position: absolute; left: 0; top: -2px; bottom: -2px; width: 38px; border-radius: 9px 5px 5px 9px; background: linear-gradient(rgb(255 255 255 / .5), rgb(255 255 255 / .12) 28%, transparent 50%, rgb(0 0 0 / .3)), var(--tto-vivo); box-shadow: 1.5px 0 0 rgb(23 15 46 / .28); }
-  .cua-r button::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 7px; border-radius: 0 16px 16px 0; background: linear-gradient(rgb(255 255 255 / .4), transparent 45%, rgb(0 0 0 / .3)), var(--tto-vivo); }
-  .cua-r button[aria-pressed='true'] { --cuerpo: linear-gradient(rgb(255 255 255 / .26), transparent 26%, rgb(0 0 0 / .22)), var(--tto); color: #fff; translate: 0 -5px; box-shadow: 0 0 0 2.5px #fff, 0 20px 30px -10px rgb(0 0 0 / .8); }
-  @media (hover: hover) { .cua-r button:hover { translate: 0 -5px; } }
 
   /* Papel */
   .cua-p { position: relative; flex: 1; min-height: 0; perspective: 1700px; }
@@ -73,10 +59,6 @@ const sitio = (c: { d: number; h: number; n?: number }) => `grid-area:${c.h + 2}
   .cua.lista :global(.mano) { left: 0; top: 0; }
 
   @container (max-width: 579.98px) {
-    .cua-b { flex-direction: column; align-items: stretch; gap: 14px; }
-    .cua-r { gap: 8px; }
-    .cua-r button { flex: 1 1 auto; padding: 0 12px 1px 28px; font-size: .9375rem; text-align: center; }
-    .cua-r button::before { width: 20px; }
     .hoja { padding: 30px 12px 34px 2px; }
     /* En el móvil, media semana por página */
     .rej { grid-template-columns: 50px repeat(3, minmax(0, 1fr)); background-size: 100% calc((100% - 38px) / 6), calc((100% - 50px) / 3) 100%; background-position: 0 38px, 50px 0; }
@@ -86,7 +68,7 @@ const sitio = (c: { d: number; h: number; n?: number }) => `grid-area:${c.h + 2}
     .ci.on span { font-size: 1.1875rem; }
     .cua-p :global(.mano) { --m: 508px; }
   }
-  @container (max-width: 339.98px) { .cua-r { gap: 6px; } .cua-r button { padding: 0 8px 1px 18px; font-size: .875rem; } .cua-r button::before { width: 13px; } .ci { padding-left: 9px; font-size: 1.0625rem; } .ci.on span { font-size: 1.0625rem; } }
+  @container (max-width: 339.98px) { .ci { padding-left: 9px; font-size: 1.0625rem; } .ci.on span { font-size: 1.0625rem; } }
   @media (max-width: 959.98px) { .cua { height: 700px; } }
 
   /* Pantallas bajas: en las citas de una hora cabe solo el tratamiento */
