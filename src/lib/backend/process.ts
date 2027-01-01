@@ -18,7 +18,7 @@ export const qaText = (qa: string) => {
 };
 export const qaArr = (qa: string): number[] => { try { const a = JSON.parse(qa || '[]'); return Array.isArray(a) ? a.map(Number) : []; } catch { return []; } };
 
-export const fromLabel: Record<string, string> = { 'ebook-home': 'Ebook (home)', 'rediseno-web': 'Rediseño web', 'rediseno-formulario': 'Rediseño (formulario)', 'rediseno-solicitud': 'Rediseño (solicitud con filtro)', whatsapp: 'WhatsApp', panel: 'Añadido a mano' };
+export const fromLabel: Record<string, string> = { 'ebook-home': 'Ebook (ventana)', 'ebook-landing': 'Ebook (página)', 'rediseno-web': 'Rediseño web', 'rediseno-formulario': 'Rediseño (formulario)', 'rediseno-solicitud': 'Rediseño (solicitud con filtro)', whatsapp: 'WhatsApp', panel: 'Añadido a mano' };
 
 /** Recalcula la puntuación con lo que se sabe del lead y del visitante */
 export async function rescore(l: Lead) {
@@ -78,7 +78,7 @@ export async function capiForLead(l: Lead, names: ('Lead' | 'LeadCalificado' | '
 }
 
 /** Pasos tras crear o actualizar un lead. Devuelve un resumen por paso. */
-export async function afterLead(l: Lead, req: Request, opts: { isNew: boolean; quiet?: boolean }) {
+export async function afterLead(l: Lead, req: Request, opts: { isNew: boolean; quiet?: boolean; ebook?: boolean }) {
   const out: Record<string, string> = {};
   const fail = (t: Task['type'], err: string, payload?: unknown) => pushTask({ type: t, leadId: l.id, payload, tries: 0, at: Date.now(), err });
 
@@ -104,7 +104,7 @@ export async function afterLead(l: Lead, req: Request, opts: { isNew: boolean; q
   } else out.aviso = notifyReady() ? 'no toca' : 'sin canal configurado (Telegram o email)';
 
   // 3. Ebook por email
-  if (l.from === 'ebook-home' && l.email && !l.ebookSent) {
+  if ((opts.ebook || l.from.startsWith('ebook')) && l.email && !l.ebookSent) {
     if (mailReady()) {
       const r = await sendEbook(l.email, l.name, await ebookLink(l.id, req));
       out.ebook = r.info;

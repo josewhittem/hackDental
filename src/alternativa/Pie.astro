@@ -11,7 +11,7 @@ const { inicio, enlaces } = Astro.props;
       <nav aria-label="Pie de página">{enlaces.map(([t, h]) => h === '#ebook' ? <button type="button" data-ebook data-cta="pie-ebook">{t}</button> : <a href={h}>{t}</a>)}</nav>
     </div>
     <p>Los anuncios, webs y clínicas que aparecen como ejemplo son ilustrativos. Los resultados dependen de cada clínica y no están garantizados.</p>
-    <p>© 2026 HackDental</p>
+    <p>© {new Date().getFullYear()} HackDental</p>
   </div>
 </footer>
 <style>

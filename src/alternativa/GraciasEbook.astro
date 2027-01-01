@@ -1,0 +1,77 @@
+---
+// Gracias del ebook (/ebook/gracias). Primero la descarga; después, el peldaño siguiente: ver lo del ebook aplicado a su web.
+// El enlace de descarga es el de cada persona y lo guarda src/scripts/regalo.js. Quien llega sin haberlo pedido va a /ebook.
+import { Image } from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '@fontsource-variable/mona-sans/wdth.css';
+import '@fontsource/covered-by-your-grace/latin-400.css';
+import './base.css';
+import './curva.css';
+import './viva.css';
+import './ebook.css';
+import Curva from './Curva.astro';
+import Cabecera from './Cabecera.astro';
+import CintaWebs from './CintaWebs.astro';
+import Pie from './Pie.astro';
+import { PAGINAS } from './secretos.js';
+import portada from '../assets/ebook/p01.webp';
+import lista from '../assets/ebook/p19.webp';
+import wImplantes from '../assets/alternativa/web-implantes.webp';
+import wOrtodoncia from '../assets/alternativa/web-ortodoncia.webp';
+import wCarillas from '../assets/alternativa/web-carillas.webp';
+import aImplantes from '../assets/alternativa/web-implantes-antes.webp';
+import aOrtodoncia from '../assets/alternativa/web-ortodoncia-antes.webp';
+import aCarillas from '../assets/alternativa/web-carillas-antes.webp';
+const webs = [{ k: 'implantes', antes: aImplantes, despues: wImplantes }, { k: 'ortodoncia', antes: aOrtodoncia, despues: wOrtodoncia }, { k: 'carillas', antes: aCarillas, despues: wCarillas }];
+---
+<SiteLayout title="Tu ebook está listo · HackDental" description="Descarga «Secretos millonarios del marketing dental»." noindex fuentes="propias">
+  <div class="alt curva viva ebo gra" id="alt" data-tto="carillas">
+    <script is:inline>
+      try { var g = JSON.parse(localStorage.getItem('hd_regalo') || '{}') || {}; if (!g.ebookUrl) location.replace('/ebook'); } catch (e) { location.replace('/ebook'); }
+    </script>
+    <Cabecera inicio="/?r=ebook" />
+    <main>
+      <section id="top" class="oscuro gh">
+        <div class="caja gh-g">
+          <div>
+            <h1>Aquí tienes <span>tu ebook.</span></h1>
+            <a class="bt g" id="abrir" href="/ebook" target="_blank" rel="noopener" data-ambar data-cta="gracias-abrir"><span>Abrir el ebook</span><small>PDF, {PAGINAS} páginas</small></a>
+            <p class="nota" id="correo" hidden>También te lo hemos mandado al correo. Si no lo ves, mira en promociones.</p>
+          </div>
+          <div class="gh-l">
+            <Image class="h2" src={lista} alt="" width={432} loading="eager" />
+            <div class="lib"><Image src={portada} alt="Portada del ebook" widths={[260, 520, 864]} sizes="(max-width: 959px) 180px, 380px" loading="eager" /></div>
+            <p>¿Poco tiempo? <br>Ve a la página 19.</p>
+          </div>
+        </div>
+        <Curva tipo="sobre" de="noche" a="noche" luz />
+      </section>
+
+      <section id="siguiente" class="oscuro gs" data-tto="implantes">
+        <div class="caja" id="paso-web">
+          <h2 class="t1">Ahora, míralo aplicado a tu clínica.</h2>
+          <p class="guia">Rediseñamos tu web gratis, en 7 días: la nueva home y la página del tratamiento que quieres llenar.</p>
+          <a class="bt g blanco" href="/rediseno-solicitud" data-cta="gracias-rediseno"><span>Quiero mejorar mi sitio web</span><small>Valorado en 5.000&nbsp;€. Gratis</small></a>
+          <p class="nota">Para clínicas independientes en España que facturan más de 10.000&nbsp;€ al mes.</p>
+        </div>
+        <div class="caja" id="paso-espera" hidden>
+          <h2 class="t1">Y tu nueva web está en camino.</h2>
+          <p class="guia">Mientras llega el diseño, conoce a quien lo está haciendo.</p>
+          <a class="bt g blanco" href="/" data-cta="gracias-home"><span>Quién es HackDental</span></a>
+        </div>
+        <CintaWebs webs={webs} />
+      </section>
+    </main>
+    <Pie inicio="/?r=ebook" enlaces={[['Quién es HackDental', '/?r=ebook'], ['Aviso legal', '/politicas'], ['Privacidad', '/politicas'], ['Cookies', '/politicas#cookies-hoy']]} />
+  </div>
+  <script>
+    import './comun.js';
+    import { leer } from '../scripts/regalo.js';
+    const g = leer();
+    const ver = (id: string, si: boolean) => { document.getElementById(id)!.hidden = !si; };
+    if (g.ebookUrl) (document.getElementById('abrir') as HTMLAnchorElement).href = g.ebookUrl;
+    ver('correo', Boolean(g.correo));
+    ver('paso-web', !g.web);
+    ver('paso-espera', Boolean(g.web));
+  </script>
+</SiteLayout>

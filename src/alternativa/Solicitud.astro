@@ -1,5 +1,5 @@
 ---
-// ALTERNATIVA de la landing del rediseño gratis. Concepto: la revisión y el presupuesto, pero de la web. La pintan
+// Landing del rediseño gratis (la publicada es la `viva` + `publica`, en /rediseno-solicitud) y sus alternativas. Concepto: la revisión y el presupuesto, pero de la web. La pintan
 // /alternativa/rediseno-solicitud, /alternativa/curva/… (`curva`) y /alternativa/viva/… (`viva`). El formulario va en el hero, con una
 // pregunta por pantalla. Reglas del filtro: src/scripts/solicitud-logica.js.
 import { Image } from 'astro:assets';
@@ -35,10 +35,11 @@ import jose from '../assets/site/jose-face.webp';
 
 /** `curva`: las secciones se doblan unas sobre otras y el presupuesto va sobre fondo oscuro.
     `viva`: además, más color y las webs cruzan una línea a rotulador y salen rediseñadas */
-interface Props { curva?: boolean; viva?: boolean }
-const { viva = false } = Astro.props;
+/** `publica`: la que está en /rediseno-solicitud; sale en Google y enlaza a la home y a la landing del ebook */
+interface Props { curva?: boolean; viva?: boolean; publica?: boolean }
+const { viva = false, publica = false } = Astro.props;
 const curva = viva || Astro.props.curva;
-const base = viva ? '/alternativa/viva' : curva ? '/alternativa/curva' : '/alternativa';
+const base = publica ? '/' : viva ? '/alternativa/viva' : curva ? '/alternativa/curva' : '/alternativa';
 const clay = import.meta.glob<{ default: ImageMetadata }>('../assets/site/filtro-*.webp', { eager: true });
 const fig = (n: string) => clay[`../assets/site/filtro-${n}.webp`].default;
 
@@ -71,7 +72,7 @@ const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi 
 <SiteLayout
   title="HackDental · Rediseñamos la web de tu clínica dental, gratis"
   description="El diseño de tu nueva home y de la página de un tratamiento en 7 días, gratis y sin compromiso. Para clínicas dentales independientes en España."
-  noindex
+  noindex={!publica}
   fuentes="propias"
 >
   <div class:list={["alt", { curva, viva }]} id="alt" data-tto="implantes">
@@ -215,7 +216,7 @@ const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi 
       )}
     </main>
 
-    <Pie inicio={base} enlaces={[['HackDental', base], ['Ebook', '#ebook'], ['Aviso legal', '/politicas'], ['Privacidad', '/politicas'], ['Cookies', '/politicas#cookies-hoy']]} />
+    <Pie inicio={base} enlaces={[['HackDental', base], ['Ebook', publica ? '/ebook' : '#ebook'], ['Aviso legal', '/politicas'], ['Privacidad', '/politicas'], ['Cookies', '/politicas#cookies-hoy']]} />
     <div class="barra" id="stick"><a class="bt" href="#formulario" data-cta="barra-formulario">Quiero mejorar mi sitio web</a></div>
     <Ebook />
   </div>
