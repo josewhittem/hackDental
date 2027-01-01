@@ -67,10 +67,12 @@
 .ry { position: relative; display: inline-block; white-space: nowrap; }
 .ry svg { position: absolute; left: -3%; bottom: -.12em; width: 106%; height: .26em; max-width: none; overflow: visible; pointer-events: none; fill: none; stroke: var(--ro, var(--tto-vivo)); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .ry.tacha svg { bottom: .34em; }
-.ry path { vector-effect: non-scaling-stroke; stroke-dasharray: 1; }
+/* La raya se destapa de izquierda a derecha: con stroke-dasharray, en palabras anchas quedaba a medias */
+.ry path { vector-effect: non-scaling-stroke; }
+@keyframes destapa { from { clip-path: inset(-60% 104% -60% -4%); } to { clip-path: inset(-60% -4% -60% -4%); } }
 @keyframes traza { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) { :is(.ro, .ry) path { animation: traza linear both; animation-timeline: view(); animation-range: entry 100% cover 48%; } }
+  @media (prefers-reduced-motion: no-preference) { .ro path { animation: traza linear both; } .ry svg { animation: destapa linear both; } .ro path, .ry svg { animation-timeline: view(); animation-range: entry 100% cover 48%; } }
 }
 
 /* ---------- Rediseño web ---------- */
