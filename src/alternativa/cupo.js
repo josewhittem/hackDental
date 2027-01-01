@@ -18,6 +18,9 @@ export function cupo({ now, cap, taken, deadline }) {
     plazas: lleno ? 'Cupo completo' : libres === 1 ? `Queda 1 de ${cap} plazas` : `Quedan ${libres} de ${cap} plazas`,
     final: lleno ? 'En la mía no queda ninguno.' : libres === 1 ? 'En la mía queda uno.' : `En la mía quedan ${NUM[libres] || libres}.`,
     guia: `Cuéntame qué tratamiento quieres llenar y te ${lleno ? 'aviso cuando se abra una plaza' : 'digo si hay plaza'} en tu zona.`,
+    /** Cierre de la home: la única frase y cuánto falta, en días o en horas */
+    frase: lleno ? 'Ahora no hay plaza. Escríbeme por WhatsApp y te aviso cuando se abra una en tu zona.' : 'Escríbeme por WhatsApp y te digo si hay plaza en tu zona.',
+    cierra: falta >= 1728e5 ? `El grupo cierra en ${Math.floor(falta / 864e5)} días` : falta >= 72e5 ? `El grupo cierra en ${Math.floor(falta / 36e5)} horas` : 'El grupo cierra hoy',
     reloj: { d: String(Math.floor(falta / 864e5)), h: dos(Math.floor(falta / 36e5) % 24), m: dos(Math.floor(falta / 6e4) % 60), s: dos(Math.floor(falta / 1e3) % 60) },
   };
 }

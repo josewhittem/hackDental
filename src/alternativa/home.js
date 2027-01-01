@@ -1,4 +1,4 @@
-// Alternativa de la home: tratamiento elegido, plazas y test.
+// Home: tratamiento elegido, plazas y test. La usan la home (Inicio.astro) y las versiones que se comparan (Home.astro).
 import './comun.js';
 import { tratamientos, mensaje } from './tratamientos.js';
 import { diagnostico } from './diagnostico.js';
@@ -12,14 +12,14 @@ const palabra = document.getElementById('palabra');
 function elegir(k) {
   const t = tratamientos[k];
   raiz.dataset.tto = k;
-  palabra.textContent = t.palabra;
-  palabra.classList.remove('va');
-  void palabra.offsetWidth;
-  palabra.classList.add('va');
+  if (palabra) {
+    palabra.textContent = t.palabra;
+    palabra.classList.remove('va');
+    void palabra.offsetWidth;
+    palabra.classList.add('va');
+  }
   todos('[data-tto-ir]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ttoIr === k)));
   todos('.ci.on').forEach((c) => { c.firstElementChild.textContent = t.cita; c.lastElementChild.textContent = t[c.dataset.k]; });
-  // La mano vuelve a empezar la semana con el rotulador nuevo (cuaderno.js)
-  document.getElementById('agenda').dispatchEvent(new Event('cuaderno'));
   todos('[data-tto-txt]').forEach((e) => { e.textContent = t[e.dataset.ttoTxt]; });
   const url = `https://wa.me/${raiz.dataset.tel}?text=${encodeURIComponent(mensaje(k))}`;
   todos('[data-wa]').forEach((a) => { a.href = url; });
@@ -31,7 +31,8 @@ const d = document.getElementById('site').dataset;
 function plazas() {
   const c = cupo({ now: Date.now(), cap: Number(d.cap), taken: Number(d.taken), deadline: d.deadline });
   todos('[data-cupo]').forEach((e) => { if (e.textContent !== c[e.dataset.cupo]) e.textContent = c[e.dataset.cupo]; });
-  todos('.pla li').forEach((li, i, l) => { const libre = i >= l.length - c.libres; li.classList.toggle('libre', libre); li.textContent = libre && !('casillas' in li.parentElement.dataset) ? 'Libre' : ''; });
+  todos('.pla').forEach((lista) => [...lista.children].forEach((li, i, l) => { const libre = i >= l.length - c.libres; li.classList.toggle('libre', libre); li.textContent = libre ? 'Libre' : ''; }));
+  todos('.fi-m i').forEach((i, n) => i.classList.toggle('on', n < Number(d.cap) - c.libres));
   document.getElementById('reloj').hidden = c.lleno;
   todos('[data-reloj]').forEach((e) => { e.textContent = c.reloj[e.dataset.reloj]; });
 }

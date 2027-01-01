@@ -1,0 +1,172 @@
+---
+// Sección «Anuncios» de la home. Quien llega aquí duda de si sabemos hacerlo, y no hay casos reales que enseñar: se demuestra.
+// Una mano, quieta, sostiene un móvil. Por detrás pasan, enormes, las frases que usan todas las clínicas; por la pantalla pasan el anuncio
+// de siempre (en gris) y el nuestro (a color). Tres números unen cada parte del anuncio con su porqué, en la tarjeta de abajo.
+// El tratamiento se puede elegir; si nadie toca nada, cambia solo (anuncios.js). El color de la sección es el del tratamiento.
+// La mano y las tres fotos de pacientes son de Pexels, con licencia para uso comercial (números en el README).
+import { Image } from 'astro:assets';
+import Curva from './Curva.astro';
+import { tratamientos } from './tratamientos.js';
+import mano from '../assets/alternativa/mano-movil.webp';
+import fImplantes from '../assets/alternativa/caso-implantes.webp';
+import fOrtodoncia from '../assets/alternativa/caso-ortodoncia.webp';
+import fCarillas from '../assets/alternativa/caso-carillas.webp';
+import gDoctor from '../assets/alternativa/anuncio-generico.webp';
+import gClinica from '../assets/site/ad-doc.webp';
+import gEquipo from '../assets/site/ad-friends.webp';
+
+const fotos = { implantes: fImplantes, ortodoncia: fOrtodoncia, carillas: fCarillas };
+const casos = Object.entries(tratamientos).map(([k, t]) => ({ k, foto: fotos[k as keyof typeof fotos], ...t }));
+const lemas = ['Tu sonrisa, nuestra pasión', 'Tu clínica de confianza', 'Cuidamos de ti y de los tuyos'];
+const siempre = [gDoctor, gClinica, gEquipo].map((foto, i) => ({ foto, lema: lemas[i] }));
+// nuestro, de siempre, nuestro, de siempre… y el primero otra vez, para dar la vuelta sin salto
+const cinta = [...casos.flatMap((c, i) => [c, siempre[i]]), casos[0]];
+const t0 = tratamientos.implantes;
+---
+<div class="anu" data-tto="implantes">
+  <Curva tipo="sube" de="niebla" a="tto" luz />
+  <section id="anuncios" class="sec oscuro">
+    <div class="caja anu-h">
+      <h2 class="t1">Todas las clínicas dicen lo mismo. <span>Tu anuncio, no.</span></h2>
+      <p class="guia">Tu paciente no busca dentista: busca arreglar un problema. Tu anuncio empieza por ahí.</p>
+      <div class="anu-s" role="group" aria-label="Ver el anuncio de">
+        {casos.map((c, i) => <button type="button" data-tto-ir={c.k} aria-pressed={i === 0 ? 'true' : 'false'}>{c.chip}</button>)}
+      </div>
+    </div>
+    <div class="anu-e" role="img" aria-label="Una mano con un móvil. En la pantalla, tres anuncios de ejemplo: «Vuelve a morder una manzana», «¿Te tapas la boca al reír?» y «¿Sales serio en todas las fotos?». Detrás, las frases que usan todas las clínicas">
+      <div class="lem">{lemas.map((l, i) => <p style={`--i:${i}`}>{Array.from({ length: 6 }, () => <span>{l}</span>)}</p>)}</div>
+      <div class="mov">
+        <div class="pan"><div class="pan-t">{cinta.map((a) => 'k' in a ? (
+          <div class="hi" data-tto={a.k}>
+            <Image src={a.foto} alt="" width={640} loading="lazy" decoding="async" />
+            <p class="hi-h"><i></i><b>Tu clínica</b><small>Publicidad · {a.zona}</small></p>
+            <p class="hi-t">{a.caso}</p>
+            <p class="hi-b">Enviar WhatsApp<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></p>
+          </div>
+        ) : (
+          <div class="hi viejo">
+            <Image src={a.foto} alt="" width={520} loading="lazy" decoding="async" />
+            <p class="hi-h"><i></i><b>Otra clínica</b><small>Publicidad</small></p>
+            <p class="hi-t">{a.lema}</p>
+            <p class="hi-b">Más información<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></p>
+          </div>
+        ))}</div></div>
+        <Image class="mano" src={mano} alt="" width={1200} loading="lazy" decoding="async" />
+        <i class="mk m1">1</i><i class="mk m2">2</i><i class="mk m3">3</i>
+      </div>
+    </div>
+    <div class="caja">
+      <div class="anu-p">
+        <ol>
+          <li><i aria-hidden="true">1</i><div><h3 class="t2">Habla de lo que le pasa</h3><p><span data-caso="lee">{t0.lee}</span> El anuncio va de eso, no de tu clínica.</p></div></li>
+          <li><i aria-hidden="true">2</i><div><h3 class="t2">Sale solo en tu zona</h3><p>Este, en <span data-caso="zona">{t0.zona}</span>. No pagas por quien vive lejos de tu clínica.</p></div></li>
+          <li><i aria-hidden="true">3</i><div><h3 class="t2">Un toque y te escribe</h3><p>WhatsApp se abre con su pregunta ya puesta: «<span data-caso="duda">{t0.duda}</span>»</p></div></li>
+        </ol>
+        <div class="anu-l">
+          <p>¿Por qué casi todas las clínicas anuncian lo mismo? Es el secreto 1 del ebook.</p>
+          <a class="bt tinta" href="/ebook" data-descarga data-cta="anuncios-ebook"><span data-descarga-txt2>Descargar el ebook</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <Curva tipo="sube" de="tto-hondo" a="niebla" />
+</div>
+<script>
+  import './anuncios.js';
+</script>
+<style>
+  /* --p: ancho de la pantalla del móvil. La foto de la mano mide 2,5 veces la pantalla y la deja en (16,25 %, 6,2 %) */
+  .anu { --p: 262px; --a1: var(--tto); --a2: var(--tto-vivo); --a3: var(--tto-hondo); transition: --a1 .7s, --a2 .7s, --a3 .7s; }
+  .anu :global(.cv) { transition: background-color .7s; }
+  .anu :global(.cv-3) { transition: fill .7s; }
+  #anuncios { position: relative; padding-bottom: 0; background: radial-gradient(46% 46% at 50% 56%, var(--a2), transparent), linear-gradient(var(--a1), var(--a3) 88%); overflow: clip; }
+
+  .anu-h { display: grid; justify-items: center; text-align: center; }
+  .anu-h h2 { font-size: clamp(2.375rem, 1.2rem + 3.9vw, 4.75rem); line-height: 1; letter-spacing: -.045em; }
+  .anu-h h2 span { display: block; color: var(--tto-luz); }
+  .anu-h .guia { max-width: 46ch; margin-top: 20px; color: rgb(255 255 255 / .88); }
+  .anu-s { display: flex; gap: 4px; margin-top: 30px; padding: 5px; border-radius: 99px; background: rgb(0 0 0 / .24); }
+  .anu-s button { min-height: 48px; padding: 0 26px; border-radius: 99px; font-size: 1.0625rem; font-weight: 640; letter-spacing: -.01em; color: #fff; text-align: center; transition: background-color .2s, color .2s; }
+  .anu-s button[aria-pressed='true'] { background: #fff; color: var(--tinta); }
+  @media (hover: hover) { .anu-s button[aria-pressed='false']:hover { background: rgb(255 255 255 / .16); } }
+
+  /* El escenario: las frases de siempre pasan por detrás de la mano */
+  .anu-e { position: relative; height: calc(var(--p) * 2.87); margin-top: 34px; }
+  .lem { position: absolute; inset: 6% 0 auto; display: grid; gap: .06em; font-size: clamp(4.5rem, 10.4vw, 11.5rem); font-weight: 740; line-height: 1; letter-spacing: -.055em; white-space: nowrap; color: #fff; opacity: .2; user-select: none; }
+  .lem p { display: flex; width: max-content; animation: lema 70s linear infinite; animation-delay: calc(var(--i) * -19s); }
+  .lem p:nth-child(2) { margin-left: -2.2em; }
+  .lem p:nth-child(3) { margin-left: -.9em; }
+  .lem p:nth-child(2) { animation-direction: reverse; }
+  .lem span { padding-right: .42em; }
+  @keyframes lema { to { transform: translateX(-50%); } }
+
+  .mov { position: absolute; left: 50%; top: 0; width: calc(var(--p) * 2.5); margin-left: calc(var(--p) * -.90625); }
+  .mov :global(.mano) { position: relative; width: 100%; max-width: none; height: auto; filter: drop-shadow(0 34px 40px rgb(10 4 30 / .42)); pointer-events: none; }
+  .pan { position: absolute; left: 16.1%; top: 6.1%; width: 40.3%; height: 60%; border-radius: 9% / 4.2%; background: #0d0a16; overflow: clip; container-type: inline-size; }
+  .pan-t { height: 100%; transform: translateY(calc(var(--n, 0) * -100%)); transition: transform 1.15s cubic-bezier(.7, 0, .16, 1); }
+  .hi { position: relative; height: 100%; overflow: hidden; color: #fff; }
+  .hi :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hi::before { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(rgb(14 8 26 / .62), transparent 21%), linear-gradient(0deg, rgb(14 8 26 / .92) 12%, rgb(14 8 26 / .6) 30%, transparent 50%); }
+  .hi p { position: absolute; z-index: 2; left: 6.5cqw; right: 6.5cqw; }
+  .hi-h { top: 14.5cqw; display: grid; grid-template-columns: 11.5cqw 1fr; align-items: center; column-gap: 3cqw; font-size: 5.1cqw; line-height: 1.25; }
+  .hi-h i { grid-row: span 2; width: 11.5cqw; height: 11.5cqw; border: 2px solid #fff; border-radius: 50%; background: var(--tto) radial-gradient(circle, #fff 0 20%, transparent 22%); }
+  .hi-h b { font-weight: 680; }
+  .hi-h small { font-size: 4.7cqw; opacity: .9; }
+  .hi-t { bottom: 27cqw; font-size: 12.6cqw; font-weight: 760; font-stretch: 88%; line-height: 1; letter-spacing: -.032em; text-wrap: balance; }
+  .hi-b { bottom: 7.5cqw; display: flex; align-items: center; justify-content: space-between; padding: 3.6cqw 4cqw 3.6cqw 5.5cqw !important; border-radius: 4.6cqw; background: var(--tto); font-size: 5.5cqw; font-weight: 680; line-height: 1.3; box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); }
+  .hi-b svg { width: 6.5cqw; height: 6.5cqw; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .hi.viejo { filter: grayscale(1); }
+  .hi.viejo .hi-t { font-size: 8.6cqw; font-weight: 600; font-stretch: 100%; line-height: 1.1; text-align: center; }
+  .hi.viejo .hi-b { background: #8d8a96; }
+  .hi.viejo .hi-h i { background-color: #77747f; }
+
+  /* Los números: pegados al canto del móvil, a la altura de lo que explican */
+  .mk, .anu-p li > i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; font-style: normal; font-size: 1.125rem; font-weight: 720; line-height: 1; }
+  .mk { position: absolute; z-index: 2; background: #fff; color: var(--tinta); box-shadow: 0 0 0 6px rgb(255 255 255 / .22), 0 10px 22px -6px rgb(10 4 30 / .6); translate: -50% -50%; }
+  .m1 { left: 12.9%; top: 53.6%; }
+  .m2 { left: 60.2%; top: 12.6%; }
+  .m3 { left: 60.2%; top: 62%; }
+
+  /* La tarjeta de los porqués tapa la muñeca: la mano sale de detrás */
+  .anu-p { position: relative; z-index: 3; border-radius: 30px; background: #fff; color: var(--tinta); box-shadow: 0 -1px 0 rgb(255 255 255 / .5), 0 40px 80px -36px rgb(10 4 30 / .7); }
+  .anu-p ol { display: grid; }
+  .anu-p li { display: grid; grid-template-columns: 38px 1fr; gap: 16px; }
+  .anu-p li > i { background: var(--tto); color: #fff; transition: background-color .7s; }
+  .anu-p li h3 { padding-top: 4px; }
+  .anu-p li p { margin-top: 8px; color: var(--gris); text-wrap: pretty; }
+  .anu-l { display: flex; align-items: center; justify-content: space-between; gap: 18px 32px; border-top: 1px solid var(--linea); }
+  .anu-l p { font-size: 1.125rem; font-weight: 600; line-height: 1.4; letter-spacing: -.012em; text-wrap: pretty; }
+  .anu-l .bt { flex: none; }
+
+  @media (min-width: 960px) {
+    .anu-p ol { grid-template-columns: repeat(3, 1fr); padding: 38px 0 36px; }
+    .anu-p li { padding: 0 36px; }
+    .anu-p li + li { border-left: 1px solid var(--linea); }
+    .anu-l { padding: 22px 26px 22px 36px; }
+  }
+  @media (min-width: 960px) and (max-width: 1179.98px) { .anu-p li { padding: 0 24px; grid-template-columns: 1fr; gap: 12px; align-content: start; } }
+  @media (min-width: 960px) and (max-height: 820px) { .anu { --p: 236px; } }
+  @media (max-width: 959.98px) {
+    .anu { --p: min(240px, 60vw); }
+    .anu-h .guia { margin-top: 16px; }
+    .anu-s { width: 100%; max-width: 420px; margin-top: 24px; }
+    .anu-s button { flex: 1 1 auto; padding: 0 8px; font-size: 1rem; }
+    /* En estrecho el móvil lo tapa casi todo: la primera frase pasa entera por encima y asoma por detrás de la segunda en adelante */
+    .anu-e { height: calc(var(--p) * 2.72 + 62px); margin-top: 26px; }
+    .lem { top: 0; font-size: 4.25rem; gap: .1em; }
+    .mov { top: 62px; }
+    /* El brazo asoma por el costado de la tarjeta: se va apagando */
+    .mov :global(.mano) { -webkit-mask: linear-gradient(#000 76%, transparent 94%); mask: linear-gradient(#000 76%, transparent 94%); }
+    .mk { width: 34px; height: 34px; font-size: 1rem; }
+    .anu-p { border-radius: 24px; }
+    .anu-p ol { padding: 8px 22px; }
+    .anu-p li { padding: 22px 0; }
+    .anu-p li + li { border-top: 1px solid var(--linea); }
+    .anu-l { flex-direction: column; align-items: stretch; padding: 22px; }
+  }
+</style>
+<style is:global>
+  @property --a1 { syntax: '<color>'; inherits: true; initial-value: #5c17d3; }
+  @property --a2 { syntax: '<color>'; inherits: true; initial-value: #7f35ff; }
+  @property --a3 { syntax: '<color>'; inherits: true; initial-value: #3a0b93; }
+</style>

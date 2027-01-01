@@ -1,6 +1,6 @@
 ---
-// ALTERNATIVA de la landing del rediseño gratis. Concepto: la revisión y el presupuesto, pero de la web. La pintan
-// /alternativa/rediseno-solicitud, /alternativa/curva/… (`curva`) y /alternativa/viva/… (`viva`). El formulario va en el hero, con una
+// Landing del rediseño gratis (la publicada es la `viva` + `publica`, en /rediseno-solicitud) y sus alternativas. Concepto: la revisión y el presupuesto, pero de la web. La pintan
+// /alternativa/rediseno-solicitud, /alternativa/curva/… (`curva`) y /rediseno-solicitud (`viva`). El formulario va en el hero, con una
 // pregunta por pantalla. Reglas del filtro: src/scripts/solicitud-logica.js.
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -34,26 +34,35 @@ import fCarillas from '../assets/alternativa/anuncio-carillas.webp';
 import jose from '../assets/site/jose-face.webp';
 
 /** `curva`: las secciones se doblan unas sobre otras y el presupuesto va sobre fondo oscuro.
-    `viva`: además, más color y las webs cruzan una línea a rotulador y salen rediseñadas */
-interface Props { curva?: boolean; viva?: boolean }
-const { viva = false } = Astro.props;
+    `viva`: además, más color y las webs pasan por un portátil y salen rediseñadas */
+/** `publica`: la que está en /rediseno-solicitud; sale en Google y enlaza a la home y a la landing del ebook */
+interface Props { curva?: boolean; viva?: boolean; publica?: boolean }
+const { viva = false, publica = false } = Astro.props;
 const curva = viva || Astro.props.curva;
-const base = viva ? '/alternativa/viva' : curva ? '/alternativa/curva' : '/alternativa';
-const clay = import.meta.glob<{ default: ImageMetadata }>('../assets/site/filtro-*.webp', { eager: true });
-const fig = (n: string) => clay[`../assets/site/filtro-${n}.webp`].default;
+const base = publica ? '/' : curva ? '/alternativa/curva' : '/alternativa';
+/** Iconos de línea de las preguntas del filtro (trazos sobre 24 × 24) */
+const ico = {
+  clinica: 'M4.5 11v8.500h15V11M3 9.500L5 4.500h14l2 5M3 9.500a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 19.500v-5h4v5',
+  cadena: 'M3.500 19.500V10H9M9 19.500v-15h6v15M15 10h5.500v9.500M2 19.500h20M12 8.500v.01M12 12v.01M12 15.500v.01M6.200 14v.01M17.800 14v.01',
+  mundo: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.700 2.700 3.700 5.700 3.700 9s-1 6.300-3.700 9c-2.700-2.700-3.700-5.700-3.700-9S9.300 5.700 12 3z',
+  f1: 'M6 19v-4', f2: 'M6 19v-4M12 19v-8', f3: 'M6 19v-4M12 19v-8M18 19V6',
+  yo: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20c.9-3.800 3.900-5.300 7.500-5.300s6.600 1.500 7.500 5.300',
+  socios: 'M9 12a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 19.500c.8-3.600 3.300-5 6.500-5s5.700 1.400 6.500 5M15.800 5.200a3.500 3.500 0 0 1 0 6.600M18 14.900c1.900.6 3.100 2.100 3.600 4.600',
+  otro: 'M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2.500 20c.9-3.800 3.900-5.300 7.500-5.300 1.200 0 2.300.2 3.300.5M15.500 18H22M19.500 15.500L22 18l-2.500 2.500',
+};
 
 const webs = [
   { k: 'implantes', t: 'Implantes', a: aImplantes, d: wImplantes, m: mImplantes },
   { k: 'ortodoncia', t: 'Ortodoncia', a: aOrtodoncia, d: wOrtodoncia, m: mOrtodoncia },
   { k: 'carillas', t: 'Carillas', a: aCarillas, d: wCarillas, m: mCarillas },
 ];
-// Cada opción: [valor, texto, imagen, es foto]
+// Cada opción: [valor, texto, foto o icono]
 const preguntas = [
-  { q: 'tto', t: '¿Qué tratamiento quieres llenar?', ops: [['Implantes', 'Implantes', fImplantes, true], ['Ortodoncia', 'Ortodoncia', fOrtodoncia, true], ['Carillas', 'Carillas', fCarillas, true], ['Otro', 'Otro tratamiento', null, false]] },
-  { q: 'clinica', t: '¿Cómo es tu clínica?', ops: [['ind', 'Independiente, en España', fig('independiente'), false], ['cadena', 'De una cadena o franquicia', fig('cadena'), false], ['fuera', 'Está fuera de España', fig('fuera'), false]] },
-  { q: 'factura', t: '¿Cuánto factura al mes?', ops: [['lt10', 'Menos de 10.000\u00a0€', fig('f1'), false], ['10a40', 'De 10.000 a 40.000\u00a0€', fig('f2'), false], ['gt40', 'Más de 40.000\u00a0€', fig('f3'), false]] },
-  { q: 'decide', t: '¿Quién decide el marketing?', ops: [['yo', 'Yo', fig('yo'), false], ['socios', 'Yo, con mis socios', fig('socios'), false], ['otro', 'Otra persona', fig('otro'), false]] },
-] as { q: string; t: string; ops: [string, string, ImageMetadata | null, boolean][] }[];
+  { q: 'tto', t: '¿Qué tratamiento quieres llenar?', ops: [['Implantes', 'Implantes', fImplantes], ['Ortodoncia', 'Ortodoncia', fOrtodoncia], ['Carillas', 'Carillas', fCarillas], ['Otro', 'Otro tratamiento', null]] },
+  { q: 'clinica', t: '¿Cómo es tu clínica?', ops: [['ind', 'Independiente, en España', ico.clinica], ['cadena', 'De una cadena o franquicia', ico.cadena], ['fuera', 'Está fuera de España', ico.mundo]] },
+  { q: 'factura', t: '¿Cuánto factura al mes?', ops: [['lt10', 'Menos de 10.000\u00a0€', ico.f1], ['10a40', 'De 10.000 a 40.000\u00a0€', ico.f2], ['gt40', 'Más de 40.000\u00a0€', ico.f3]] },
+  { q: 'decide', t: '¿Quién decide el marketing?', ops: [['yo', 'Yo', ico.yo], ['socios', 'Yo, con mis socios', ico.socios], ['otro', 'Otra persona', ico.otro]] },
+] as { q: string; t: string; ops: [string, string, ImageMetadata | string | null][] }[];
 const partidas = ['Diseño de tu nueva home', 'Diseño de la página de un tratamiento', 'Textos que llevan a pedir cita', 'Versión para el móvil', 'Llamada para repasarlo con Jose'];
 const fases = [
   { t: 'Hoy', d: 'Contestas cuatro preguntas y nos dejas el enlace de tu web.' },
@@ -71,7 +80,7 @@ const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi 
 <SiteLayout
   title="HackDental · Rediseñamos la web de tu clínica dental, gratis"
   description="El diseño de tu nueva home y de la página de un tratamiento en 7 días, gratis y sin compromiso. Para clínicas dentales independientes en España."
-  noindex
+  noindex={!publica}
   fuentes="propias"
 >
   <div class:list={["alt", { curva, viva }]} id="alt" data-tto="implantes">
@@ -96,9 +105,9 @@ const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi 
                 <div class="fo-q" data-paso={i} data-q={p.q} hidden={i > 0}>
                   <h2 tabindex="-1" id={'q-' + p.q}>{p.t}</h2>
                   <div class:list={['ops', { cuatro: p.ops.length > 3 }]} role="group" aria-labelledby={'q-' + p.q}>
-                    {p.ops.map(([v, t, im, foto]) => (
+                    {p.ops.map(([v, t, im]) => (
                       <button type="button" data-v={v} aria-pressed="false">
-                        {im ? <Image src={im} alt="" width={foto ? 160 : 128} class={foto ? 'foto' : ''} loading={i === 0 ? 'eager' : 'lazy'} /> : <i class="mas" aria-hidden="true"></i>}
+                        {typeof im === 'string' ? <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={im}></path></svg></i> : im ? <Image src={im} alt="" width={160} loading={i === 0 ? 'eager' : 'lazy'} /> : <i class="mas" aria-hidden="true"></i>}
                         <span>{t}</span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
                       </button>
@@ -215,7 +224,7 @@ const waWeb = wa('Hola, quiero el rediseño gratis de la web de mi clínica. Mi 
       )}
     </main>
 
-    <Pie inicio={base} enlaces={[['HackDental', base], ['Ebook', '#ebook'], ['Aviso legal', '/politicas'], ['Privacidad', '/politicas'], ['Cookies', '/politicas#cookies-hoy']]} />
+    <Pie inicio={base} enlaces={[['HackDental', base], ['Ebook', publica ? '/ebook' : '#ebook'], ['Aviso legal', '/politicas'], ['Privacidad', '/politicas'], ['Cookies', '/politicas#cookies-hoy']]} />
     <div class="barra" id="stick"><a class="bt" href="#formulario" data-cta="barra-formulario">Quiero mejorar mi sitio web</a></div>
     <Ebook />
   </div>

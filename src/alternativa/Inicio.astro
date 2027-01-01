@@ -1,0 +1,288 @@
+---
+// HOME. Quien llega ya ha visto un regalo (el ebook o el rediseño gratis) y viene a comprobar quién se lo da. La página contesta eso,
+// en este orden: qué es HackDental, qué hace, qué puede llevarse ya, cómo son los anuncios, quién es Jose y cómo es trabajar con él.
+// El paso que se ofrece depende de lo que la persona ya tiene: los bloques con data-si="…" salen solo en esas situaciones
+// (src/scripts/regalo.js). Plazas, fecha de cierre y teléfono: src/data/site.ts.
+import { Image } from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '@fontsource-variable/mona-sans/wdth.css';
+import '@fontsource/covered-by-your-grace/latin-400.css';
+import './base.css';
+import './home.css';
+import './curva.css';
+import './viva.css';
+import './inicio.css';
+import Curva from './Curva.astro';
+import Cabecera from './Cabecera.astro';
+import CintaCitas from './CintaCitas.astro';
+import Tratamientos from './Tratamientos.astro';
+import Anuncios from './Anuncios.astro';
+import Cierre from './Cierre.astro';
+import Raya from './Raya.astro';
+import Anuncio from './Anuncio.astro';
+import Preguntas from './Preguntas.astro';
+import Pie from './Pie.astro';
+import { tratamientos } from './tratamientos.js';
+import { preguntas } from './diagnostico.js';
+import { cupo } from './cupo.js';
+import { site, wa } from '../data/site';
+import fImplantes from '../assets/alternativa/anuncio-implantes.webp';
+import fImplantes2 from '../assets/alternativa/anuncio-implantes-2.webp';
+import fOrtodoncia from '../assets/alternativa/anuncio-ortodoncia.webp';
+import fCarillas from '../assets/alternativa/anuncio-carillas.webp';
+import portada from '../assets/ebook/p01.webp';
+import pagina from '../assets/ebook/p08.webp';
+import webEjemplo from '../assets/alternativa/web-implantes.webp';
+import webMovil from '../assets/alternativa/web-implantes-movil.webp';
+import retrato from '../assets/alternativa/jose-retrato.webp';
+
+const c = cupo({ now: Date.now(), cap: site.cap, taken: site.taken, deadline: site.deadline });
+const enlaceWa = wa('Hola Jose, quiero saber si hay plaza para mi clínica. Está en ');
+const REDISENO = '/rediseno-solicitud';
+const anuncios = {
+  implantes: { foto: fImplantes, claro: false, foto2: fImplantes2 },
+  ortodoncia: { foto: fOrtodoncia, claro: true, foto2: fOrtodoncia },
+  carillas: { foto: fCarillas, claro: true, foto2: fCarillas },
+} as const;
+const lista = Object.entries(tratamientos).map(([k, t]) => ({ k: k as keyof typeof anuncios, ...t, ...anuncios[k as keyof typeof anuncios] }));
+/** Las citas de ejemplo del hero */
+const citas = { implantes: { dia: 'Martes', hora: '10:30' }, ortodoncia: { dia: 'Jueves', hora: '17:00' }, carillas: { dia: 'Viernes', hora: '12:00' } };
+const visitas = [
+  { t: 'Nos cuentas qué te duele', d: 'Escribes a Jose por WhatsApp con tu zona y el tratamiento que quieres llenar. Te dice si hay plaza.' },
+  { t: 'Diagnóstico', d: 'Una llamada con quien decide en la clínica. Vemos tu web, tus anuncios y quién contesta los mensajes.' },
+  { t: 'Tratamiento', d: 'Montamos los anuncios, las respuestas de WhatsApp y el paso a tu agenda. Jose diseña la campaña en persona.' },
+  { t: 'Revisiones', d: 'Miramos cuántas citas ha traído cada anuncio. El que no llena, se cambia.' },
+];
+const faq = [
+  { q: '¿Qué pasa cuando os escribo?', a: 'Te contesta Jose. Te pregunta dónde está tu clínica y qué tratamiento quieres llenar, y te dice si hay plaza. Si la hay y te interesa, buscáis hora para una llamada.' },
+  { q: '¿Cuánto cuesta?', a: 'El ebook y el rediseño de tu web, nada. El precio de llevar tus anuncios depende de tu zona y del tratamiento: lo hablas con Jose en la llamada, antes de decidir.' },
+  { q: '¿Por qué regaláis el ebook y el diseño de la web?', a: 'Para que veas cómo trabajamos antes de contratar nada. Puedes quedarte con los dos y no volver a hablar con nosotros.' },
+  { q: '¿Trabajáis con cualquier clínica?', a: 'Con clínicas independientes de España que facturan más de 10.000\u00a0€ al mes. Si no es tu caso, el ebook te sirve igual.' },
+  { q: '¿Tengo que tener redes sociales activas?', a: 'No. Para atraer pacientes de tu zona no necesitas seguidores. Necesitas un anuncio por tratamiento y alguien que conteste los mensajes.' },
+  { q: '¿Por qué solo 10 clínicas?', a: 'Porque Jose diseña cada campaña en persona. El grupo se cierra en una fecha fija o antes, si se ocupan las plazas. Después solo queda la lista de espera.' },
+];
+---
+<SiteLayout
+  title="HackDental · La agencia de marketing para clínicas dentales independientes"
+  description="Llenamos la agenda de clínicas dentales independientes en España: un anuncio por tratamiento, solo en tu zona y cada WhatsApp contestado en minutos."
+  fuentes="propias"
+>
+  <div class="alt curva viva ini" id="alt" data-tto="implantes" data-tel={site.phoneE164} data-regalo="nada">
+    <!-- Antes de pintar: así el botón del hero no cambia a la vista. La regla completa está en src/scripts/regalo.js -->
+    <script is:inline>
+      try { var g = JSON.parse(localStorage.getItem('hd_regalo') || '{}') || {}; if (/[?&]r=ebook\b/.test(location.search)) g.ebook = 1;
+        document.getElementById('alt').dataset.regalo = g.web ? (g.ebook ? 'dos' : 'web') : g.no ? (g.ebook ? 'leido' : 'no') : g.ebook ? 'ebook' : 'nada'; } catch (e) {}
+    </script>
+    <Cabecera inicio="#top" enlaces={[['Qué hacemos', '#como'], ['Empieza gratis', '#empezar'], ['Quién soy', '#jose'], ['Preguntas', '#faq']]}>
+      <a class="bt hueco" href={enlaceWa} target="_blank" rel="noopener" data-wa data-cta="cabecera-plaza"><span data-cupo="botonCorto">{c.botonCorto}</span></a>
+    </Cabecera>
+
+    <main>
+      <section id="top" class="oscuro hero">
+        <div class="caja hero-g">
+          <div class="hero-t">
+            <p class="sal" data-si="ebook leido">Ya tienes el ebook. Conoce a la persona que lo ha escrito.</p>
+            <p class="sal" data-si="web dos">Estamos con tu web. Mientras, te contamos quiénes somos.</p>
+            <p class="hero-e" data-si="nada no">Agencia de marketing dental en España</p>
+            <h1>Hacemos marketing. <span>Solo dental.</span></h1>
+            <p class="guia">Somos la agencia de Jose Whittembury. Llenamos la agenda de clínicas independientes, tratamiento a tratamiento.</p>
+            <div class="hero-b">
+              <a class="bt g" href={REDISENO} data-si="nada ebook" data-ambar data-cta="hero-rediseno"><span>Quiero mejorar mi sitio web</span><small>Gratis. El diseño, listo en 7 días</small></a>
+              <a class="bt g" href="/ebook" data-si="web no" data-descarga data-ambar data-cta="hero-ebook"><span>Descargar el ebook</span><small data-descarga-txt>Gratis. 7 secretos en 20 páginas</small></a>
+              <a class="bt g" href={enlaceWa} target="_blank" rel="noopener" data-si="dos" data-wa data-ambar data-cta="hero-plaza"><span data-cupo="boton">{c.boton}</span><small data-cupo="plazas">{c.plazas}</small></a>
+              <a class="bt g" href="/ebook" data-si="leido" data-descarga data-ambar data-cta="hero-ebook-abrir"><span>Abrir mi ebook</span><small>PDF, 20 páginas</small></a>
+              <a class="otro" href="/ebook" data-si="nada" data-cta="hero-ebook-2">O empieza por el ebook</a>
+              <a class="otro" href={enlaceWa} target="_blank" rel="noopener" data-si="ebook web" data-wa data-cta="hero-hablar">O habla con Jose por WhatsApp</a>
+            </div>
+          </div>
+          <div class="hero-a"><CintaCitas anuncios={lista.map((t) => ({ k: t.k, foto: t.foto2, titular: t.titular2, cita: t.cita, ...citas[t.k] }))} /></div>
+        </div>
+        <Curva tipo="sobre" de="noche" a="blanco" luz />
+      </section>
+
+      <section id="como" class="sec">
+        <div class="caja">
+          <div class="tit">
+            <h2 class="t1">Esto es lo que montamos en tu clínica.</h2>
+            <p class="guia">Un camino entero, del anuncio al sillón. Funciona también un domingo por la noche.</p>
+          </div>
+          <div class="eli"><Tratamientos /></div>
+          <ol class="mom">
+            <li>
+              <p class="mom-h"><span>Domingo</span><b>21:40</b></p>
+              <div class="mom-p">
+                {lista.map((t) => <div class="mom-an" data-solo={t.k}><Anuncio foto={t.foto} titular={t.titular} zona={t.zona} donde="arriba" claro={t.claro} tto={t.k} /></div>)}
+              </div>
+              <h3 class="t2">Tu anuncio de <span data-tto-txt="palabra">implantes</span></h3>
+              <p>Lo diseñamos nosotros y solo lo ve gente de tu zona. No necesitas seguidores.</p>
+            </li>
+            <li>
+              <p class="mom-h"><span>Domingo</span><b>21:42</b></p>
+              <div class="mom-p chat">
+                <p class="ch-h"><i aria-hidden="true"></i><span><b>Tu clínica</b><small>en línea</small></span></p>
+                <p class="ch yo"><span data-tto-txt="pregunta">{tratamientos.implantes.pregunta}</span><small>21:42</small></p>
+                <p class="ch"><span data-tto-txt="respuesta">{tratamientos.implantes.respuesta}</span><small>21:42</small></p>
+                <p class="ch"><span>¿Te va bien el martes a las 10:30?</span><small>21:42</small></p>
+                <p class="ch yo"><span>Perfecto, el martes voy.</span><small>21:44</small></p>
+              </div>
+              <h3 class="t2">Cada WhatsApp, contestado</h3>
+              <p>En minutos, también de noche y en festivo. Lo hace la inteligencia artificial que dejamos montada.</p>
+            </li>
+            <li>
+              <p class="mom-h"><span>Martes</span><b>10:30</b></p>
+              <div class="mom-p jor" aria-hidden="true">
+                <span class="h">9:30</span><i>Limpieza</i>
+                <span class="h">10:30</span><div class="cita"><b data-tto-txt="cita">Implante</b><span>Primera visita</span><small>Viene de tu anuncio</small></div>
+                <span class="h">12:00</span><i>Revisión</i>
+                <span class="h">13:00</span><i>Empaste</i>
+              </div>
+              <h3 class="t2">La cita, en tu agenda</h3>
+              <p>El paciente se sienta en tu sillón y tú sabes qué anuncio lo ha traído.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <Curva tipo="sube" de="blanco" a="niebla" />
+
+      <section id="empezar" class="sec niebla">
+        <div class="caja">
+          <div class="tit">
+            <h2 class="t1">Tres formas de empezar. <br>Dos son gratis.</h2>
+            <p class="guia">Lee, mira o habla. Empieza por la que te pida menos.</p>
+          </div>
+          <div class="esca">
+            <article class="pel leer">
+              <p class="ya" data-si="ebook dos leido">Ya lo tienes</p>
+              <p class="sig" data-si="web no">Tu siguiente paso</p>
+              <h3>Leer</h3>
+              <p>El ebook de Jose: 7 secretos para competir con las cadenas, con algo que hacer hoy en cada uno.</p>
+              <p class="pide"><span>Te pide</span> <b data-si="nada no">tu correo</b><b data-si="web">nada, ya te conocemos</b><b data-si="ebook dos leido">nada más</b></p>
+              <a class="bt tinta" href="/ebook" data-descarga data-cta="empezar-ebook"><span data-descarga-txt2>Descargar el ebook</span></a>
+              <div class="pel-i" aria-hidden="true"><Image src={pagina} alt="" width={440} loading="lazy" /><Image src={portada} alt="" width={440} loading="lazy" /></div>
+            </article>
+            <article class="pel ver">
+              <p class="ya" data-si="web dos">Ya lo has pedido</p>
+              <p class="sig" data-si="nada ebook">Tu siguiente paso</p>
+              <h3>Ver</h3>
+              <p>Tu web, rediseñada en 7 días: la nueva home y la página del tratamiento que quieres llenar. Vale 5.000&nbsp;€.</p>
+              <p class="pide"><span>Te pide</span> <b data-si="nada ebook no leido">cuatro respuestas y tu WhatsApp</b><b data-si="web dos">nada más, estamos con ella</b></p>
+              <a class="bt tinta" href={REDISENO} data-si="nada ebook no leido" data-cta="empezar-rediseno">Quiero mejorar mi sitio web</a>
+              <div class="pel-i" aria-hidden="true"><Image src={webEjemplo} alt="" widths={[520, 900]} sizes="(max-width: 959px) 84vw, 520px" loading="lazy" /><Image src={webMovil} alt="" widths={[260, 520]} sizes="190px" loading="lazy" /></div>
+            </article>
+            <article class="pel hablar">
+              <p class="sig" data-si="dos">Tu siguiente paso</p>
+              <h3>Hablar</h3>
+              <p>Una conversación con Jose sobre tu clínica. Te dice si hay plaza en tu zona y por dónde empezaría.</p>
+              <p class="pide"><span>Te pide</span> <b>un rato</b>. <b data-cupo="plazas">{c.plazas}</b></p>
+              <a class="bt tinta" href={enlaceWa} target="_blank" rel="noopener" data-wa data-cta="empezar-hablar">Escribir a Jose</a>
+              <div class="pel-i" aria-hidden="true">
+                <p class="hb jo"><Image src={retrato} alt="" width={120} loading="lazy" /><b>Jose Whittembury</b></p>
+                <p class="hb yo">Hola Jose, quiero saber si hay plaza para mi clínica.</p>
+                <p class="hb">Hola. ¿En qué zona está y qué tratamiento quieres llenar?</p>
+                <p class="hb yo">En Triana. Ortodoncia.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <Anuncios />
+
+      <section id="jose" class="sec niebla">
+        <div class="caja jos">
+          <div class="jp">
+            <div class="jp-t" aria-hidden="true">{lista.map((t) => <p data-k={t.k}>{Array.from({ length: 8 }, () => <span>{t.chip}</span>)}</p>)}</div>
+            <blockquote class="nt">
+              <p>Marketing dental es <Raya>vender tratamientos.</Raya></p>
+              <p>No <Raya tacha>la clínica</Raya>, <br>ni <Raya tacha>al dentista</Raya>.</p>
+              <footer>Jose</footer>
+            </blockquote>
+          </div>
+          <div>
+            <h2 class="t1">Soy Jose. Tu campaña la diseño yo.</h2>
+            <p class="guia">Hablas conmigo, sin gestores de cuenta ni intermediarios. Por eso trabajo con 10 clínicas a la vez y solo en España.</p>
+            <p>Soy economista por la University of Toronto y me dedico solo al marketing dental. Cada semana veo lo mismo: dentistas muy buenos con la agenda a medias, porque su publicidad habla de la clínica y no de los tratamientos.</p>
+            <h3 class="t2">¿Por qué regalo un ebook y una web?</h3>
+            <p>Porque a ti ya te han prometido pacientes otras veces. Prefiero que veas cómo trabajo antes de pedirte nada.</p>
+          </div>
+        </div>
+      </section>
+
+      <Curva tipo="sube" de="niebla" a="blanco" />
+
+      <section id="trabajar" class="sec">
+        <div class="caja tra">
+          <div class="tra-t">
+            <h2 class="t1">Trabajar con nosotros es como una primera visita.</h2>
+            <div class="tra-p">
+              <h3 class="t2">¿Y cuánto cuesta?</h3>
+              <p>Depende de tu zona y del tratamiento, como en tu clínica. Jose te da el precio en la llamada, antes de que decidas nada.</p>
+            </div>
+          </div>
+          <ol>{visitas.map((v, i) => <li><i aria-hidden="true">{i + 1}</i><div><h3 class="t2">{v.t}</h3><p>{v.d}</p></div></li>)}</ol>
+        </div>
+      </section>
+
+      <Curva tipo="sube" de="blanco" a="noche" luz />
+
+      <section id="test" class="sec oscuro">
+        <div class="caja tes">
+          <div class="tit">
+            <h2 class="t1">¿Por qué tu agenda tiene huecos?</h2>
+            <p class="guia">Contesta cuatro preguntas y te digo por dónde empezar.</p>
+          </div>
+          <div class="tes-c" id="tform">
+            <div class="tes-b" aria-hidden="true">{preguntas.map((_, i) => <i class:list={{ on: i === 0 }}></i>)}</div>
+            <div class="tes-p">
+              {preguntas.map((p, i) => (
+                <div data-p={i} hidden={i > 0}>
+                  <h3 tabindex="-1">{p.q}</h3>
+                  {p.o.map((o, j) => <button type="button" data-o={j} aria-pressed="false">{o}</button>)}
+                </div>
+              ))}
+              <div class="tes-r" hidden>
+                <p class="tes-d">Tu diagnóstico</p>
+                <h3 tabindex="-1" data-r="titulo"></h3>
+                <p data-r="texto"></p>
+                <div class="tes-s">
+                  <b data-r="paso"></b>
+                  <p data-r="motivo"></p>
+                  <a class="bt tinta" href={REDISENO} data-r-web data-cta="test-rediseno">Quiero mejorar mi sitio web</a>
+                  <a class="bt tinta" href="/ebook" data-descarga data-r-ebook data-cta="test-ebook"><span data-descarga-txt2>Descargar el ebook</span></a>
+                  <a class="bt tinta" href={enlaceWa} target="_blank" rel="noopener" data-wa data-r-hablar hidden data-cta="test-hablar">Escribir a Jose</a>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="tes-a" hidden>Volver a la pregunta anterior</button>
+          </div>
+        </div>
+      </section>
+
+      <Curva tipo="baja" de="noche" a="blanco" luz />
+
+      <section id="faq" class="sec">
+        <div class="caja faq">
+          <h2 class="t1">Antes de escribirme</h2>
+          <Preguntas lista={faq} />
+        </div>
+      </section>
+
+      <Curva tipo="sube" de="blanco" a="tto" luz />
+
+      <Cierre c={c} enlaceWa={enlaceWa} rediseno={REDISENO} palabra={tratamientos.implantes.palabra} />
+    </main>
+
+    <Pie inicio="#top" enlaces={[['Rediseño web gratis', REDISENO], ['Ebook gratis', '/ebook'], ['Aviso legal', '/politicas'], ['Privacidad', '/politicas'], ['Cookies', '/politicas#cookies-hoy']]} />
+
+    <div class="barra" id="deadbar">
+      <a class="bt" href={REDISENO} data-si="nada ebook" data-cta="barra-rediseno">Quiero mejorar mi sitio web</a>
+      <a class="bt" href="/ebook" data-si="web no leido" data-descarga data-cta="barra-ebook"><span data-descarga-txt2>Descargar el ebook</span></a>
+      <a class="bt" href={enlaceWa} target="_blank" rel="noopener" data-si="dos" data-wa data-cta="barra-plaza"><span data-cupo="boton">{c.boton}</span></a>
+    </div>
+  </div>
+  <script>
+    import './inicio.js';
+    import './home.js';
+  </script>
+</SiteLayout>

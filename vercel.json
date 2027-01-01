@@ -12,6 +12,16 @@
   ],
   "redirects": [
     {
+      "source": "/alternativa/viva",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/alternativa/viva/rediseno-solicitud",
+      "destination": "/rediseno-solicitud",
+      "permanent": false
+    },
+    {
       "source": "/auditoria",
       "destination": "/",
       "permanent": true
@@ -22,13 +32,8 @@
       "permanent": true
     },
     {
-      "source": "/ebook",
-      "destination": "/?ebook=1",
-      "permanent": true
-    },
-    {
       "source": "/gracias-ebook",
-      "destination": "/?ebook=1",
+      "destination": "/ebook",
       "permanent": true
     },
     {

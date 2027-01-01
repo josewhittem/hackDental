@@ -1,0 +1,90 @@
+---
+// El gráfico del hero de la home: una dentista, quieta, apoyada en un mostrador por el que pasa una cinta. El mostrador tiene dos lados,
+// y el corte cae justo bajo sus manos: a la izquierda pasan los anuncios; a la derecha salen convertidos en citas de ese tratamiento.
+// Las dos filas llevan la misma animación, así que la cita cae justo encima de su anuncio (como en CintaWebs). Con el
+// movimiento reducido se queda quieta y se entiende igual.
+// La foto: Pexels 12917343, licencia de Pexels (uso comercial, sin atribución). Está recortada para esta pieza: por encima del 81,5 % de su
+// alto sale entera y por debajo solo quedan los antebrazos y las manos, que pasan por delante del mostrador. Si se cambia, hay que
+// repetir ese recorte y ajustar --borde.
+import { Image } from 'astro:assets';
+import persona from '../assets/alternativa/dentista-apoyada.webp';
+interface Props { anuncios: { k: string; foto: ImageMetadata; titular: string; cita: string; dia: string; hora: string }[] }
+const { anuncios } = Astro.props;
+const n = anuncios.length;
+const fila = Array.from({ length: n * 4 }, (_, i) => anuncios[i % n]);
+---
+<div class="cc" role="img" aria-label="Una dentista apoyada en un mostrador. Por delante pasan anuncios de implantes, ortodoncia y carillas que salen convertidos en citas de su agenda" style={`--n:${n}`}>
+  <i class="cc-d"></i>
+  <div class="cc-v">
+    <div class="capa anuncios">
+      <div class="pista">{fila.map((a) => (
+        <div class="ta an" data-tto={a.k}>
+          <p class="ta-h"><i></i><b>Tu clínica</b><small>Publicidad</small></p>
+          <div class="ta-f"><Image src={a.foto} alt="" width={440} loading="eager" decoding="async" /><p>{a.titular}</p></div>
+        </div>
+      ))}</div>
+      <p class="rot">Tu anuncio</p>
+    </div>
+    <div class="capa citas">
+      <div class="pista">{fila.map((a) => (
+        <div class="ta ci" data-tto={a.k}>
+          <p class="ci-d">{a.dia}<svg viewBox="0 0 24 24"><path d="M5 12.5l4.500 4.500L19 7.500"></path></svg></p>
+          <p class="ci-h">{a.hora}</p>
+          <p class="ci-t"><b>{a.cita}</b>Primera visita</p>
+        </div>
+      ))}</div>
+      <p class="rot">Tu agenda</p>
+    </div>
+  </div>
+  <Image class="cc-p" src={persona} alt="" width={960} loading="eager" fetchpriority="high" />
+</div>
+<style>
+  /* --persona: ancho de la foto · --borde: parte de la foto que queda por debajo del borde del mostrador · --banda: alto del mostrador */
+  .cc { --w: 196px; --sep: 16px; --paso: calc(var(--w) + var(--sep)); --alto: 196px; --persona: 432px; --borde: calc(var(--persona) * .1914); --banda: 290px; --techo: 48px; container-type: inline-size; position: relative; height: calc(var(--persona) * .842 + var(--banda)); }
+  /* El disco: separa a la persona del fondo. La cabeza asoma por encima */
+  .cc-d { position: absolute; left: 50%; bottom: calc(var(--banda) - var(--persona) * .2); width: calc(var(--persona) * .96); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: linear-gradient(#9a63ff, #5c17d3 78%); }
+  .cc :global(.cc-p) { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--banda) - var(--borde)); width: var(--persona); max-width: none; height: auto; translate: -50% 0; filter: drop-shadow(0 10px 10px rgb(16 4 44 / .34)); pointer-events: none; }
+
+  /* El mostrador, de dos lados */
+  .cc-v { --corte: calc(28px + 50cqw); position: absolute; left: -28px; right: calc(-1 * max(var(--lado), (100vw - 1320px) / 2)); bottom: 0; height: var(--banda); border-radius: 26px 0 0 26px; overflow: clip; }
+  .capa { position: absolute; inset: 0; }
+  .anuncios { background: linear-gradient(#45189f, #2c0c75); box-shadow: inset 0 2px 0 rgb(255 255 255 / .26); clip-path: inset(0 calc(100% - var(--corte)) 0 0); }
+  .citas { background: #eee7ff; box-shadow: inset 0 2px 0 #fff; clip-path: inset(0 0 0 var(--corte)); }
+  .pista { position: absolute; top: var(--techo); left: calc(var(--corte) - var(--paso) * 5 + var(--sep) / 2); display: flex; gap: var(--sep); width: max-content; animation: pasa-citas 27s linear infinite; }
+  @keyframes pasa-citas { to { transform: translateX(calc(var(--paso) * var(--n))); } }
+  @media (hover: hover) { .cc-v:hover .pista { animation-play-state: paused; } }
+  .rot { position: absolute; top: calc(var(--techo) + var(--alto)); bottom: 0; display: grid; align-content: center; font-size: 1rem; font-weight: 660; letter-spacing: -.015em; }
+  .anuncios .rot { right: calc(100% - var(--corte) + 20px); color: #fff; }
+  .citas .rot { left: calc(var(--corte) + 20px); color: #5c17d3; }
+
+  .ta { flex: none; width: var(--w); height: var(--alto); border-radius: 16px; overflow: hidden; }
+  .an { display: flex; flex-direction: column; background: #fff; color: var(--tinta); }
+  .ta-h { display: grid; grid-template-columns: 26px 1fr; align-items: center; column-gap: 8px; padding: 9px 12px; font-size: .8125rem; line-height: 1.2; }
+  .ta-h i { grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; background: var(--tto) radial-gradient(circle, #fff 0 3px, transparent 3.5px); }
+  .ta-h b { font-weight: 660; }
+  .ta-h small { font-size: .75rem; color: var(--gris); }
+  .ta-f { position: relative; flex: 1; min-height: 0; }
+  .ta-f :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .ta-f::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(20 10 30 / .86), rgb(20 10 30 / .5) 30%, transparent 62%); }
+  .ta-f p { position: absolute; z-index: 1; left: 14px; right: 12px; bottom: 14px; color: #fff; font-size: 1.1875rem; font-weight: 720; font-stretch: 90%; line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
+
+  .ci { display: flex; flex-direction: column; padding: 16px 18px; background: var(--tto); color: #fff; }
+  .ci-d { display: flex; align-items: center; justify-content: space-between; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; }
+  .ci-d svg { width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: #fff; fill: none; stroke: var(--tto); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .ci-h { margin-top: 4px !important; font-size: 3.5rem; font-weight: 740; line-height: 1; letter-spacing: -.055em; }
+  .ci-t { margin-top: auto !important; font-size: .9375rem; line-height: 1.35; color: rgb(255 255 255 / .86); }
+  .ci-t b { display: block; font-size: 1.25rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; color: #fff; }
+
+  @media (min-width: 960px) and (max-height: 820px) { .cc { --w: 176px; --alto: 168px; --persona: 352px; --banda: 246px; --techo: 40px; } .ta-f p { font-size: 1.0625rem; } .ci { padding: 13px 15px; } .ci-h { font-size: 2.875rem; } }
+  @media (max-width: 959.98px) {
+    .cc { --w: 164px; --sep: 12px; --alto: 176px; --persona: min(316px, 84vw); --banda: 258px; --techo: 40px; }
+    .cc-v { left: calc(50% - 50vw); right: calc(50% - 50vw); --corte: 50vw; border-radius: 0; }
+    .ta-h { padding: 8px 10px; }
+    .ta-f p { left: 12px; bottom: 12px; font-size: 1rem; }
+    .ci { padding: 14px 15px; }
+    .ci-d { font-size: 1rem; }
+    .ci-h { font-size: 2.875rem; }
+    .ci-t { font-size: .875rem; }
+    .ci-t b { font-size: 1.125rem; }
+  }
+</style>

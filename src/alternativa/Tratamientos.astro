@@ -1,0 +1,19 @@
+---
+// «¿Qué quieres llenar?»: se elige tratamiento. Al pulsar cambian los textos y el color de la página (home.js).
+import { tratamientos } from './tratamientos.js';
+---
+<div class="trs">
+  <p id="tr-q">¿Qué quieres llenar?</p>
+  <div role="group" aria-labelledby="tr-q">
+    {Object.entries(tratamientos).map(([k, v]) => <button type="button" data-tto={k} data-tto-ir={k} aria-pressed={k === 'implantes' ? 'true' : 'false'}>{v.chip}</button>)}
+  </div>
+</div>
+<style>
+  .trs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .trs p { font-size: 1.125rem; font-weight: 620; letter-spacing: -.015em; }
+  .trs div { display: flex; gap: 4px; padding: 5px; border-radius: 99px; background: var(--niebla); box-shadow: inset 0 0 0 1px var(--linea); }
+  .trs button { min-height: 46px; padding: 0 22px; border-radius: 99px; font-size: 1rem; font-weight: 620; letter-spacing: -.01em; color: var(--gris); transition: background-color .2s, color .2s; }
+  .trs button[aria-pressed='true'] { background: var(--tto); color: #fff; }
+  @media (hover: hover) { .trs button[aria-pressed='false']:hover { color: var(--tinta); background: #fff; } }
+  @media (max-width: 959.98px) { .trs { gap: 10px; } .trs div { width: 100%; } .trs button { flex: 1 1 auto; padding: 0 10px; font-size: .9375rem; text-align: center; } }
+</style>

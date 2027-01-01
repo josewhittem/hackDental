@@ -1,0 +1,73 @@
+---
+// Cierre de la home: una pregunta, una frase, un botón. El titular depende del regalo que la persona ya tiene (data-si, src/scripts/regalo.js):
+// es el paso que le toca en el camino del usuario. El botón contesta a la pregunta («¿Quieres…?», «Quiero…»).
+// Debajo, en pequeño, las plazas (src/data/site.ts) y el regalo que le falta a quien aún no quiere hablar. Nada más.
+// Foto: Pexels 5622280, recortada.
+import { Image } from 'astro:assets';
+import Raya from './Raya.astro';
+import { site } from '../data/site';
+import choque from '../assets/alternativa/choque-manos.webp';
+interface Props { c: ReturnType<typeof import('./cupo.js').cupo>; enlaceWa: string; rediseno: string; palabra: string }
+const { c, enlaceWa, rediseno, palabra } = Astro.props;
+---
+<section id="contacto" class="oscuro cj fi">
+  <div class="caja">
+    <div class="fi-a">
+      <div class="fi-t">
+        <h2>
+          <span data-si="nada no"><em>¿Quieres más pacientes</em> de <Raya><span data-tto-txt="palabra">{palabra}</span>?</Raya></span>
+          <span data-si="ebook leido"><em>Ya tienes el ebook.</em> ¿Lo aplicamos en tu <Raya>clínica?</Raya></span>
+          <span data-si="web"><em>Tu web está en camino.</em> ¿La llenamos de <Raya>pacientes?</Raya></span>
+          <span data-si="dos"><em>Ya tienes los dos regalos.</em> <Raya>¿Hablamos?</Raya></span>
+        </h2>
+        <p class="fi-f" data-cupo="frase">{c.frase}</p>
+      </div>
+      <Image class="fi-i" src={choque} alt="Una dentista y su paciente chocan la mano en la consulta" widths={[700, 1100, 1560]} sizes="(min-width: 960px) 56vw, 110vw" loading="lazy" decoding="async" />
+    </div>
+    <a class="bt xl" href={enlaceWa} target="_blank" rel="noopener" data-wa data-ambar data-cta="contacto-whatsapp"><span data-cupo="boton">{c.boton}</span></a>
+    <div class="fi-p">
+      <p class="fi-c"><span class="fi-m" aria-hidden="true">{Array.from({ length: site.cap }, (_, i) => <i class:list={{ on: i < site.cap - c.libres }}></i>)}</span><span><b data-cupo="plazas">{c.plazas}</b> <span id="reloj" data-cupo="cierra" hidden={c.lleno}>{c.cierra}</span></span></p>
+      <p data-si="nada ebook">¿Aún no? <a href={rediseno} data-cta="contacto-rediseno">Te rediseño la web gratis</a></p>
+      <p data-si="web no">¿Aún no? <a href="/ebook" data-descarga data-cta="contacto-ebook">Empieza por el ebook gratis</a></p>
+    </div>
+  </div>
+</section>
+<style>
+  .cj.fi { padding: calc(var(--aire) * .35) 0 calc(var(--aire) * .7); text-align: left; }
+  .fi-a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr); align-items: end; gap: 12px; }
+  .fi-t { align-self: center; padding-bottom: clamp(2rem, 4vw, 4rem); }
+  .cj.fi h2 > span { margin: 0; font-size: clamp(2.75rem, .35rem + 4.95vw, 5.125rem); font-weight: 740; line-height: 1; letter-spacing: -.052em; color: #fff; text-wrap: balance; }
+  .fi h2 em { display: block; font-style: normal; color: var(--tto-claro); }
+  .fi h2 :global(.ry svg) { stroke: var(--tto-claro); }
+  .fi-f { max-width: 21em; margin-top: 1.5em !important; font-size: clamp(1.25rem, 1rem + .7vw, 1.625rem); font-weight: 520; line-height: 1.4; letter-spacing: -.018em; color: #fff; text-wrap: balance; }
+  .fi-i { display: block; width: 100%; height: auto; margin: 0 0 -12px; padding-right: 36px; }
+  .fi .bt.xl { position: relative; z-index: 1; width: 100%; min-height: clamp(116px, 9.4vw, 150px); padding: 16px 24px 20px; border-radius: 32px; font-size: clamp(1.75rem, .6rem + 2.9vw, 3.75rem); letter-spacing: -.042em; box-shadow: inset 0 2px 0 rgb(255 255 255 / .8), inset 0 -3px 0 rgb(160 88 0 / .3), 0 -10px 30px -14px rgb(16 6 44 / .55), 0 34px 60px -26px rgb(16 6 44 / .9); }
+
+  /* Lo de menos peso: una línea */
+  .fi-p { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 40px; margin-top: 30px; padding-inline: 8px; font-size: 1.1875rem; font-weight: 520; line-height: 1.4; letter-spacing: -.012em; color: rgb(255 255 255 / .86); }
+  .fi-p b { font-weight: 700; color: #fff; }
+  .fi-c { display: flex; align-items: center; gap: 16px; }
+  .fi-c b { margin-right: .35em; }
+  .fi-m { display: flex; flex: none; gap: 5px; }
+  .fi-m i { width: 13px; height: 22px; border-radius: 5px; box-shadow: inset 0 0 0 2px #fff; }
+  .fi-m i.on { background: rgb(255 255 255 / .34); box-shadow: none; }
+  .fi-p a { font-weight: 700; color: #fff; text-decoration-line: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: rgb(255 255 255 / .5); }
+  @media (hover: hover) { .fi-p a:hover { text-decoration-color: currentColor; } }
+
+  @media (max-width: 959.98px) {
+    .fi-a { grid-template-columns: 1fr; gap: 8px; }
+    .fi-t { padding: 0; }
+    .cj.fi h2 > span { font-size: clamp(2.75rem, 13vw, 5.5rem); }
+    .fi-i { max-width: 720px; margin: 22px 0 -10px; padding: 0 6px 0 0; justify-self: center; }
+    .fi .bt.xl { min-height: 124px; border-radius: 26px; font-size: clamp(1.875rem, 9vw, 3.25rem); }
+    .fi-p { flex-direction: column; align-items: flex-start; gap: 20px; margin-top: 26px; padding-inline: 4px; }
+    .fi-c { align-items: flex-start; flex-direction: column; gap: 12px; }
+    .fi-c b, .fi-c #reloj:not([hidden]) { display: block; margin: 0; }
+  }
+
+  /* La pareja se asoma por detrás del botón al llegar */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) { .fi-i { animation: asoma linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; } .fi-a { overflow: clip; overflow-clip-margin: 0; } }
+  }
+  @keyframes asoma { from { transform: translateY(34%); } to { transform: none; } }
+</style>

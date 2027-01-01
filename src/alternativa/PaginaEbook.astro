@@ -1,0 +1,110 @@
+---
+// LANDING del ebook (/ebook), para los anuncios del ebook. Vende solo el ebook: nada de HackDental ni de otros servicios.
+// Cabecera sin menú, formulario en la primera pantalla y una sola salida: la página de gracias (/ebook/gracias).
+import { Image } from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '@fontsource-variable/mona-sans/wdth.css';
+import '@fontsource/covered-by-your-grace/latin-400.css';
+import './base.css';
+import './curva.css';
+import './viva.css';
+import './ebook.css';
+import Curva from './Curva.astro';
+import Cabecera from './Cabecera.astro';
+import CintaPaginas from './CintaPaginas.astro';
+import Raya from './Raya.astro';
+import Lazo from './Lazo.astro';
+import Preguntas from './Preguntas.astro';
+import Pie from './Pie.astro';
+import { secretos, PAGINAS } from './secretos.js';
+import portada from '../assets/ebook/p01.webp';
+import retrato from '../assets/alternativa/jose-retrato.webp';
+const hojas = import.meta.glob<{ default: ImageMetadata }>('../assets/ebook/p*.webp', { eager: true });
+const hoja = (n: string) => hojas[`../assets/ebook/p${n}.webp`].default;
+const faq = [
+  { q: '¿De verdad es gratis?', a: 'Sí. Dejas tu correo y lo descargas. No hay pago ni prueba que caduque.' },
+  { q: '¿Me vais a llamar?', a: 'No. Solo te pedimos el correo. Si quieres hablar, escribes tú.' },
+  { q: '¿Y si no sé nada de marketing?', a: 'Está escrito para ti. Empieza desde cero, sin palabras técnicas, y cada secreto termina con algo que puedes hacer hoy.' },
+  { q: '¿Me sirve si mi clínica es pequeña?', a: 'Sobre todo si es pequeña. Habla de lo que una clínica independiente puede hacer mejor que una cadena.' },
+];
+---
+<SiteLayout
+  title="Ebook gratis: Secretos millonarios del marketing dental · HackDental"
+  description="Siete secretos para que una clínica dental independiente compita con las cadenas. Ebook gratis de Jose Whittembury, explicado desde cero."
+  fuentes="propias"
+>
+  <div class="alt curva viva ebo" id="alt" data-tto="carillas">
+    <Cabecera inicio="/"><a class="bt vuelve" href="#formulario" data-cta="cabecera-ebook">Quiero el ebook gratis</a></Cabecera>
+    <main>
+      <section id="top" class="oscuro eh">
+        <div class="caja eh-g">
+          <div class="eh-t">
+            <p class="eh-e">Ebook gratis para dueños de clínica dental</p>
+            <h1>Compite con las cadenas <span>sin ser una.</span></h1>
+            <p class="guia">Siete secretos de marketing dental, explicados desde cero. Cada uno termina con algo que puedes hacer hoy.</p>
+          </div>
+          <div class="eh-l" aria-hidden="true">
+            {[['04', '08', '12'], ['05', '11', '18']].map((col) => <div class="co-h"><div>{[...col, ...col].map((n) => <Image src={hoja(n)} alt="" width={300} loading="lazy" decoding="async" />)}</div></div>)}
+            <div class="lib"><Image src={portada} alt="" widths={[260, 520, 864]} sizes="(max-width: 959px) 130px, 430px" loading="eager" fetchpriority="high" /></div>
+          </div>
+          <form class="ef" id="formulario" data-ambar>
+            <label for="e-mail">Tu correo<input id="e-mail" type="email" name="email" placeholder="nombre@tuclinica.es" autocomplete="email" required></label>
+            <label for="e-web"><span>Web de tu clínica <i>(opcional)</i></span><input id="e-web" type="text" name="website" inputmode="url" placeholder="www.tuclinica.es" autocomplete="url"></label>
+            <input class="trampa" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <label class="ck" for="e-ok"><input id="e-ok" type="checkbox" name="correos" value="1"><span>Quiero recibir también los correos de Jose sobre marketing dental. Me doy de baja cuando quiera.</span></label>
+            <button type="submit" class="bt g" data-cta="ebook-enviar"><span data-ab-t>Quiero el ebook gratis</span><small>PDF de {PAGINAS} páginas. Lo abres al momento</small></button>
+            <p class="er" role="alert" hidden></p>
+            <p class="le">Usamos tu correo para mandarte el ebook. <a href="/politicas" target="_blank" rel="noopener">Privacidad</a></p>
+          </form>
+        </div>
+        <Curva tipo="sobre" de="noche" a="blanco" luz />
+      </section>
+
+      <section id="dentro" class="sec">
+        <div class="caja">
+          <div class="de-t"><h2 class="t1">Se lee en el móvil, entre paciente y paciente.</h2><p class="guia">Son {PAGINAS} páginas de letra grande. Una idea en cada una.</p></div>
+        </div>
+        <CintaPaginas paginas={['04', '05', '08', '07', '12', '11', '18', '19'].map(hoja)} />
+      </section>
+
+      <Curva tipo="sube" de="blanco" a="noche" luz />
+
+      <section id="secretos" class="sec oscuro">
+        <div class="caja">
+          <h2 class="t1">Siete secretos. <br>Siete cosas que puedes <Raya>hacer hoy.</Raya></h2>
+          <ol class="se">{secretos.map((s, i) => <li class={s.c}><i aria-hidden="true">{i + 1}</i><h3>{s.t}</h3><p><b>Hoy mismo:</b> {s.h}</p></li>)}</ol>
+        </div>
+      </section>
+
+      <Curva tipo="baja" de="noche" a="blanco" luz />
+
+      <section id="faq" class="sec">
+        <div class="caja ej">
+          <div>
+            <div class="ej-f"><Image src={retrato} alt="Jose Whittembury" width={392} loading="lazy" /></div>
+            <h2 class="t2">Lo escribe Jose Whittembury</h2>
+            <p>Economista por la University of Toronto. Se dedica solo al marketing de clínicas dentales.</p>
+          </div>
+          <div>
+            <h2 class="t1">Antes de descargarlo</h2>
+            <Preguntas lista={faq} />
+          </div>
+        </div>
+      </section>
+
+      <Curva tipo="sube" de="blanco" a="tto" luz />
+
+      <section id="cierre" class="oscuro cj">
+        <div class="caja">
+          <h2><span>Las cadenas no paran de anunciarse.</span> <strong>¿Y tú?</strong></h2>
+          <Lazo><a class="bt xl" href="#formulario" data-ambar data-cta="cierre-ebook">Quiero el ebook gratis<small>Solo te pedimos un correo</small></a></Lazo>
+        </div>
+      </section>
+    </main>
+    <Pie inicio="/" enlaces={[['Aviso legal', '/politicas'], ['Privacidad', '/politicas'], ['Cookies', '/politicas#cookies-hoy']]} />
+    <div class="barra" id="stick"><a class="bt" href="#formulario" data-cta="barra-ebook">Quiero el ebook gratis</a></div>
+  </div>
+  <script>
+    import './ebook.js';
+  </script>
+</SiteLayout>

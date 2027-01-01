@@ -3,7 +3,7 @@
 import { emailIsCorporate, phoneIsSpanish } from './util';
 
 export interface ScoreInput {
-  from: string;                // ebook-home | rediseno-web | rediseno-formulario | whatsapp
+  from: string;                // ebook-home | ebook-landing | rediseno-web | rediseno-formulario | whatsapp
   email?: string;
   phone?: string;
   website?: string;
