@@ -37,7 +37,7 @@ Landing page de alta conversión para clínicas dentales que buscan potenciar su
 
 La persona llega por un anuncio a una de las dos landings de regalo y pasa después por la home para saber quién es HackDental. Las tres usan el mismo estilo, en `src/alternativa/`: una foto o un aparato quieto, una cinta que pasa y cambia al llegar, y trazos a rotulador para subrayar y rodear. Sin piezas 3D.
 
-- `/` (`Inicio.astro`, `inicio.css`, `inicio.js`): qué es HackDental, qué hace, quién es Jose y cómo se empieza. El gráfico del hero es `CintaCitas.astro`: el retrato de Jose y una cinta de anuncios que salen convertidos en citas. Ofrece el regalo que la persona aún no tiene.
+- `/` (`Inicio.astro`, `inicio.css`, `inicio.js`): qué es HackDental, qué hace, quién es Jose y cómo se empieza. El gráfico del hero es `CintaCitas.astro`: una dentista apoyada en un mostrador por el que pasa una cinta de anuncios que salen convertidos en citas. La foto (`dentista-apoyada.webp`) es de Pexels, n.º 12917343, con licencia para uso comercial; está recortada para esa pieza. Ofrece el regalo que la persona aún no tiene.
 - `/ebook` (`PaginaEbook.astro`, `ebook.css`, `ebook.js`): landing del ebook. Los siete secretos y el número de páginas están en `secretos.js`. Envía a `/api/lead` con origen `ebook-landing`.
 - `/ebook/gracias` (`GraciasEbook.astro`): descarga y siguiente paso. No se indexa; quien llega sin haber pedido el ebook va a `/ebook`.
 - `/rediseno-solicitud` (`Solicitud.astro` con `viva` y `publica`): landing del rediseño gratis. Las webs pasan por un portátil en `CintaWebs.astro`.
